@@ -191,16 +191,28 @@
             <div id="addLookupStatus" class="hidden text-xs rounded-lg px-3 py-2 border"></div>
           </div>
 
-          <!-- Cover Preview -->
-          <div class="flex gap-3 items-start pt-1 border-t border-cream-line">
+          <!-- Cover Preview + Upload when missing -->
+          <div class="flex gap-3 items-start pt-2 border-t border-cream-line">
             <div id="addCoverPreview" class="w-20 h-28 rounded-xl overflow-hidden border border-cream-line bg-cream shrink-0 flex items-center justify-center text-ink-soft">
               <i data-lucide="image" class="w-6 h-6"></i>
             </div>
             <div class="flex-1 space-y-2 min-w-0">
-              <label class="block text-xs font-semibold text-ink">ลิงก์รูปปกหนังสือ (Cover URL)</label>
-              <input id="addCoverUrl" type="url" placeholder="https://..." oninput="updateAddCoverPreview(this.value)"
+              <label class="block text-xs font-semibold text-ink">รูปหน้าปกหนังสือ</label>
+              <input id="addCoverUrl" type="url" placeholder="https://... (หรือถ่าย/อัปโหลดด้านล่าง)"
+                oninput="updateAddCoverPreview(this.value)"
                 class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
-              <p class="text-[11px] text-ink-soft">ดึงอัตโนมัติจาก API หรือวางลิงก์รูปปกเองได้</p>
+              <div class="flex gap-2">
+                <label class="flex-1 cursor-pointer py-1.5 px-2.5 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>ถ่าย/อัปโหลดปก</span>
+                  <input id="addCoverFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCoverFileChange(event)" />
+                </label>
+                <button id="clearCoverBtn" type="button" onclick="clearCoverFile()"
+                  class="hidden px-2.5 py-1.5 rounded-xl bg-cream border border-cream-line text-[11px] text-ink-muted">
+                  ล้าง
+                </button>
+              </div>
+              <p id="coverUploadHint" class="text-[11px] text-ink-soft">หากค้นหา ISBN ไม่เจอรูปปก สามารถถ่ายหรืออัปโหลดเองได้</p>
             </div>
           </div>
 
@@ -244,6 +256,30 @@
               </div>
             </div>
 
+            <!-- Mandatory Real Condition Photos (4 - 5 photos) -->
+            <div class="space-y-2 pt-2 border-t border-cream-line">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-semibold text-ink">รูปสภาพหนังสือจริง * <span class="text-terra">(บังคับ 4–5 รูป)</span></label>
+                <span id="conditionPhotosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">0/5 รูป</span>
+              </div>
+              <p class="text-[11px] text-ink-soft">แนะนำถ่าย: ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน</p>
+
+              <div id="conditionPhotosPreview" class="grid grid-cols-5 gap-1.5"></div>
+
+              <label id="conditionUploadLabel" class="cursor-pointer w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>เพิ่มรูปสภาพหนังสือจริง (เลือกได้หลายรูป)</span>
+                <input id="conditionPhotosInput" type="file" accept="image/*" multiple capture="environment" class="hidden" onchange="handleConditionPhotosChange(event)" />
+              </label>
+            </div>
+
+            <!-- Additional Description -->
+            <div>
+              <label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label>
+              <textarea id="addDescription" rows="3" placeholder="เช่น มีรอยพับมุมขวาเล็กน้อย ไม่มีการขีดเขียน สะดวกนัดรับช่วงเย็น..."
+                class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 resize-none"></textarea>
+            </div>
+
             <!-- Listing Type -->
             <div>
               <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ</label>
@@ -263,24 +299,11 @@
               </div>
             </div>
 
+            <!-- Mandatory Price when listing_type is both / sell -->
             <div id="priceFieldWrap" class="hidden">
-              <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท)</label>
-              <input id="addPrice" type="number" min="0" step="1" placeholder="เช่น 250"
+              <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-terra">*</span></label>
+              <input id="addPrice" type="number" min="1" step="1" placeholder="ระบุราคาขาย เช่น 250"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
-            </div>
-
-            <!-- Auto-filled Read-only fields -->
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-cream-line">
-              <div>
-                <label class="block text-[11px] font-medium text-ink-soft mb-1">Owner_Email (อัตโนมัติ)</label>
-                <input id="addOwnerEmail" type="text" readonly
-                  class="w-full px-2.5 py-2 text-[11px] bg-stone-100 border border-cream-line rounded-lg text-ink-muted" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-ink-soft mb-1">Status (อัตโนมัติ)</label>
-                <input type="text" value="Available" readonly
-                  class="w-full px-2.5 py-2 text-[11px] bg-sage-light border border-sage-border rounded-lg text-sage-dark font-semibold" />
-              </div>
             </div>
 
             <button type="submit" id="submitBookBtn"
@@ -659,6 +682,11 @@
     const STORAGE_CFG = 'pka_config_v1';
     const STORAGE_DEMO = 'pka_demo_db_v1';
 
+    // ตัวแปรเก็บรูปปกที่อัปโหลดเอง และรูปสภาพหนังสือจริง (4–5 รูป)
+    let pendingCoverFile = null;
+    let pendingCoverDataUrl = '';
+    let pendingConditionFiles = []; // [{ file, previewUrl }]
+
     // =========================================================================
     // Initial Demo Dataset (Persisted in localStorage when in Demo Mode)
     // =========================================================================
@@ -687,6 +715,8 @@
           title: '1984',
           author: 'George Orwell',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg',
+          condition_images: [],
+          description: 'อ่านจบหนึ่งรอบ สภาพดีมาก ไม่มีขีดเขียน สะดวกนัดรับแนว BTS ลาดพร้าว-บางเขน',
           category: 'นิยายและวรรณกรรม',
           language: 'en',
           condition_grade: 'สภาพ 95% (ดีมาก)',
@@ -703,6 +733,8 @@
           title: 'Atomic Habits',
           author: 'James Clear',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg',
+          condition_images: [],
+          description: 'ห่อปกพลาสติกไว้เรียบร้อย สภาพเหมือนใหม่',
           category: 'พัฒนาตนเอง',
           language: 'en',
           condition_grade: 'สภาพ 98% (เหมือนใหม่)',
@@ -719,6 +751,8 @@
           title: 'The Psychology of Money',
           author: 'Morgan Housel',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9780857197689-M.jpg',
+          condition_images: [],
+          description: 'มีรอยพับมุมเล็กน้อย หน้ากระดาษสะอาด',
           category: 'ธุรกิจและการเงิน',
           language: 'en',
           condition_grade: 'สภาพ 85% (ดี)',
@@ -735,6 +769,8 @@
           title: 'Animal Farm',
           author: 'George Orwell',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9780451526342-M.jpg',
+          condition_images: [],
+          description: 'สภาพสวย พร้อมส่งต่อ',
           category: 'นิยายและวรรณกรรม',
           language: 'en',
           condition_grade: 'สภาพ 95% (ดีมาก)',
@@ -751,6 +787,8 @@
           title: 'Fahrenheit 451',
           author: 'Ray Bradbury',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg',
+          condition_images: [],
+          description: '',
           category: 'นิยายและวรรณกรรม',
           language: 'en',
           condition_grade: 'สภาพ 95% (ดีมาก)',
@@ -767,6 +805,8 @@
           title: 'Brave New World',
           author: 'Aldous Huxley',
           cover_image: 'https://covers.openlibrary.org/b/isbn/9780060850524-M.jpg',
+          condition_images: [],
+          description: '',
           category: 'นิยายและวรรณกรรม',
           language: 'en',
           condition_grade: 'สภาพ 85% (ดี)',
@@ -779,7 +819,6 @@
       const wishlist = [
         { id: 'w-1', user_id: 'u-demo-me', isbn_target: '9780451524935', title_target: '1984', notes: 'อยากอ่านฉบับภาษาอังกฤษ' },
         { id: 'w-2', user_id: 'u-demo-me', isbn_target: '9780062316097', title_target: 'Sapiens', notes: 'สภาพดี พร้อมนัดรับบางเขน-ลาดพร้าว' },
-        // รายการของคนอื่นเพื่อให้เห็น Two-way swap ตัวอย่าง
         { id: 'w-3', user_id: 'u-nida', isbn_target: '9781451673319', title_target: 'Fahrenheit 451', notes: '' }
       ];
       const swapRequests = [
@@ -847,6 +886,7 @@
 
     function safeImgUrl(url) {
       const s = String(url || '').trim();
+      if (/^data:image\//i.test(s)) return s;
       return /^https?:\/\//i.test(s) ? s.replace(/^http:\/\//i, 'https://') : '';
     }
 
@@ -1021,13 +1061,17 @@
 
     function saveDemoDb() {
       if (state.live) return;
-      localStorage.setItem(STORAGE_DEMO, JSON.stringify({
-        user: state.user,
-        profiles: state.profiles,
-        books: state.books,
-        wishlist: state.wishlist,
-        swapRequests: state.swapRequests
-      }));
+      try {
+        localStorage.setItem(STORAGE_DEMO, JSON.stringify({
+          user: state.user,
+          profiles: state.profiles,
+          books: state.books,
+          wishlist: state.wishlist,
+          swapRequests: state.swapRequests
+        }));
+      } catch {
+        // กรณี Data URL ใหญ่เกินโควตา localStorage ในโหมดทดสอบ
+      }
     }
 
     function resetDemoData() {
@@ -1071,6 +1115,9 @@
       }
 
       try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          throw new Error('โหลดไลบรารี Supabase JS ไม่สำเร็จ (เช็กเน็ตหรือตัวบล็อก CDN)');
+        }
         state.supabase = window.supabase.createClient(url, anon);
         const { data: sessionData } = await state.supabase.auth.getSession();
         const authUser = sessionData?.session?.user;
@@ -1093,12 +1140,13 @@
         if (!silent) showToast('เชื่อมต่อ Supabase เรียบร้อยแล้ว', 'success');
       } catch (err) {
         console.error(err);
+        const detail = err?.message || err?.code || String(err);
         state.live = false;
         state.supabase = null;
         loadDemoDb();
         updateStatusPill();
         renderAll();
-        if (!silent) showToast('เชื่อมต่อ Supabase ไม่สำเร็จ สลับกลับโหมดทดสอบ', 'error');
+        if (!silent) showToast(`เชื่อมต่อไม่ได้: ${detail}`, 'error', 6500);
       }
     }
 
@@ -1206,11 +1254,8 @@
       document.getElementById('addZone').innerHTML = zoneOpts;
       document.getElementById('editZone').innerHTML = zoneOpts;
 
-      if (state.user) {
-        document.getElementById('addOwnerEmail').value = state.user.email || '';
-        if (state.user.zone_location && ZONES.includes(state.user.zone_location)) {
-          document.getElementById('addZone').value = state.user.zone_location;
-        }
+      if (state.user && state.user.zone_location && ZONES.includes(state.user.zone_location)) {
+        document.getElementById('addZone').value = state.user.zone_location;
       }
     }
 
@@ -1253,9 +1298,6 @@
       renderWishlist();
       renderRequests();
       renderProfile();
-      if (state.user) {
-        document.getElementById('addOwnerEmail').value = state.user.email || '';
-      }
       refreshIcons();
     }
 
@@ -1405,6 +1447,9 @@
         r.requester_email?.toLowerCase() === String(state.user?.email || '').toLowerCase() &&
         r.deal_status === 'Pending'
       );
+      const condImages = Array.isArray(book.condition_images)
+        ? book.condition_images.map(safeImgUrl).filter(Boolean)
+        : [];
 
       document.getElementById('bookDetailContent').innerHTML = `
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
@@ -1444,6 +1489,24 @@
             </div>
           </div>
         </div>
+
+        ${condImages.length ? `
+          <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-2">
+            <p class="text-xs font-bold text-ink">รูปสภาพหนังสือจริง (${condImages.length} รูป)</p>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${condImages.map((imgUrl, idx) => `
+                <a href="${escapeHtml(imgUrl)}" target="_blank" rel="noopener noreferrer"
+                  class="w-24 h-24 rounded-xl overflow-hidden border border-cream-line shrink-0 block bg-cream">
+                  <img src="${escapeHtml(imgUrl)}" alt="สภาพหนังสือ ${idx + 1}" class="w-full h-full object-cover" />
+                </a>`).join('')}
+            </div>
+          </div>` : ''}
+
+        ${book.description ? `
+          <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-1">
+            <p class="text-xs font-bold text-ink">รายละเอียดเพิ่มเติม</p>
+            <p class="text-xs text-ink-muted whitespace-pre-line leading-relaxed">${escapeHtml(book.description)}</p>
+          </div>` : ''}
 
         <!-- Owner Profile Card -->
         <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 flex items-center justify-between gap-3">
@@ -1566,22 +1629,123 @@
     }
 
     // =========================================================================
-    // Screen 2: Add Book + ISBN Lookup
+    // Screen 2: Add Book + ISBN Lookup + Cover Upload + 4-5 Condition Photos
     // =========================================================================
     function togglePriceInput() {
       const checked = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
-      document.getElementById('priceFieldWrap').classList.toggle('hidden', checked === 'swap');
+      const wrap = document.getElementById('priceFieldWrap');
+      const priceInput = document.getElementById('addPrice');
+      const needsPrice = checked === 'both' || checked === 'sell';
+      wrap.classList.toggle('hidden', !needsPrice);
+      priceInput.required = needsPrice;
+      if (!needsPrice) priceInput.value = '';
     }
 
     function updateAddCoverPreview(url) {
       const wrap = document.getElementById('addCoverPreview');
-      const safe = safeImgUrl(url);
-      if (!safe) {
+      const src = pendingCoverDataUrl || safeImgUrl(url);
+      if (!src) {
         wrap.innerHTML = `<i data-lucide="image" class="w-6 h-6 text-ink-soft"></i>`;
         refreshIcons();
         return;
       }
-      wrap.innerHTML = `<img src="${escapeHtml(safe)}" alt="Cover" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-ink-soft p-1 text-center\\'>โหลดรูปไม่ได้</span>'" />`;
+      wrap.innerHTML = `<img src="${escapeHtml(src)}" alt="Cover" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-ink-soft p-1 text-center\\'>โหลดรูปไม่ได้</span>'" />`;
+    }
+
+    function handleCoverFileChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      pendingCoverFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingCoverDataUrl = e.target.result;
+        document.getElementById('clearCoverBtn').classList.remove('hidden');
+        updateAddCoverPreview('');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCoverFile() {
+      pendingCoverFile = null;
+      pendingCoverDataUrl = '';
+      document.getElementById('addCoverFile').value = '';
+      document.getElementById('clearCoverBtn').classList.add('hidden');
+      updateAddCoverPreview(document.getElementById('addCoverUrl').value);
+    }
+
+    function handleConditionPhotosChange(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const remaining = 5 - pendingConditionFiles.length;
+      if (remaining <= 0) {
+        showToast('แนบรูปสภาพหนังสือได้สูงสุด 5 รูปครับ', 'warn');
+        event.target.value = '';
+        return;
+      }
+
+      const toAdd = files.slice(0, remaining);
+      if (files.length > remaining) {
+        showToast(`เพิ่มได้อีก ${remaining} รูป (จำกัดสูงสุด 5 รูป)`, 'warn');
+      }
+
+      toAdd.forEach((file) => {
+        const previewUrl = URL.createObjectURL(file);
+        pendingConditionFiles.push({ file, previewUrl });
+      });
+
+      event.target.value = '';
+      renderConditionPhotosPreview();
+    }
+
+    function removeConditionPhoto(index) {
+      const removed = pendingConditionFiles.splice(index, 1)[0];
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      renderConditionPhotosPreview();
+    }
+
+    function renderConditionPhotosPreview() {
+      const count = pendingConditionFiles.length;
+      const badge = document.getElementById('conditionPhotosCount');
+      const grid = document.getElementById('conditionPhotosPreview');
+      const uploadLabel = document.getElementById('conditionUploadLabel');
+
+      badge.textContent = `${count}/5 รูป`;
+      if (count >= 4) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-light text-sage-dark border border-sage-border';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+      }
+
+      uploadLabel.classList.toggle('hidden', count >= 5);
+
+      grid.innerHTML = pendingConditionFiles.map((item, idx) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line bg-cream">
+          <img src="${item.previewUrl}" alt="สภาพหนังสือ ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeConditionPhoto(${idx})"
+            class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white flex items-center justify-center text-[10px]">
+            ×
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function uploadBookImageToStorage(file, folder) {
+      if (!state.live || !state.supabase) {
+        return await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = (e) => resolve(e.target.result);
+          r.readAsDataURL(file);
+        });
+      }
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${state.user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await state.supabase.storage
+        .from('book-images')
+        .upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
+      if (error) throw error;
+      const { data } = state.supabase.storage.from('book-images').getPublicUrl(path);
+      return data.publicUrl;
     }
 
     async function lookupIsbnFor(target) {
@@ -1618,12 +1782,17 @@
             if (data.language && state.languages.some(l => l.code === data.language)) {
               document.getElementById('addLanguage').value = data.language;
             }
-            statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-sage-light border-sage-border text-sage-dark';
-            statusEl.textContent = `พบข้อมูลแล้ว (${data.source}${data.cache_hit ? ' • Cache Hit' : ''}) — ตรวจสอบและแก้ไขได้ก่อนบันทึก`;
+            if (!data.cover_image) {
+              statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 border-amber-200 text-amber-800';
+              statusEl.textContent = `พบข้อมูลแล้ว (${data.source}) แต่ไม่มีรูปปก — กดปุ่ม "ถ่าย/อัปโหลดปก" ได้เลยครับ`;
+            } else {
+              statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-sage-light border-sage-border text-sage-dark';
+              statusEl.textContent = `พบข้อมูลแล้ว (${data.source}${data.cache_hit ? ' • Cache Hit' : ''}) — ตรวจสอบและแก้ไขได้ก่อนบันทึก`;
+            }
             showToast('เติมข้อมูลหนังสืออัตโนมัติแล้ว!', 'success');
           } else {
             statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 border-amber-200 text-amber-800';
-            statusEl.textContent = 'ยังไม่พบข้อมูล ISBN นี้ — สามารถกรอกชื่อหนังสือและวางลิงก์ปกเองได้เลยครับ';
+            statusEl.textContent = 'ยังไม่พบข้อมูล ISBN นี้ — กรอกชื่อหนังสือและถ่าย/อัปโหลดรูปปกเองได้เลยครับ';
             showToast('ไม่พบข้อมูลใน API กรอกรายละเอียดเองได้เลย', 'warn');
           }
         } else {
@@ -1650,27 +1819,59 @@
       if (!title) return;
 
       const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
-      const priceVal = document.getElementById('addPrice').value;
+      const rawPrice = document.getElementById('addPrice').value.trim();
 
-      const record = {
-        owner_id: state.user.id,
-        owner_email: state.user.email,
-        isbn: normIsbn(document.getElementById('addIsbn').value),
-        title,
-        author: document.getElementById('addAuthor').value.trim() || 'ไม่ระบุผู้แต่ง',
-        cover_image: safeImgUrl(document.getElementById('addCoverUrl').value),
-        category: document.getElementById('addCategory').value || 'ทั่วไป',
-        language: document.getElementById('addLanguage').value || 'und',
-        condition_grade: document.getElementById('addCondition').value,
-        listing_type: listingType,
-        price: listingType === 'swap' ? null : (priceVal ? Number(priceVal) : null),
-        zone_location: document.getElementById('addZone').value,
-        status: 'Available'
-      };
+      // 1) บังคับราคาขายเมื่อเลือก "แลก / ขาย" หรือ "ขาย"
+      if (listingType === 'both' || listingType === 'sell') {
+        const numPrice = Number(rawPrice);
+        if (!rawPrice || Number.isNaN(numPrice) || numPrice <= 0) {
+          showToast('กรุณาระบุราคาขาย (มากกว่า 0 บาท) สำหรับรายการขายหรือแลก/ขาย', 'warn', 4000);
+          document.getElementById('addPrice').focus();
+          return;
+        }
+      }
+
+      // 2) บังคับรูปสภาพหนังสือจริง 4 - 5 รูป
+      if (pendingConditionFiles.length < 4 || pendingConditionFiles.length > 5) {
+        showToast(`กรุณาถ่ายหรือเลือกรูปสภาพหนังสือจริง 4–5 รูป (ตอนนี้มี ${pendingConditionFiles.length} รูป)`, 'warn', 4500);
+        return;
+      }
 
       const btn = document.getElementById('submitBookBtn');
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span><span>กำลังอัปโหลดรูปและบันทึก...</span>`;
+
       try {
+        let coverImage = safeImgUrl(document.getElementById('addCoverUrl').value);
+        if (pendingCoverFile) {
+          coverImage = await uploadBookImageToStorage(pendingCoverFile, 'covers');
+        }
+
+        const conditionImageUrls = [];
+        for (const item of pendingConditionFiles) {
+          const url = await uploadBookImageToStorage(item.file, 'conditions');
+          conditionImageUrls.push(url);
+        }
+
+        const record = {
+          owner_id: state.user.id,
+          owner_email: state.user.email, // ยังคงบันทึกอัตโนมัติในเบื้องหลัง
+          isbn: normIsbn(document.getElementById('addIsbn').value),
+          title,
+          author: document.getElementById('addAuthor').value.trim() || 'ไม่ระบุผู้แต่ง',
+          cover_image: coverImage || conditionImageUrls[0] || '', // ถ้าไม่มีปก ใช้รูปแรกเป็นปกแทน
+          condition_images: conditionImageUrls,
+          description: document.getElementById('addDescription').value.trim(),
+          category: document.getElementById('addCategory').value || 'ทั่วไป',
+          language: document.getElementById('addLanguage').value || 'und',
+          condition_grade: document.getElementById('addCondition').value,
+          listing_type: listingType,
+          price: listingType === 'swap' ? null : Math.round(Number(rawPrice)),
+          zone_location: document.getElementById('addZone').value,
+          status: 'Available' // ยังคงตั้งค่าเริ่มต้นอัตโนมัติในเบื้องหลัง
+        };
+
         if (state.live && state.supabase) {
           const { data, error } = await state.supabase.from('books').insert(record).select('*').single();
           if (error) throw error;
@@ -1679,19 +1880,28 @@
           state.books.unshift({ id: `b-${Date.now()}`, ...record });
           saveDemoDb();
         }
+
+        // รีเซ็ตฟอร์มและรูปที่เลือกไว้
         document.getElementById('addBookForm').reset();
         document.getElementById('addIsbn').value = '';
         document.getElementById('addCoverUrl').value = '';
+        document.getElementById('addDescription').value = '';
         document.getElementById('addLookupStatus').classList.add('hidden');
-        updateAddCoverPreview('');
+        clearCoverFile();
+        pendingConditionFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+        pendingConditionFiles = [];
+        renderConditionPhotosPreview();
         togglePriceInput();
         populateStaticSelects();
+
         showToast('ลงประกาศหนังสือเรียบร้อยแล้ว!', 'success');
         switchTab('home');
       } catch (err) {
         showToast(`บันทึกไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
       } finally {
         btn.disabled = false;
+        btn.innerHTML = origHtml;
+        refreshIcons();
       }
     }
 
@@ -1721,11 +1931,13 @@
 
       try {
         if (state.live && state.supabase) {
-          // พยายาม insert พร้อม notes ก่อน ถ้าตารางจริงไม่มีคอลัมน์ notes ให้ตัดออกแล้วลองใหม่
           let res = await state.supabase.from('wishlist').insert(record).select('*').single();
           if (res.error && String(res.error.message || '').includes('notes')) {
             const { notes: _omit, ...slim } = record;
-            res = await state.supabase.from('wishlist').insert(slim).select('*').single();
+            res = await state.supabase.from('wishlist').insert({ ...slim, note: notes }).select('*').single();
+            if (res.error && String(res.error.message || '').includes('note')) {
+              res = await state.supabase.from('wishlist').insert(slim).select('*').single();
+            }
           }
           if (res.error) throw res.error;
           state.wishlist.unshift(res.data);
@@ -1794,6 +2006,7 @@
           ? othersAvail.filter(b => normIsbn(b.isbn) === targetNorm)
           : [];
         totalMatches += matches.length;
+        const noteText = item.notes || item.note || '';
 
         return `
           <div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-2.5 shadow-sm">
@@ -1801,7 +2014,7 @@
               <div class="min-w-0">
                 <h3 class="text-sm font-bold text-ink">${escapeHtml(item.title_target)}</h3>
                 <p class="text-[11px] text-ink-soft mt-0.5">ISBN: ${escapeHtml(item.isbn_target || 'ไม่ได้ระบุ')}</p>
-                ${item.notes ? `<p class="text-[11px] text-ink-muted mt-1">${escapeHtml(item.notes)}</p>` : ''}
+                ${noteText ? `<p class="text-[11px] text-ink-muted mt-1">${escapeHtml(noteText)}</p>` : ''}
               </div>
               <button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft hover:text-red-600 p-1">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
