@@ -13,87 +13,49 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
 
-  <!-- Fonts: Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            sage: {
-              DEFAULT: '#7A9E7E',
-              dark: '#638567',
-              light: '#EDF3EE',
-              border: '#C8DAC9'
-            },
-            terra: {
-              DEFAULT: '#C86D51',
-              dark: '#B25B40',
-              light: '#FBF0EC',
-              border: '#ECC7BC'
-            },
-            cream: {
-              DEFAULT: '#FAF8F5',
-              card: '#FFFFFF',
-              line: '#ECE6DC'
-            },
-            ink: {
-              DEFAULT: '#2D2A26',
-              muted: '#6B655D',
-              soft: '#989085'
-            }
+            sage: { DEFAULT: '#7A9E7E', dark: '#638567', light: '#EDF3EE', border: '#C8DAC9' },
+            terra: { DEFAULT: '#C86D51', dark: '#B25B40', light: '#FBF0EC', border: '#ECC7BC' },
+            cream: { DEFAULT: '#FAF8F5', card: '#FFFFFF', line: '#ECE6DC' },
+            ink: { DEFAULT: '#2D2A26', muted: '#6B655D', soft: '#989085' }
           },
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif']
-          }
+          fontFamily: { sans: ['"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'] }
         }
       }
     };
   </script>
 
-  <!-- Lucide Icons, Supabase JS v2, html5-qrcode -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    html, body {
-      background-color: #EFECE6;
-      color: #2D2A26;
-      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
-    }
+    html, body { background-color: #EFECE6; color: #2D2A26; font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.4; }
-      to { transform: translateY(0); opacity: 1; }
-    }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @keyframes slideUp { from { transform: translateY(100%); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
     .animate-slide-up { animation: slideUp 0.22s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .animate-fade-in { animation: fadeIn 0.18s ease-out; }
-    #scanner-reader video { border-radius: 0.75rem; object-fit: cover; }
+    #scanner-reader video, #liveCamVideo { border-radius: 0.75rem; object-fit: cover; }
+    input[type="range"].sage-slider { accent-color: #7A9E7E; }
   </style>
 </head>
 <body class="antialiased">
 
-  <!-- App Shell (Mobile-first container) -->
   <div id="app" class="relative mx-auto min-h-screen max-w-md bg-cream shadow-xl flex flex-col">
 
     <!-- Sticky Header -->
@@ -127,39 +89,33 @@
 
       <!-- TAB 1: HOME / DISCOVERY -->
       <section id="view-home" class="space-y-3">
-        <!-- Search & Zone -->
         <div class="flex gap-2">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-ink-soft absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInput" type="text" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือ ISBN..."
+            <input id="searchInput" type="text" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง Tag หรือ ISBN..."
               oninput="handleSearchInput(this.value)"
               class="w-full pl-9 pr-8 py-2.5 text-sm bg-white border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage" />
             <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-soft">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
-          <button type="button" onclick="openScanner('search')" title="สแกน ISBN เพื่อค้นหา"
+          <button type="button" onclick="openBarcodeScanner('search')" title="สแกน ISBN เพื่อค้นหา"
             class="px-3 rounded-xl bg-white border border-cream-line text-sage flex items-center justify-center active:scale-95 transition">
             <i data-lucide="scan-barcode" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <!-- Zone Filter -->
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terra absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <select id="zoneFilter" onchange="handleZoneChange(this.value)"
-              class="w-full appearance-none pl-8 pr-8 py-2 text-xs font-medium bg-white border border-cream-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-sage/40">
-            </select>
+              class="w-full appearance-none pl-8 pr-8 py-2 text-xs font-medium bg-white border border-cream-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-ink-soft absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           </div>
           <span id="discoveryCount" class="text-xs text-ink-muted whitespace-nowrap px-2">0 เล่ม</span>
         </div>
 
-        <!-- Category Chips -->
         <div id="categoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
-
-        <!-- Books Grid -->
         <div id="homeGrid" class="grid grid-cols-2 gap-3 pt-1"></div>
       </section>
 
@@ -168,7 +124,21 @@
         <div class="bg-white rounded-2xl border border-cream-line p-4 space-y-4">
           <div>
             <h2 class="text-base font-bold text-ink">ลงประกาศหนังสือใหม่</h2>
-            <p class="text-xs text-ink-muted mt-0.5">สแกนหรือกรอก ISBN เพื่อให้ระบบเติมข้อมูลให้อัตโนมัติ</p>
+            <p class="text-xs text-ink-muted mt-0.5">สแกนหรือกรอก ISBN เพื่อ Pre-fill ข้อมูลจาก API / Cache</p>
+          </div>
+
+          <!-- Completeness Score Bar -->
+          <div class="bg-cream rounded-2xl border border-cream-line p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-ink">คะแนนความสมบูรณ์ของข้อมูล</span>
+              <span id="completenessScoreText" class="font-bold text-sage-dark">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-stone-200 overflow-hidden">
+              <div id="completenessBar" class="h-full bg-sage transition-all duration-300" style="width:0%"></div>
+            </div>
+            <p id="completenessHint" class="text-[11px] text-ink-muted">
+              กรอกข้อมูลครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!
+            </p>
           </div>
 
           <!-- ISBN Input + Scan + Lookup -->
@@ -176,8 +146,9 @@
             <label class="block text-xs font-semibold text-ink">รหัส ISBN (10 หรือ 13 หลัก)</label>
             <div class="flex gap-2">
               <input id="addIsbn" type="text" inputmode="numeric" placeholder="เช่น 9780451524935"
+                oninput="updateCompleteness()"
                 class="flex-1 px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage" />
-              <button type="button" onclick="openScanner('addBook')"
+              <button type="button" onclick="openBarcodeScanner('addBook')"
                 class="px-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark font-medium text-xs flex items-center gap-1 active:scale-95 transition">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
                 <span>สแกน</span>
@@ -191,102 +162,162 @@
             <div id="addLookupStatus" class="hidden text-xs rounded-lg px-3 py-2 border"></div>
           </div>
 
-          <!-- Cover Preview + Upload when missing -->
-          <div class="flex gap-3 items-start pt-2 border-t border-cream-line">
-            <div id="addCoverPreview" class="w-20 h-28 rounded-xl overflow-hidden border border-cream-line bg-cream shrink-0 flex items-center justify-center text-ink-soft">
-              <i data-lucide="image" class="w-6 h-6"></i>
-            </div>
-            <div class="flex-1 space-y-2 min-w-0">
-              <label class="block text-xs font-semibold text-ink">รูปหน้าปกหนังสือ</label>
-              <input id="addCoverUrl" type="url" placeholder="https://... (หรือถ่าย/อัปโหลดด้านล่าง)"
-                oninput="updateAddCoverPreview(this.value)"
-                class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
-              <div class="flex gap-2">
-                <label class="flex-1 cursor-pointer py-1.5 px-2.5 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
-                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                  <span>ถ่าย/อัปโหลดปก</span>
-                  <input id="addCoverFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCoverFileChange(event)" />
-                </label>
-                <button id="clearCoverBtn" type="button" onclick="clearCoverFile()"
-                  class="hidden px-2.5 py-1.5 rounded-xl bg-cream border border-cream-line text-[11px] text-ink-muted">
-                  ล้าง
-                </button>
+          <!-- API Reference Cover (Display only) + Mandatory Live Camera Cover -->
+          <div class="space-y-3 pt-2 border-t border-cream-line">
+            <div id="apiCoverRefBox" class="hidden bg-cream rounded-xl border border-cream-line p-2.5 flex items-center gap-3">
+              <img id="apiCoverRefImg" src="" alt="ปกจาก API" class="w-12 h-16 rounded-lg object-cover border border-cream-line shrink-0 bg-white" />
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark">อ้างอิงจาก API / Cache</span>
+                <p class="text-[11px] text-ink-muted mt-1 leading-snug">ภาพนี้ใช้ดูอ้างอิงเท่านั้น ระบบบังคับให้ถ่ายรูปหน้าปกจริงของเล่มนี้เพื่อใช้เป็นรูปหลัก</p>
               </div>
-              <p id="coverUploadHint" class="text-[11px] text-ink-soft">หากค้นหา ISBN ไม่เจอรูปปก สามารถถ่ายหรืออัปโหลดเองได้</p>
+            </div>
+
+            <div class="flex gap-3 items-start">
+              <div id="capturedCoverBox" class="w-20 h-28 rounded-xl overflow-hidden border border-cream-line bg-cream shrink-0 flex flex-col items-center justify-center text-ink-soft">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+                <span class="text-[9px] mt-1">ยังไม่ถ่าย</span>
+              </div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-ink">รูปหน้าปกจริง * <span class="text-terra">(ถ่ายสด)</span></label>
+                  <span id="coverCapturedBadge" class="text-[10px] font-bold text-terra">บังคับ</span>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="openLiveCamera('cover')"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-terra text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>ถ่ายรูปหน้าปก</span>
+                  </button>
+                  <button id="retakeCoverBtn" type="button" onclick="clearCoverCapture()"
+                    class="hidden px-2.5 py-2 rounded-xl bg-cream border border-cream-line text-xs text-ink-muted">
+                    ถ่ายใหม่
+                  </button>
+                </div>
+                <p class="text-[11px] text-ink-soft">ไม่อนุญาตให้อัปโหลดไฟล์จากเครื่อง ใช้รูปที่ถ่ายสดเป็นปกหลักในหน้าแรก</p>
+              </div>
             </div>
           </div>
 
-          <!-- Core Fields -->
           <form id="addBookForm" onsubmit="submitAddBook(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ *</label>
-              <input id="addTitle" type="text" required placeholder="กรอกชื่อหนังสือ"
+              <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ * <span class="text-terra">(บังคับ)</span></label>
+              <input id="addTitle" type="text" required placeholder="กรอกชื่อหนังสือ" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">ผู้แต่ง</label>
-              <input id="addAuthor" type="text" placeholder="กรอกชื่อผู้แต่ง"
+              <input id="addAuthor" type="text" placeholder="กรอกชื่อผู้แต่ง" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-semibold text-ink mb-1">หมวดหมู่</label>
-                <select id="addCategory"
-                  class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+            <!-- Tag Selector (1 - 5 tags) -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-ink">Tag หมวดหมู่ * <span class="text-terra">(บังคับ 1–5 Tag)</span></label>
+                <span id="tagCountBadge" class="text-[11px] font-bold text-sage-dark">0/5 Tag</span>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-ink mb-1">ภาษา</label>
-                <select id="addLanguage"
-                  class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+              <div class="flex gap-2">
+                <select id="tagDropdown"
+                  class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+                <button type="button" onclick="addSelectedTag()"
+                  class="px-3.5 rounded-xl bg-sage text-white text-xs font-bold active:scale-95 transition">
+                  เพิ่ม Tag
+                </button>
+              </div>
+              <div id="selectedTagsWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
+            </div>
+
+            <!-- Language (3 choices + custom other) -->
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-ink">ภาษา * <span class="text-terra">(บังคับ)</span></label>
+              <select id="addLanguage" onchange="toggleLanguageOther()"
+                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40">
+                <option value="th">ภาษาไทย</option>
+                <option value="en">ภาษาอังกฤษ</option>
+                <option value="other">ภาษาอื่นๆ</option>
+              </select>
+              <input id="addLanguageOther" type="text" placeholder="ระบุภาษาเพิ่มเติม เช่น ญี่ปุ่น, เกาหลี, เยอรมัน"
+                oninput="updateCompleteness()"
+                class="hidden w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+            </div>
+
+            <!-- Condition Range Slider (50% - 100%, step 5%) -->
+            <div class="bg-cream rounded-2xl border border-cream-line p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-ink">สภาพหนังสือ * <span class="text-terra">(บังคับ)</span></label>
+                <span id="conditionPctLabel" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage text-white">95%</span>
+              </div>
+              <input id="addConditionSlider" type="range" min="50" max="100" step="5" value="95"
+                oninput="onConditionSliderChange()" class="w-full sage-slider cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-ink-soft">
+                <span>50%</span><span>65%</span><span>80%</span><span>90%</span><span>100%</span>
+              </div>
+              <div id="conditionGradeText" class="text-xs font-semibold text-sage-dark">
+                เกรด: ดีมาก (เหมือนใหม่)
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <!-- Zone (50 Bangkok districts + Delivery + Online/Messenger) -->
+            <div>
+              <label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับ * <span class="text-terra">(บังคับ)</span></label>
+              <select id="addZone" onchange="updateCompleteness()"
+                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+            </div>
+
+            <!-- Optional API-prefilled details -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-cream-line">
               <div>
-                <label class="block text-xs font-semibold text-ink mb-1">สภาพหนังสือ</label>
-                <select id="addCondition"
-                  class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+                <label class="block text-[11px] font-semibold text-ink mb-1">ประเภทปก</label>
+                <select id="addCoverType" onchange="updateCompleteness()"
+                  class="w-full px-2 py-2 text-xs bg-cream border border-cream-line rounded-xl">
+                  <option value="">ไม่ระบุ</option>
+                  <option value="ปกอ่อน">ปกอ่อน</option>
+                  <option value="ปกแข็ง">ปกแข็ง</option>
+                </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับ</label>
-                <select id="addZone"
-                  class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+                <label class="block text-[11px] font-semibold text-ink mb-1">จำนวนหน้า</label>
+                <input id="addPageCount" type="number" min="1" placeholder="เช่น 328" oninput="updateCompleteness()"
+                  class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-ink mb-1">สำนักพิมพ์</label>
+                <input id="addPublisher" type="text" placeholder="ระบุสำนักพิมพ์" oninput="updateCompleteness()"
+                  class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
               </div>
             </div>
 
-            <!-- Mandatory Real Condition Photos (4 - 5 photos) -->
+            <!-- Mandatory Live Camera Condition Photos (4 - 5 photos) -->
             <div class="space-y-2 pt-2 border-t border-cream-line">
               <div class="flex items-center justify-between gap-2">
-                <label class="block text-xs font-semibold text-ink">รูปสภาพหนังสือจริง * <span class="text-terra">(บังคับ 4–5 รูป)</span></label>
+                <label class="text-xs font-semibold text-ink">รูปภาพหนังสือจริง * <span class="text-terra">(บังคับ 4–5 รูป)</span></label>
                 <span id="conditionPhotosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">0/5 รูป</span>
               </div>
-              <p class="text-[11px] text-ink-soft">แนะนำถ่าย: ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน</p>
-
+              <p class="text-[11px] text-ink-soft">ถ่ายสดจากกล้องเท่านั้น: ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน</p>
               <div id="conditionPhotosPreview" class="grid grid-cols-5 gap-1.5"></div>
-
-              <label id="conditionUploadLabel" class="cursor-pointer w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/60 text-sage-dark text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+              <button id="conditionCamBtn" type="button" onclick="openLiveCamera('condition')"
+                class="w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/70 text-sage-dark text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
                 <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>เพิ่มรูปสภาพหนังสือจริง (เลือกได้หลายรูป)</span>
-                <input id="conditionPhotosInput" type="file" accept="image/*" multiple capture="environment" class="hidden" onchange="handleConditionPhotosChange(event)" />
-              </label>
+                <span>ถ่ายรูปสภาพหนังสือจริง</span>
+              </button>
             </div>
 
             <!-- Additional Description -->
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label>
-              <textarea id="addDescription" rows="3" placeholder="เช่น มีรอยพับมุมขวาเล็กน้อย ไม่มีการขีดเขียน สะดวกนัดรับช่วงเย็น..."
+              <textarea id="addDescription" rows="3" placeholder="เช่น มีรอยพับมุมขวาเล็กน้อย ไม่มีการขีดเขียน..."
+                oninput="updateCompleteness()"
                 class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 resize-none"></textarea>
             </div>
 
-            <!-- Listing Type -->
+            <!-- Listing Type (แลก / แลก / ขาย / ขาย) -->
             <div>
-              <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ</label>
+              <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ * <span class="text-terra">(บังคับ)</span></label>
               <div class="grid grid-cols-3 gap-2">
                 <label class="cursor-pointer">
                   <input type="radio" name="listingType" value="swap" checked onchange="togglePriceInput()" class="peer sr-only" />
-                  <div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-sage peer-checked:text-white peer-checked:border-sage transition">พร้อมแลก</div>
+                  <div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-sage peer-checked:text-white peer-checked:border-sage transition">แลก</div>
                 </label>
                 <label class="cursor-pointer">
                   <input type="radio" name="listingType" value="both" onchange="togglePriceInput()" class="peer sr-only" />
@@ -299,10 +330,9 @@
               </div>
             </div>
 
-            <!-- Mandatory Price when listing_type is both / sell -->
             <div id="priceFieldWrap" class="hidden">
               <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-terra">*</span></label>
-              <input id="addPrice" type="number" min="1" step="1" placeholder="ระบุราคาขาย เช่น 250"
+              <input id="addPrice" type="number" min="1" step="1" placeholder="ระบุราคาขาย เช่น 250" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
 
@@ -317,7 +347,6 @@
 
       <!-- TAB 3: WISHLIST -->
       <section id="view-wishlist" class="hidden space-y-3">
-        <!-- Summary & CTA -->
         <div class="bg-gradient-to-br from-sage to-sage-dark text-white rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between gap-3">
             <div>
@@ -336,17 +365,12 @@
             </button>
           </div>
         </div>
-
-        <!-- Two-Way Smart Match Section -->
         <div id="twoWayMatchBox" class="hidden bg-terra-light border border-terra-border rounded-2xl p-3.5 space-y-2"></div>
-
-        <!-- Wishlist Cards -->
         <div id="wishlistContainer" class="space-y-3"></div>
       </section>
 
       <!-- TAB 4: SWAP REQUESTS -->
       <section id="view-requests" class="hidden space-y-3">
-        <!-- Segmented Control -->
         <div class="grid grid-cols-2 p-1 bg-white border border-cream-line rounded-2xl">
           <button id="tabIncomingBtn" type="button" onclick="switchReqTab('incoming')"
             class="py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -359,15 +383,12 @@
             <span id="outgoingBadge" class="px-1.5 py-0.5 rounded-full text-[10px]">0</span>
           </button>
         </div>
-
         <div id="requestsContainer" class="space-y-3"></div>
       </section>
 
       <!-- TAB 5: PROFILE -->
       <section id="view-profile" class="hidden space-y-4">
         <div id="profileCard" class="bg-white rounded-2xl border border-cream-line p-4 space-y-4"></div>
-
-        <!-- Quick Connection Action Card -->
         <div class="bg-white rounded-2xl border border-cream-line p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h3 class="text-sm font-bold text-ink">ตั้งค่าการเชื่อมต่อ</h3>
@@ -378,8 +399,6 @@
             ตั้งค่า
           </button>
         </div>
-
-        <!-- My Posted Books -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-ink">หนังสือที่คุณลงประกาศไว้</h3>
@@ -391,20 +410,17 @@
 
     </main>
 
-    <!-- Bottom Navigation Bar (5 Tabs) -->
+    <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-cream-line pb-safe">
       <div class="grid grid-cols-5 h-16">
         <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
-          <i data-lucide="compass" class="w-5 h-5"></i>
-          <span>หน้าแรก</span>
+          <i data-lucide="compass" class="w-5 h-5"></i><span>หน้าแรก</span>
         </button>
         <button type="button" data-nav="add" onclick="switchTab('add')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
-          <i data-lucide="plus-square" class="w-5 h-5"></i>
-          <span>ลงประกาศ</span>
+          <i data-lucide="plus-square" class="w-5 h-5"></i><span>ลงประกาศ</span>
         </button>
         <button type="button" data-nav="wishlist" onclick="switchTab('wishlist')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
-          <i data-lucide="heart" class="w-5 h-5"></i>
-          <span>อยากได้</span>
+          <i data-lucide="heart" class="w-5 h-5"></i><span>อยากได้</span>
         </button>
         <button type="button" data-nav="requests" onclick="switchTab('requests')" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
           <div class="relative">
@@ -414,22 +430,21 @@
           <span>คำขอแลก</span>
         </button>
         <button type="button" data-nav="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
-          <i data-lucide="user" class="w-5 h-5"></i>
-          <span>โปรไฟล์</span>
+          <i data-lucide="user" class="w-5 h-5"></i><span>โปรไฟล์</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toastWrap" class="fixed top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-sm z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- MODAL: Book Detail Sheet -->
+  <!-- MODAL: Book Detail -->
   <div id="bookDetailModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-end justify-center" onclick="if(event.target===this) closeModal('bookDetailModal')">
     <div id="bookDetailContent" class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-cream rounded-t-3xl p-4 pb-8 animate-slide-up"></div>
   </div>
 
-  <!-- MODAL: Offer Book / Request Swap -->
+  <!-- MODAL: Offer Swap -->
   <div id="offerSwapModal" class="hidden fixed inset-0 z-[55] bg-black/50 flex items-end justify-center" onclick="if(event.target===this) closeModal('offerSwapModal')">
     <div id="offerSwapContent" class="w-full max-w-md max-h-[80vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 animate-slide-up"></div>
   </div>
@@ -439,41 +454,30 @@
     <div class="w-full max-w-md bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-ink">เพิ่มหนังสือที่อยากได้</h3>
-        <button type="button" onclick="closeModal('wishlistModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" onclick="closeModal('wishlistModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="space-y-2">
         <label class="block text-xs font-semibold text-ink">ISBN เป้าหมาย (ISBN_Target)</label>
         <div class="flex gap-2">
-          <input id="wishIsbn" type="text" inputmode="numeric" placeholder="เช่น 9780451524935"
-            class="flex-1 px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
-          <button type="button" onclick="openScanner('wishlist')"
-            class="px-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center gap-1">
-            <i data-lucide="scan-barcode" class="w-4 h-4"></i>
-            <span>สแกน</span>
+          <input id="wishIsbn" type="text" inputmode="numeric" placeholder="เช่น 9780451524935" class="flex-1 px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
+          <button type="button" onclick="openBarcodeScanner('wishlist')" class="px-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="scan-barcode" class="w-4 h-4"></i><span>สแกน</span>
           </button>
         </div>
-        <button id="lookupWishBtn" type="button" onclick="lookupIsbnFor('wishlist')"
-          class="w-full py-2 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center justify-center gap-1.5">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>ดึงชื่อหนังสือจาก ISBN</span>
+        <button id="lookupWishBtn" type="button" onclick="lookupIsbnFor('wishlist')" class="w-full py-2 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>ดึงชื่อหนังสือจาก ISBN</span>
         </button>
       </div>
       <form onsubmit="submitAddWishlist(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือที่อยากได้ *</label>
-          <input id="wishTitle" type="text" required placeholder="กรอกชื่อหนังสือ"
-            class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+          <input id="wishTitle" type="text" required placeholder="กรอกชื่อหนังสือ" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">หมายเหตุเพิ่มเติม</label>
-          <input id="wishNotes" type="text" placeholder="เช่น ขอสภาพดี ฉบับแปลไทย"
-            class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+          <input id="wishNotes" type="text" placeholder="เช่น ขอสภาพดี ฉบับแปลไทย" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark transition">
-          บันทึกลงรายการอยากได้
-        </button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark transition">บันทึกลงรายการอยากได้</button>
       </form>
     </div>
   </div>
@@ -483,34 +487,27 @@
     <div class="w-full max-w-md bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-ink">แก้ไขโปรไฟล์</h3>
-        <button type="button" onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitEditProfile(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">ชื่อที่แสดง (Display_Name)</label>
-          <input id="editDisplayName" type="text" required
-            class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+          <input id="editDisplayName" type="text" required class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับ (Zone_Location)</label>
-          <select id="editZone"
-            class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+          <select id="editZone" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">ช่องทางติดต่อ LINE (Contact_Line)</label>
-          <input id="editLine" type="text" placeholder="@line_id"
-            class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+          <input id="editLine" type="text" placeholder="@line_id" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-sage text-white text-sm font-bold hover:bg-sage-dark transition">
-          บันทึกโปรไฟล์
-        </button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-sage text-white text-sm font-bold hover:bg-sage-dark transition">บันทึกโปรไฟล์</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Connection Settings (Supabase + Render) -->
+  <!-- MODAL: Connection Settings -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('settingsModal')">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 space-y-4 animate-slide-up">
       <div class="flex items-center justify-between">
@@ -518,66 +515,42 @@
           <h3 class="text-base font-bold text-ink">ตั้งค่า Supabase &amp; Render API</h3>
           <p class="text-[11px] text-ink-soft">เก็บค่าไว้ในเครื่องนี้เท่านั้น (localStorage)</p>
         </div>
-        <button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-
-      <!-- Render API Test -->
       <div class="bg-cream rounded-xl p-3 border border-cream-line flex items-center justify-between gap-2">
         <div class="min-w-0">
           <p class="text-[11px] font-semibold text-ink">Render FastAPI</p>
           <p class="text-[10px] text-ink-soft truncate">https://pliankanaan-api.onrender.com</p>
         </div>
-        <button id="testRenderBtn" type="button" onclick="testRenderHealth()"
-          class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-cream-line text-xs font-semibold text-sage-dark active:scale-95 transition">
-          ทดสอบ /health
-        </button>
+        <button id="testRenderBtn" type="button" onclick="testRenderHealth()" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-cream-line text-xs font-semibold text-sage-dark">ทดสอบ /health</button>
       </div>
-
-      <!-- Security Notice -->
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 leading-relaxed">
-        <strong>สำคัญ:</strong> ใช้เฉพาะ <strong><code>anon</code> public key</strong> เท่านั้น ห้ามวาง <code>service_role</code> key ลงในฝั่งเว็บ/PWA (ระบบจะบล็อกให้อัตโนมัติหากตรวจพบ)
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
+        <strong>สำคัญ:</strong> ใช้เฉพาะ <strong><code>anon</code> public key</strong> เท่านั้น ห้ามใช้ <code>service_role</code> key
       </div>
-
-      <!-- Supabase Keys -->
       <div class="space-y-2.5">
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">SUPABASE_URL</label>
-          <input id="cfgSupabaseUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co"
-            class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+          <input id="cfgSupabaseUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">SUPABASE_ANON_KEY</label>
-          <textarea id="cfgSupabaseAnon" rows="2" placeholder="eyJhbGciOi..."
-            class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 break-all"></textarea>
+          <textarea id="cfgSupabaseAnon" rows="2" placeholder="eyJhbGciOi..." class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl break-all"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-ink mb-1">User ID (กรณีไม่ใช้ Auth)</label>
-            <input id="cfgUserId" type="text" placeholder="UUID หรือเว้นว่าง"
-              class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
+            <label class="block text-[11px] font-semibold text-ink mb-1">User ID</label>
+            <input id="cfgUserId" type="text" placeholder="UUID หรือเว้นว่าง" class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-ink mb-1">User Email</label>
-            <input id="cfgUserEmail" type="email" placeholder="you@email.com"
-              class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
+            <input id="cfgUserEmail" type="email" placeholder="you@email.com" class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
           </div>
         </div>
       </div>
-
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="saveAndConnectSupabase()"
-          class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark transition">
-          บันทึก &amp; เชื่อมต่อ
-        </button>
-        <button type="button" onclick="disconnectToDemo()"
-          class="py-2.5 rounded-xl bg-cream border border-cream-line text-ink-muted text-xs font-semibold">
-          ใช้โหมดทดสอบ
-        </button>
+        <button type="button" onclick="saveAndConnectSupabase()" class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold">บันทึก &amp; เชื่อมต่อ</button>
+        <button type="button" onclick="disconnectToDemo()" class="py-2.5 rounded-xl bg-cream border border-cream-line text-ink-muted text-xs font-semibold">ใช้โหมดทดสอบ</button>
       </div>
-
-      <!-- Optional Supabase Auth -->
       <div id="supabaseAuthBox" class="hidden pt-3 border-t border-cream-line space-y-2.5">
         <p class="text-xs font-bold text-ink">เข้าสู่ระบบ Supabase Auth</p>
         <div class="grid grid-cols-2 gap-2">
@@ -590,12 +563,9 @@
           <button type="button" onclick="authSignOut()" class="py-2 rounded-lg bg-stone-200 text-ink text-xs font-semibold">ออกจากระบบ</button>
         </div>
       </div>
-
       <div class="pt-2 border-t border-cream-line flex justify-between items-center">
         <span class="text-[11px] text-ink-soft">ข้อมูลทดสอบค้างหรือไม่ตรง?</span>
-        <button type="button" onclick="resetDemoData()" class="text-[11px] font-semibold text-terra underline">
-          รีเซ็ตข้อมูลตัวอย่าง
-        </button>
+        <button type="button" onclick="resetDemoData()" class="text-[11px] font-semibold text-terra underline">รีเซ็ตข้อมูลตัวอย่าง</button>
       </div>
     </div>
   </div>
@@ -608,597 +578,312 @@
           <i data-lucide="scan-barcode" class="w-5 h-5 text-sage"></i>
           <h3 class="text-sm font-bold text-ink">สแกนบาร์โค้ด ISBN หลังปก</h3>
         </div>
-        <button type="button" onclick="closeScanner()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button type="button" onclick="closeBarcodeScanner()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-3 bg-black">
-        <div id="scanner-reader" class="w-full min-h-[240px] rounded-xl overflow-hidden"></div>
-      </div>
+      <div class="p-3 bg-black"><div id="scanner-reader" class="w-full min-h-[240px] rounded-xl overflow-hidden"></div></div>
       <div class="p-3.5 text-center space-y-2">
         <p id="scannerHint" class="text-xs text-ink-muted">เล็งกล้องให้บาร์โค้ด 13 หลัก (EAN-13) อยู่กลางกรอบ</p>
-        <button type="button" onclick="closeScanner()" class="w-full py-2.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold text-ink">
-          ยกเลิก / กรอกเอง
+        <button type="button" onclick="closeBarcodeScanner()" class="w-full py-2.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold text-ink">ยกเลิก / กรอกเอง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Live Camera (Mandatory real-time capture only, no gallery upload) -->
+  <div id="liveCameraModal" class="hidden fixed inset-0 z-[75] bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cream-line">
+        <div>
+          <h3 id="liveCamTitle" class="text-sm font-bold text-ink">ถ่ายรูปสดจากกล้อง</h3>
+          <p id="liveCamSub" class="text-[10px] text-ink-soft">บังคับถ่ายสดเท่านั้น ไม่อนุญาตให้อัปโหลดจากคลังภาพ</p>
+        </div>
+        <button type="button" onclick="closeLiveCamera()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3 bg-black relative">
+        <video id="liveCamVideo" autoplay playsinline muted class="w-full h-64 bg-black"></video>
+        <canvas id="liveCamCanvas" class="hidden"></canvas>
+      </div>
+      <div class="p-4 flex items-center gap-2">
+        <button type="button" onclick="closeLiveCamera()" class="px-4 py-3 rounded-xl bg-cream border border-cream-line text-xs font-semibold text-ink">ยกเลิก</button>
+        <button type="button" onclick="captureLivePhoto()" class="flex-1 py-3 rounded-xl bg-terra text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>กดถ่ายรูป</span>
         </button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // Constants & Configuration (Matches main.py v0.2.0)
-    // =========================================================================
     const RENDER_API_BASE = 'https://pliankanaan-api.onrender.com';
 
-    const DEFAULT_CATEGORIES = [
-      'นิยายและวรรณกรรม',
-      'ธุรกิจและการเงิน',
-      'พัฒนาตนเอง',
-      'จิตวิทยาและปรัชญา',
-      'วิทยาศาสตร์และเทคโนโลยี',
-      'ประวัติศาสตร์และการเมือง',
-      'ภาษาและการศึกษา',
-      'การ์ตูนและมังงะ',
-      'หนังสือเด็กและเยาวชน',
-      'ศิลปะและการออกแบบ',
-      'สุขภาพและไลฟ์สไตล์',
-      'ทั่วไป'
+    const TAG_CATALOG = [
+      'นิยายแปล', 'นิยายไทย', 'วรรณกรรมคลาสสิก', 'แฟนตาซี', 'ไซไฟ/ดิสโทเปีย',
+      'สืบสวนสอบสวน', 'ระทึกขวัญ', 'โรแมนติก', 'เรื่องสั้น', 'มังงะ/การ์ตูน',
+      'ธุรกิจ/การบริหาร', 'การตลาด', 'การลงทุน/การเงินส่วนบุคคล', 'เศรษฐศาสตร์',
+      'จิตวิทยา', 'ปรัชญา', 'พัฒนาตนเอง', 'สื่อสาร/การทำงาน',
+      'ประวัติศาสตร์', 'ชีวประวัติ/บันทึกความทรงจำ', 'การเมือง/สังคม',
+      'วิทยาศาสตร์', 'เทคโนโลยี/โปรแกรมมิ่ง', 'ภาษา/การศึกษา',
+      'ศิลปะ/ออกแบบ', 'สุขภาพ/อาหาร', 'ท่องเที่ยว', 'หนังสือเด็ก/เยาวชน', 'ทั่วไป'
     ];
 
-    const DEFAULT_LANGUAGES = [
-      { code: 'th', label_th: 'ภาษาไทย' },
-      { code: 'en', label_th: 'ภาษาอังกฤษ' },
-      { code: 'ja', label_th: 'ภาษาญี่ปุ่น' },
-      { code: 'zh', label_th: 'ภาษาจีน' },
-      { code: 'ko', label_th: 'ภาษาเกาหลี' },
-      { code: 'fr', label_th: 'ภาษาฝรั่งเศส' },
-      { code: 'de', label_th: 'ภาษาเยอรมัน' },
-      { code: 'es', label_th: 'ภาษาสเปน' },
-      { code: 'ru', label_th: 'ภาษารัสเซีย' },
-      { code: 'it', label_th: 'ภาษาอิตาลี' },
-      { code: 'vi', label_th: 'ภาษาเวียดนาม' },
-      { code: 'other', label_th: 'ภาษาอื่นๆ' },
-      { code: 'und', label_th: 'ไม่ระบุ' }
-    ];
+    const BKK_50_DISTRICTS = [
+      'คลองสาน', 'คลองสามวา', 'คลองเตย', 'คันนายาว', 'จตุจักร', 'จอมทอง',
+      'ดอนเมือง', 'ดินแดง', 'ดุสิต', 'ตลิ่งชัน', 'ทวีวัฒนา', 'ทุ่งครุ',
+      'ธนบุรี', 'บางกอกน้อย', 'บางกอกใหญ่', 'บางกะปิ', 'บางขุนเทียน', 'บางเขน',
+      'บางคอแหลม', 'บางแค', 'บางซื่อ', 'บางนา', 'บางบอน', 'บางพลัด',
+      'บางรัก', 'บางSue/บางซื่อ', 'บึงกุ่ม', 'ปทุมวัน', 'ประเวศ', 'ป้อมปราบศัตรูพ่าย',
+      'พญาไท', 'พระโขนง', 'พระนคร', 'มีนบุรี', 'ยานนาวา', 'ราชเทวี',
+      'ราษฎร์บูรณะ', 'ลาดกระบัง', 'ลาดพร้าว', 'วังทองหลาง', 'วัฒนา', 'สวนหลวง',
+      'สะพานสูง', 'สัมพันธวงศ์', 'สาทร', 'สายไหม', 'หนองจอก', 'หนองแขม',
+      'หลักสี่', 'ห้วยขวาง'
+    ].map(d => d === 'บางSue/บางซื่อ' ? 'บางซื่อ' : `เขต${d}`);
 
-    const ZONES = [
-      'บางเขน',
-      'รามอินทรา',
-      'ลาดพร้าว',
-      'จตุจักร',
-      'สยาม/ปทุมวัน',
-      'พระราม 9',
-      'อ่อนนุช/บางนา',
-      'ออนไลน์/ส่งพัสดุ'
-    ];
-
-    const CONDITIONS = [
-      'สภาพ 98% (เหมือนใหม่)',
-      'สภาพ 95% (ดีมาก)',
-      'สภาพ 85% (ดี)',
-      'สภาพ 70% (พอใช้)'
+    const ZONE_OPTIONS = [
+      ...Array.from(new Set(BKK_50_DISTRICTS)),
+      'ส่งพัสดุ',
+      'ออนไลน์ / Messenger (เช่น LINE MAN)'
     ];
 
     const STORAGE_CFG = 'pka_config_v1';
     const STORAGE_DEMO = 'pka_demo_db_v1';
 
-    // ตัวแปรเก็บรูปปกที่อัปโหลดเอง และรูปสภาพหนังสือจริง (4–5 รูป)
-    let pendingCoverFile = null;
-    let pendingCoverDataUrl = '';
-    let pendingConditionFiles = []; // [{ file, previewUrl }]
+    let apiCoverRefUrl = '';
+    let capturedCoverBlob = null;
+    let capturedCoverDataUrl = '';
+    let conditionCaptures = []; // [{ blob, dataUrl }]
+    let selectedTags = [];
+    let liveCamMode = null; // 'cover' | 'condition'
+    let liveCamStream = null;
 
-    // =========================================================================
-    // Initial Demo Dataset (Persisted in localStorage when in Demo Mode)
-    // =========================================================================
+    function gradeCondition(pct) {
+      const p = Number(pct) || 50;
+      if (p >= 100) return 'สภาพใหม่ห่อปก';
+      if (p >= 90) return 'ดีมาก (เหมือนใหม่)';
+      if (p >= 80) return 'ดี (มีร่องรอยการใช้งานเล็กน้อย)';
+      if (p >= 65) return 'พอใช้ (มีรอยพับ/เหลืองตามเวลา)';
+      return 'อ่านได้ (มีตำหนิชัดเจน)';
+    }
+
+    function formatConditionText(book) {
+      if (book?.condition_grade) return book.condition_grade;
+      const p = book?.condition_percent ?? 95;
+      return `${p}% (${gradeCondition(p)})`;
+    }
+
+    function shortCondition(book) {
+      if (typeof book === 'string') {
+        const m = book.match(/\d+%/);
+        return m ? m[0] : book;
+      }
+      const p = book?.condition_percent;
+      if (p != null) return `${p}%`;
+      const m = String(book?.condition_grade || '').match(/\d+%/);
+      return m ? m[0] : 'ไม่ระบุ';
+    }
+
     function buildDemoSeed() {
       const me = {
-        id: 'u-demo-me',
-        email: 'reader@pliankanaan.local',
-        display_name: 'นักอ่านบางเขน',
-        zone_location: 'บางเขน',
-        contact_line: '@demo_reader',
-        rating_avg: 4.8,
-        rating_count: 12
+        id: 'u-demo-me', email: 'reader@pliankanaan.local', display_name: 'นักอ่านบางเขน',
+        zone_location: 'เขตบางเขน', contact_line: '@demo_reader', rating_avg: 4.8, rating_count: 12
       };
       const profiles = [
         me,
-        { id: 'u-nida', email: 'nida@pliankanaan.local', display_name: 'นิดา', zone_location: 'ลาดพร้าว', contact_line: '@nida_books', rating_avg: 4.9, rating_count: 18 },
-        { id: 'u-ton', email: 'ton@pliankanaan.local', display_name: 'ต้น', zone_location: 'รามอินทรา', contact_line: '@ton_read', rating_avg: 4.7, rating_count: 9 },
-        { id: 'u-beam', email: 'beam@pliankanaan.local', display_name: 'บีม', zone_location: 'จตุจักร', contact_line: '@beam_swaps', rating_avg: 4.6, rating_count: 6 }
+        { id: 'u-nida', email: 'nida@pliankanaan.local', display_name: 'นิดา', zone_location: 'เขตลาดพร้าว', contact_line: '@nida_books', rating_avg: 4.9, rating_count: 18 },
+        { id: 'u-ton', email: 'ton@pliankanaan.local', display_name: 'ต้น', zone_location: 'เขตบางเขน', contact_line: '@ton_read', rating_avg: 4.7, rating_count: 9 },
+        { id: 'u-beam', email: 'beam@pliankanaan.local', display_name: 'บีม', zone_location: 'เขตจตุจักร', contact_line: '@beam_swaps', rating_avg: 4.6, rating_count: 6 }
       ];
       const books = [
         {
-          id: 'b-1',
-          owner_id: 'u-nida',
-          owner_email: 'nida@pliankanaan.local',
-          isbn: '9780451524935',
-          title: '1984',
-          author: 'George Orwell',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg',
-          condition_images: [],
-          description: 'อ่านจบหนึ่งรอบ สภาพดีมาก ไม่มีขีดเขียน สะดวกนัดรับแนว BTS ลาดพร้าว-บางเขน',
-          category: 'นิยายและวรรณกรรม',
-          language: 'en',
-          condition_grade: 'สภาพ 95% (ดีมาก)',
-          listing_type: 'swap',
-          price: null,
-          zone_location: 'ลาดพร้าว',
-          status: 'Available'
+          id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935',
+          title: '1984', author: 'George Orwell', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg',
+          condition_images: [], description: 'สภาพดีมาก ไม่มีขีดเขียน', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'],
+          language: 'en', language_other: '', condition_percent: 95, condition_grade: '95% (ดีมาก)',
+          cover_type: 'ปกอ่อน', page_count: 328, publisher: 'Signet Classics',
+          listing_type: 'swap', price: null, zone_location: 'เขตลาดพร้าว', status: 'Available'
         },
         {
-          id: 'b-2',
-          owner_id: 'u-ton',
-          owner_email: 'ton@pliankanaan.local',
-          isbn: '9780735211292',
-          title: 'Atomic Habits',
-          author: 'James Clear',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg',
-          condition_images: [],
-          description: 'ห่อปกพลาสติกไว้เรียบร้อย สภาพเหมือนใหม่',
-          category: 'พัฒนาตนเอง',
-          language: 'en',
-          condition_grade: 'สภาพ 98% (เหมือนใหม่)',
-          listing_type: 'both',
-          price: 290,
-          zone_location: 'รามอินทรา',
-          status: 'Available'
+          id: 'b-2', owner_id: 'u-ton', owner_email: 'ton@pliankanaan.local', isbn: '9780735211292',
+          title: 'Atomic Habits', author: 'James Clear', cover_image: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg',
+          condition_images: [], description: 'สภาพเหมือนใหม่', tags: ['พัฒนาตนเอง', 'จิตวิทยา'],
+          language: 'en', language_other: '', condition_percent: 100, condition_grade: '100% (สภาพใหม่ห่อปก)',
+          cover_type: 'ปกแข็ง', page_count: 320, publisher: 'Avery',
+          listing_type: 'both', price: 290, zone_location: 'เขตบางเขน', status: 'Available'
         },
         {
-          id: 'b-3',
-          owner_id: 'u-beam',
-          owner_email: 'beam@pliankanaan.local',
-          isbn: '9780857197689',
-          title: 'The Psychology of Money',
-          author: 'Morgan Housel',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9780857197689-M.jpg',
-          condition_images: [],
-          description: 'มีรอยพับมุมเล็กน้อย หน้ากระดาษสะอาด',
-          category: 'ธุรกิจและการเงิน',
-          language: 'en',
-          condition_grade: 'สภาพ 85% (ดี)',
-          listing_type: 'swap',
-          price: null,
-          zone_location: 'จตุจักร',
-          status: 'Available'
+          id: 'b-3', owner_id: 'u-beam', owner_email: 'beam@pliankanaan.local', isbn: '9780857197689',
+          title: 'The Psychology of Money', author: 'Morgan Housel', cover_image: 'https://covers.openlibrary.org/b/isbn/9780857197689-M.jpg',
+          condition_images: [], description: 'หน้ากระดาษสะอาด', tags: ['การลงทุน/การเงินส่วนบุคคล', 'จิตวิทยา'],
+          language: 'en', language_other: '', condition_percent: 85, condition_grade: '85% (ดี)',
+          cover_type: 'ปกอ่อน', page_count: 256, publisher: 'Harriman House',
+          listing_type: 'swap', price: null, zone_location: 'เขตจตุจักร', status: 'Available'
         },
         {
-          id: 'b-4',
-          owner_id: 'u-nida',
-          owner_email: 'nida@pliankanaan.local',
-          isbn: '9780451526342',
-          title: 'Animal Farm',
-          author: 'George Orwell',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9780451526342-M.jpg',
-          condition_images: [],
-          description: 'สภาพสวย พร้อมส่งต่อ',
-          category: 'นิยายและวรรณกรรม',
-          language: 'en',
-          condition_grade: 'สภาพ 95% (ดีมาก)',
-          listing_type: 'sell',
-          price: 180,
-          zone_location: 'บางเขน',
-          status: 'Available'
-        },
-        {
-          id: 'b-5',
-          owner_id: 'u-demo-me',
-          owner_email: 'reader@pliankanaan.local',
-          isbn: '9781451673319',
-          title: 'Fahrenheit 451',
-          author: 'Ray Bradbury',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg',
-          condition_images: [],
-          description: '',
-          category: 'นิยายและวรรณกรรม',
-          language: 'en',
-          condition_grade: 'สภาพ 95% (ดีมาก)',
-          listing_type: 'swap',
-          price: null,
-          zone_location: 'บางเขน',
-          status: 'Available'
-        },
-        {
-          id: 'b-6',
-          owner_id: 'u-demo-me',
-          owner_email: 'reader@pliankanaan.local',
-          isbn: '9780060850524',
-          title: 'Brave New World',
-          author: 'Aldous Huxley',
-          cover_image: 'https://covers.openlibrary.org/b/isbn/9780060850524-M.jpg',
-          condition_images: [],
-          description: '',
-          category: 'นิยายและวรรณกรรม',
-          language: 'en',
-          condition_grade: 'สภาพ 85% (ดี)',
-          listing_type: 'swap',
-          price: null,
-          zone_location: 'บางเขน',
-          status: 'Available'
+          id: 'b-4', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319',
+          title: 'Fahrenheit 451', author: 'Ray Bradbury', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg',
+          condition_images: [], description: '', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'],
+          language: 'en', language_other: '', condition_percent: 95, condition_grade: '95% (ดีมาก)',
+          cover_type: 'ปกอ่อน', page_count: 249, publisher: 'Simon & Schuster',
+          listing_type: 'swap', price: null, zone_location: 'เขตบางเขน', status: 'Available'
         }
       ];
       const wishlist = [
         { id: 'w-1', user_id: 'u-demo-me', isbn_target: '9780451524935', title_target: '1984', notes: 'อยากอ่านฉบับภาษาอังกฤษ' },
-        { id: 'w-2', user_id: 'u-demo-me', isbn_target: '9780062316097', title_target: 'Sapiens', notes: 'สภาพดี พร้อมนัดรับบางเขน-ลาดพร้าว' },
-        { id: 'w-3', user_id: 'u-nida', isbn_target: '9781451673319', title_target: 'Fahrenheit 451', notes: '' }
+        { id: 'w-2', user_id: 'u-nida', isbn_target: '9781451673319', title_target: 'Fahrenheit 451', notes: '' }
       ];
       const swapRequests = [
         {
-          id: 'sr-1',
-          requester_id: 'u-nida',
-          requester_email: 'nida@pliankanaan.local',
-          target_owner_id: 'u-demo-me',
-          target_owner_email: 'reader@pliankanaan.local',
-          target_book_id: 'b-5',
-          offered_book_id: 'b-1',
-          deal_status: 'Pending',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: 'sr-2',
-          requester_id: 'u-demo-me',
-          requester_email: 'reader@pliankanaan.local',
-          target_owner_id: 'u-ton',
-          target_owner_email: 'ton@pliankanaan.local',
-          target_book_id: 'b-2',
-          offered_book_id: 'b-6',
-          deal_status: 'Pending',
-          created_at: new Date().toISOString()
+          id: 'sr-1', requester_id: 'u-nida', requester_email: 'nida@pliankanaan.local',
+          target_owner_id: 'u-demo-me', target_owner_email: 'reader@pliankanaan.local',
+          target_book_id: 'b-4', offered_book_id: 'b-1', deal_status: 'Pending', created_at: new Date().toISOString()
         }
       ];
       return { user: me, profiles, books, wishlist, swapRequests };
     }
 
-    // =========================================================================
-    // Application State
-    // =========================================================================
     const state = {
-      tab: 'home',
-      reqSubTab: 'incoming',
-      searchQuery: '',
-      selectedCategory: 'ทั้งหมด',
-      selectedZone: 'ทุกโซน',
-      categories: [...DEFAULT_CATEGORIES],
-      languages: [...DEFAULT_LANGUAGES],
+      tab: 'home', reqSubTab: 'incoming', searchQuery: '',
+      selectedCategory: 'ทั้งหมด', selectedZone: 'ทุกโซน',
       config: { supabaseUrl: '', supabaseAnonKey: '', manualUserId: '', manualUserEmail: '', mode: 'demo' },
-      supabase: null,
-      live: false,
-      user: null,
-      profiles: [],
-      books: [],
-      wishlist: [],
-      swapRequests: [],
-      selectedBookId: null,
-      scannerInstance: null,
-      scannerTarget: null
+      supabase: null, live: false, user: null, profiles: [], books: [], wishlist: [], swapRequests: [],
+      scannerInstance: null, scannerTarget: null
     };
 
-    // =========================================================================
-    // Utilities
-    // =========================================================================
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
     function safeImgUrl(url) {
       const s = String(url || '').trim();
       if (/^data:image\//i.test(s)) return s;
       return /^https?:\/\//i.test(s) ? s.replace(/^http:\/\//i, 'https://') : '';
     }
-
-    function normIsbn(isbn) {
-      return String(isbn || '').replace(/[-\s]/g, '').trim();
+    function normIsbn(isbn) { return String(isbn || '').replace(/[-\s]/g, '').trim(); }
+    function getLangLabel(bookOrCode, otherText = '') {
+      const code = typeof bookOrCode === 'object' ? bookOrCode?.language : bookOrCode;
+      const extra = typeof bookOrCode === 'object' ? (bookOrCode?.language_other || '') : otherText;
+      if (code === 'th') return 'ภาษาไทย';
+      if (code === 'en') return 'ภาษาอังกฤษ';
+      if (code === 'other') return extra ? `ภาษาอื่นๆ (${extra})` : 'ภาษาอื่นๆ';
+      return code || 'ไม่ระบุ';
     }
-
-    function shortCondition(c) {
-      const s = String(c || '').trim();
-      const m = s.match(/สภาพ\s*\d+%/);
-      return m ? m[0] : (s || 'ไม่ระบุ');
-    }
-
-    function getLangLabel(code) {
-      const found = state.languages.find(l => l.code === code);
-      return found ? found.label_th : 'ไม่ระบุ';
-    }
-
     function isServiceRoleKey(key) {
       try {
         const parts = String(key || '').trim().split('.');
         if (parts.length !== 3) return false;
-        const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-        const payload = JSON.parse(atob(b64));
+        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
         return payload.role === 'service_role';
-      } catch {
-        return false;
-      }
+      } catch { return false; }
     }
-
     function getProfile(id, email) {
-      if (id) {
-        const byId = state.profiles.find(p => p.id === id);
-        if (byId) return byId;
-      }
-      if (email) {
-        const byEmail = state.profiles.find(p => String(p.email).toLowerCase() === String(email).toLowerCase());
-        if (byEmail) return byEmail;
-      }
-      return {
-        id: id || '',
-        email: email || '',
-        display_name: email ? email.split('@')[0] : 'สมาชิก PlianKanAan',
-        zone_location: 'ไม่ระบุโซน',
-        contact_line: '',
-        rating_avg: 0,
-        rating_count: 0
-      };
+      if (id) { const p = state.profiles.find(x => x.id === id); if (p) return p; }
+      if (email) { const p = state.profiles.find(x => String(x.email).toLowerCase() === String(email).toLowerCase()); if (p) return p; }
+      return { id: id || '', email: email || '', display_name: email ? email.split('@')[0] : 'สมาชิก PlianKanAan', zone_location: 'ไม่ระบุโซน', contact_line: '', rating_avg: 0, rating_count: 0 };
     }
-
-    function refreshIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    function showToast(message, type = 'info', duration = 3200) {
+    function refreshIcons() { if (window.lucide?.createIcons) window.lucide.createIcons(); }
+    function showToast(msg, type = 'info', duration = 3200) {
       const wrap = document.getElementById('toastWrap');
-      const colorMap = {
-        info: 'bg-ink text-white',
-        success: 'bg-sage-dark text-white',
-        error: 'bg-red-700 text-white',
-        warn: 'bg-amber-600 text-white'
-      };
+      const map = { info: 'bg-ink text-white', success: 'bg-sage-dark text-white', error: 'bg-red-700 text-white', warn: 'bg-amber-600 text-white' };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-lg animate-fade-in ${colorMap[type] || colorMap.info}`;
-      el.textContent = message;
+      el.className = `pointer-events-auto rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-lg animate-fade-in ${map[type] || map.info}`;
+      el.textContent = msg;
       wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 260);
-      }, duration);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, duration);
     }
 
     async function apiFetch(path, options = {}, timeoutMs = 45000) {
       const controller = new AbortController();
-      const timeoutTimer = setTimeout(() => controller.abort(), timeoutMs);
-      const coldTimer = setTimeout(() => {
-        showToast('กำลังปลุกเซิร์ฟเวอร์ Render (Free Tier) อาจรอประมาณ 20–40 วินาทีครับ', 'warn', 5000);
-      }, 3500);
-
+      const t1 = setTimeout(() => controller.abort(), timeoutMs);
+      const t2 = setTimeout(() => showToast('กำลังปลุกเซิร์ฟเวอร์ Render (Free Tier) อาจรอประมาณ 20–40 วินาทีครับ', 'warn', 5000), 3500);
       try {
-        const res = await fetch(`${RENDER_API_BASE}${path}`, {
-          ...options,
-          signal: controller.signal
-        });
-        clearTimeout(coldTimer);
-        clearTimeout(timeoutTimer);
+        const res = await fetch(`${RENDER_API_BASE}${path}`, { ...options, signal: controller.signal });
+        clearTimeout(t1); clearTimeout(t2);
         return res;
-      } catch (err) {
-        clearTimeout(coldTimer);
-        clearTimeout(timeoutTimer);
-        throw err;
-      }
+      } catch (e) { clearTimeout(t1); clearTimeout(t2); throw e; }
     }
 
     function renderCoverHtml(book, heightClass = 'h-44') {
       const url = safeImgUrl(book?.cover_image);
       const title = escapeHtml(book?.title || 'Book');
       const initials = escapeHtml((book?.title || 'PK').trim().slice(0, 2).toUpperCase());
-      const palette = ['from-sage/85 to-sage-dark', 'from-terra/85 to-terra-dark', 'from-stone-500 to-stone-700', 'from-amber-600 to-amber-800'];
-      const idx = Math.abs(String(book?.title || '').length) % palette.length;
-      const fallback = `
-        <div class="cover-fallback w-full h-full bg-gradient-to-br ${palette[idx]} text-white flex flex-col items-center justify-center p-3 text-center">
-          <span class="text-2xl font-bold tracking-wider opacity-90">${initials}</span>
-          <span class="text-[10px] mt-1 line-clamp-2 opacity-90">${title}</span>
-        </div>`;
-
-      if (!url) {
-        return `<div class="${heightClass} w-full overflow-hidden bg-cream-line">${fallback}</div>`;
-      }
-      return `
-        <div class="${heightClass} w-full overflow-hidden bg-cream-line relative">
-          <img src="${escapeHtml(url)}" alt="${title}" loading="lazy"
-            class="w-full h-full object-cover"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <div style="display:none;" class="w-full h-full bg-gradient-to-br ${palette[idx]} text-white flex-col items-center justify-center p-3 text-center">
-            <span class="text-2xl font-bold tracking-wider opacity-90">${initials}</span>
-            <span class="text-[10px] mt-1 line-clamp-2 opacity-90">${title}</span>
-          </div>
-        </div>`;
+      const fallback = `<div class="w-full h-full bg-gradient-to-br from-sage/85 to-sage-dark text-white flex flex-col items-center justify-center p-3 text-center"><span class="text-2xl font-bold">${initials}</span><span class="text-[10px] mt-1 line-clamp-2">${title}</span></div>`;
+      if (!url) return `<div class="${heightClass} w-full overflow-hidden bg-cream-line">${fallback}</div>`;
+      return `<div class="${heightClass} w-full overflow-hidden bg-cream-line relative"><img src="${escapeHtml(url)}" alt="${title}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div style="display:none;" class="w-full h-full bg-gradient-to-br from-sage/85 to-sage-dark text-white flex-col items-center justify-center p-3 text-center"><span class="text-2xl font-bold">${initials}</span></div></div>`;
     }
 
     function renderListingBadge(book) {
       const type = book.listing_type || 'swap';
       const price = book.price != null && book.price !== '' ? Number(book.price) : null;
-      if (type === 'sell') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">ขาย${price !== null ? ` ฿${price}` : ''}</span>`;
-      }
-      if (type === 'both') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage text-white">แลก${price !== null ? ` / ฿${price}` : '/ขาย'}</span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage text-white">พร้อมแลก</span>`;
+      if (type === 'sell') return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">ขาย${price !== null ? ` ฿${price}` : ''}</span>`;
+      if (type === 'both') return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage text-white">แลก${price !== null ? ` / ฿${price}` : '/ขาย'}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage text-white">แลก</span>`;
     }
 
-    // =========================================================================
-    // Storage & Supabase Connection
-    // =========================================================================
-    function loadConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_CFG);
-        if (raw) state.config = { ...state.config, ...JSON.parse(raw) };
-      } catch {}
-    }
-
-    function saveConfig() {
-      localStorage.setItem(STORAGE_CFG, JSON.stringify(state.config));
-    }
-
+    function loadConfig() { try { const r = localStorage.getItem(STORAGE_CFG); if (r) state.config = { ...state.config, ...JSON.parse(r) }; } catch {} }
+    function saveConfig() { localStorage.setItem(STORAGE_CFG, JSON.stringify(state.config)); }
     function loadDemoDb() {
       try {
-        const raw = localStorage.getItem(STORAGE_DEMO);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.user = parsed.user;
-          state.profiles = parsed.profiles || [];
-          state.books = parsed.books || [];
-          state.wishlist = parsed.wishlist || [];
-          state.swapRequests = parsed.swapRequests || [];
-          return;
-        }
+        const r = localStorage.getItem(STORAGE_DEMO);
+        if (r) { const p = JSON.parse(r); state.user = p.user; state.profiles = p.profiles || []; state.books = p.books || []; state.wishlist = p.wishlist || []; state.swapRequests = p.swapRequests || []; return; }
       } catch {}
-      const seed = buildDemoSeed();
-      state.user = seed.user;
-      state.profiles = seed.profiles;
-      state.books = seed.books;
-      state.wishlist = seed.wishlist;
-      state.swapRequests = seed.swapRequests;
+      const s = buildDemoSeed();
+      state.user = s.user; state.profiles = s.profiles; state.books = s.books; state.wishlist = s.wishlist; state.swapRequests = s.swapRequests;
       saveDemoDb();
     }
-
     function saveDemoDb() {
       if (state.live) return;
-      try {
-        localStorage.setItem(STORAGE_DEMO, JSON.stringify({
-          user: state.user,
-          profiles: state.profiles,
-          books: state.books,
-          wishlist: state.wishlist,
-          swapRequests: state.swapRequests
-        }));
-      } catch {
-        // กรณี Data URL ใหญ่เกินโควตา localStorage ในโหมดทดสอบ
-      }
+      try { localStorage.setItem(STORAGE_DEMO, JSON.stringify({ user: state.user, profiles: state.profiles, books: state.books, wishlist: state.wishlist, swapRequests: state.swapRequests })); } catch {}
     }
-
-    function resetDemoData() {
-      localStorage.removeItem(STORAGE_DEMO);
-      if (!state.live) {
-        loadDemoDb();
-        renderAll();
-      }
-      showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
-      closeModal('settingsModal');
-    }
-
-    function cleanSupabaseUrl(url) {
-      let u = String(url || '').trim().replace(/\/+$/, '');
-      if (u.endsWith('/rest/v1')) u = u.slice(0, -'/rest/v1'.length);
-      return u;
-    }
+    function resetDemoData() { localStorage.removeItem(STORAGE_DEMO); if (!state.live) { loadDemoDb(); renderAll(); } showToast('รีเซ็ตข้อมูลตัวอย่างแล้ว', 'success'); closeModal('settingsModal'); }
+    function cleanSupabaseUrl(u) { let s = String(u || '').trim().replace(/\/+$/, ''); if (s.endsWith('/rest/v1')) s = s.slice(0, -'/rest/v1'.length); return s; }
 
     async function initSupabaseFromConfig(silent = false) {
       const url = cleanSupabaseUrl(state.config.supabaseUrl);
       const anon = String(state.config.supabaseAnonKey || '').trim();
       if (!url || !anon || state.config.mode !== 'live') {
-        state.live = false;
-        state.supabase = null;
-        loadDemoDb();
-        updateStatusPill();
-        renderAll();
-        return;
+        state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); return;
       }
-
       if (isServiceRoleKey(anon)) {
-        state.live = false;
-        state.supabase = null;
-        state.config.mode = 'demo';
-        saveConfig();
-        loadDemoDb();
-        updateStatusPill();
-        renderAll();
-        showToast('บล็อกความปลอดภัย: ห้ามใช้ service_role key ใน PWA', 'error', 5000);
-        return;
+        state.live = false; state.supabase = null; state.config.mode = 'demo'; saveConfig(); loadDemoDb(); updateStatusPill(); renderAll();
+        showToast('บล็อกความปลอดภัย: ห้ามใช้ service_role key ใน PWA', 'error', 5000); return;
       }
-
       try {
-        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-          throw new Error('โหลดไลบรารี Supabase JS ไม่สำเร็จ (เช็กเน็ตหรือตัวบล็อก CDN)');
-        }
+        if (!window.supabase?.createClient) throw new Error('โหลดไลบรารี Supabase JS ไม่สำเร็จ');
         state.supabase = window.supabase.createClient(url, anon);
         const { data: sessionData } = await state.supabase.auth.getSession();
         const authUser = sessionData?.session?.user;
-
         const uid = authUser?.id || state.config.manualUserId || 'u-local-user';
         const uemail = authUser?.email || state.config.manualUserEmail || 'reader@pliankanaan.local';
-        state.user = {
-          id: uid,
-          email: uemail,
-          display_name: uemail.split('@')[0],
-          zone_location: 'บางเขน',
-          contact_line: '',
-          rating_avg: 0,
-          rating_count: 0
-        };
+        state.user = { id: uid, email: uemail, display_name: uemail.split('@')[0], zone_location: 'เขตบางเขน', contact_line: '', rating_avg: 0, rating_count: 0 };
         state.live = true;
         await loadLiveData();
-        updateStatusPill();
-        renderAll();
+        updateStatusPill(); renderAll();
         if (!silent) showToast('เชื่อมต่อ Supabase เรียบร้อยแล้ว', 'success');
       } catch (err) {
-        console.error(err);
-        const detail = err?.message || err?.code || String(err);
-        state.live = false;
-        state.supabase = null;
-        loadDemoDb();
-        updateStatusPill();
-        renderAll();
-        if (!silent) showToast(`เชื่อมต่อไม่ได้: ${detail}`, 'error', 6500);
+        state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll();
+        if (!silent) showToast(`เชื่อมต่อไม่ได้: ${err?.message || err}`, 'error', 6500);
       }
     }
 
     async function loadLiveData() {
       if (!state.supabase) return;
-
-      // 1) Reference tables (optional fallback to defaults)
-      try {
-        const [{ data: cats }, { data: langs }] = await Promise.all([
-          state.supabase.from('book_categories').select('name,sort_order,is_active').eq('is_active', true).order('sort_order', { ascending: true }),
-          state.supabase.from('book_languages').select('code,label_th,sort_order,is_active').eq('is_active', true).order('sort_order', { ascending: true })
-        ]);
-        if (cats && cats.length) state.categories = cats.map(c => c.name);
-        if (langs && langs.length) state.languages = langs.map(l => ({ code: l.code, label_th: l.label_th }));
-      } catch {}
-
-      // 2) Core tables
       const [booksRes, wishRes, reqRes, profRes] = await Promise.all([
         state.supabase.from('books').select('*'),
         state.supabase.from('wishlist').select('*'),
         state.supabase.from('swap_requests').select('*'),
         state.supabase.from('profiles').select('*')
       ]);
-
       if (booksRes.error) throw booksRes.error;
       state.books = booksRes.data || [];
       state.wishlist = wishRes.error ? [] : (wishRes.data || []);
       state.swapRequests = reqRes.error ? [] : (reqRes.data || []);
       state.profiles = profRes.error ? [] : (profRes.data || []);
-
       const existing = state.profiles.find(p => p.id === state.user.id || (p.email && p.email === state.user.email));
-      if (existing) {
-        state.user = { ...state.user, ...existing };
-      }
-      populateStaticSelects();
+      if (existing) state.user = { ...state.user, ...existing };
     }
 
     async function refreshAllData() {
       if (state.live && state.supabase) {
-        try {
-          showToast('กำลังซิงก์ข้อมูลจาก Supabase...', 'info', 1800);
-          await loadLiveData();
-          renderAll();
-          showToast('อัปเดตข้อมูลล่าสุดแล้ว', 'success');
-        } catch (err) {
-          showToast(`ดึงข้อมูลไม่สำเร็จ: ${err.message || err}`, 'error');
-        }
-      } else {
-        loadDemoDb();
-        renderAll();
-        showToast('รีเฟรชข้อมูลโหมดทดสอบแล้ว', 'info', 1500);
-      }
+        try { await loadLiveData(); renderAll(); showToast('อัปเดตข้อมูลล่าสุดแล้ว', 'success'); }
+        catch (err) { showToast(`ดึงข้อมูลไม่สำเร็จ: ${err.message || err}`, 'error'); }
+      } else { loadDemoDb(); renderAll(); showToast('รีเฟรชข้อมูลโหมดทดสอบแล้ว', 'info', 1500); }
     }
 
     function updateStatusPill() {
@@ -1207,228 +892,114 @@
       const text = document.getElementById('statusText');
       const summary = document.getElementById('profileConnSummary');
       const authBox = document.getElementById('supabaseAuthBox');
-
       if (state.live) {
-        pill.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border transition bg-sage-light text-sage-dark border-sage-border';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-sage';
-        text.textContent = 'Supabase';
-        summary.textContent = `เชื่อมต่อแล้ว (${state.user?.email || ''})`;
-        authBox.classList.remove('hidden');
+        pill.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border bg-sage-light text-sage-dark border-sage-border';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sage'; text.textContent = 'Supabase';
+        summary.textContent = `เชื่อมต่อแล้ว (${state.user?.email || ''})`; authBox.classList.remove('hidden');
       } else {
-        pill.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border transition bg-amber-50 text-amber-800 border-amber-200';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-        text.textContent = 'โหมดทดสอบ';
-        summary.textContent = 'กำลังใช้งานโหมดทดสอบ (ข้อมูลตัวอย่างในเครื่อง)';
-        authBox.classList.add('hidden');
+        pill.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border bg-amber-50 text-amber-800 border-amber-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500'; text.textContent = 'โหมดทดสอบ';
+        summary.textContent = 'กำลังใช้งานโหมดทดสอบ (ข้อมูลตัวอย่างในเครื่อง)'; authBox.classList.add('hidden');
       }
     }
 
-    // =========================================================================
-    // Navigation & Populate Selects
-    // =========================================================================
     function populateStaticSelects() {
-      // Home Zone Filter
       const zf = document.getElementById('zoneFilter');
-      const prevZ = state.selectedZone || 'ทุกโซน';
-      zf.innerHTML = `<option value="ทุกโซน">ทุกโซน (${ZONES.length} โซน)</option>` +
-        ZONES.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
-      zf.value = prevZ;
+      zf.innerHTML = `<option value="ทุกโซน">ทุกโซน (${ZONE_OPTIONS.length} ตัวเลือก)</option>` +
+        ZONE_OPTIONS.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      zf.value = state.selectedZone;
 
-      // Add Book Category
-      const catSel = document.getElementById('addCategory');
-      const prevCat = catSel.value;
-      catSel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (state.categories.includes(prevCat)) catSel.value = prevCat;
-
-      // Add Book Language
-      const langSel = document.getElementById('addLanguage');
-      const prevLang = langSel.value;
-      langSel.innerHTML = state.languages.map(l => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.label_th)}</option>`).join('');
-      if (prevLang) langSel.value = prevLang;
-
-      // Add Book Condition
-      document.getElementById('addCondition').innerHTML = CONDITIONS.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-      // Add Book Zone & Edit Profile Zone
-      const zoneOpts = ZONES.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
-      document.getElementById('addZone').innerHTML = zoneOpts;
-      document.getElementById('editZone').innerHTML = zoneOpts;
-
-      if (state.user && state.user.zone_location && ZONES.includes(state.user.zone_location)) {
+      const zoneHtml = ZONE_OPTIONS.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      document.getElementById('addZone').innerHTML = zoneHtml;
+      document.getElementById('editZone').innerHTML = zoneHtml;
+      if (state.user?.zone_location && ZONE_OPTIONS.includes(state.user.zone_location)) {
         document.getElementById('addZone').value = state.user.zone_location;
       }
+
+      document.getElementById('tagDropdown').innerHTML = TAG_CATALOG.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      onConditionSliderChange();
+      renderSelectedTags();
+      renderConditionCaptures();
+      updateCompleteness();
     }
 
     function switchTab(tab) {
       state.tab = tab;
-      ['home', 'add', 'wishlist', 'requests', 'profile'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-      });
+      ['home', 'add', 'wishlist', 'requests', 'profile'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
-        btn.classList.toggle('text-terra', active);
-        btn.classList.toggle('font-bold', active);
-        btn.classList.toggle('text-ink-soft', !active);
+        btn.classList.toggle('text-terra', active); btn.classList.toggle('font-bold', active); btn.classList.toggle('text-ink-soft', !active);
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderAll();
     }
+    function switchReqTab(sub) { state.reqSubTab = sub; renderRequests(); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); refreshIcons(); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function switchReqTab(sub) {
-      state.reqSubTab = sub;
-      renderRequests();
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    // =========================================================================
-    // Render All
-    // =========================================================================
     function renderAll() {
-      renderNavBadges();
-      renderCategoryChips();
-      renderHome();
-      renderWishlist();
-      renderRequests();
-      renderProfile();
-      refreshIcons();
+      renderNavBadges(); renderCategoryChips(); renderHome(); renderWishlist(); renderRequests(); renderProfile(); refreshIcons();
     }
-
     function renderNavBadges() {
-      const pendingIn = state.swapRequests.filter(r =>
-        String(r.target_owner_email || '').toLowerCase() === String(state.user?.email || '').toLowerCase() &&
-        r.deal_status === 'Pending'
-      ).length;
+      const n = state.swapRequests.filter(r => String(r.target_owner_email || '').toLowerCase() === String(state.user?.email || '').toLowerCase() && r.deal_status === 'Pending').length;
       const dot = document.getElementById('navReqDot');
-      if (pendingIn > 0) {
-        dot.textContent = String(pendingIn);
-        dot.classList.remove('hidden');
-        dot.classList.add('flex');
-      } else {
-        dot.classList.add('hidden');
-        dot.classList.remove('flex');
-      }
+      dot.textContent = String(n); dot.classList.toggle('hidden', n === 0); dot.classList.toggle('flex', n > 0);
     }
 
-    // =========================================================================
-    // Screen 1: Home / Discovery
-    // =========================================================================
+    // Screen 1: Home
     function renderCategoryChips() {
-      const all = ['ทั้งหมด', ...state.categories];
+      const all = ['ทั้งหมด', ...TAG_CATALOG];
       document.getElementById('categoryChips').innerHTML = all.map(cat => {
         const active = state.selectedCategory === cat;
-        const cls = active
-          ? 'bg-sage text-white border-sage shadow-sm'
-          : 'bg-white text-ink-muted border-cream-line';
-        return `<button type="button" onclick="handleCategoryClick('${escapeHtml(cat)}')"
-          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${cls}">
-          ${escapeHtml(cat)}
-        </button>`;
+        return `<button type="button" onclick="handleCategoryClick('${escapeHtml(cat)}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${active ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-ink-muted border-cream-line'}">${escapeHtml(cat)}</button>`;
       }).join('');
     }
-
-    function handleSearchInput(val) {
-      state.searchQuery = val;
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
-      renderHome();
-    }
-
-    function clearSearch() {
-      document.getElementById('searchInput').value = '';
-      handleSearchInput('');
-    }
-
-    function handleZoneChange(val) {
-      state.selectedZone = val;
-      renderHome();
-    }
-
-    function handleCategoryClick(cat) {
-      state.selectedCategory = cat;
-      renderCategoryChips();
-      renderHome();
-    }
-
-    function getMyWishIsbns() {
-      return new Set(
-        state.wishlist
-          .filter(w => w.user_id === state.user?.id)
-          .map(w => normIsbn(w.isbn_target))
-          .filter(Boolean)
-      );
-    }
+    function handleSearchInput(v) { state.searchQuery = v; document.getElementById('clearSearchBtn').classList.toggle('hidden', !v); renderHome(); }
+    function clearSearch() { document.getElementById('searchInput').value = ''; handleSearchInput(''); }
+    function handleZoneChange(v) { state.selectedZone = v; renderHome(); }
+    function handleCategoryClick(cat) { state.selectedCategory = cat; renderCategoryChips(); renderHome(); }
+    function getMyWishIsbns() { return new Set(state.wishlist.filter(w => w.user_id === state.user?.id).map(w => normIsbn(w.isbn_target)).filter(Boolean)); }
 
     function renderHome() {
       const q = state.searchQuery.trim().toLowerCase();
       const qIsbn = normIsbn(q).toLowerCase();
-      const myWishIsbns = getMyWishIsbns();
-
+      const wishSet = getMyWishIsbns();
       const filtered = state.books.filter(b => {
         if (b.status !== 'Available') return false;
-        if (state.selectedCategory !== 'ทั้งหมด' && (b.category || 'ทั่วไป') !== state.selectedCategory) return false;
+        const tags = Array.isArray(b.tags) ? b.tags : [];
+        if (state.selectedCategory !== 'ทั้งหมด' && !tags.includes(state.selectedCategory)) return false;
         if (state.selectedZone !== 'ทุกโซน' && (b.zone_location || '') !== state.selectedZone) return false;
         if (q) {
-          const hitTitle = String(b.title || '').toLowerCase().includes(q);
-          const hitAuthor = String(b.author || '').toLowerCase().includes(q);
-          const hitIsbn = qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn);
-          if (!hitTitle && !hitAuthor && !hitIsbn) return false;
+          const hit = String(b.title || '').toLowerCase().includes(q)
+            || String(b.author || '').toLowerCase().includes(q)
+            || tags.some(t => String(t).toLowerCase().includes(q))
+            || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
+          if (!hit) return false;
         }
         return true;
       });
-
       document.getElementById('discoveryCount').textContent = `${filtered.length} เล่ม`;
       const grid = document.getElementById('homeGrid');
-
       if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-2 bg-white rounded-2xl border border-cream-line p-8 text-center space-y-2">
-            <i data-lucide="book-x" class="w-10 h-10 text-ink-soft mx-auto"></i>
-            <p class="text-sm font-semibold text-ink">ไม่พบหนังสือที่ตรงเงื่อนไข</p>
-            <p class="text-xs text-ink-soft">ลองเปลี่ยนคำค้นหา หมวดหมู่ หรือโซนนัดรับ</p>
-          </div>`;
-        refreshIcons();
-        return;
+        grid.innerHTML = `<div class="col-span-2 bg-white rounded-2xl border border-cream-line p-8 text-center space-y-2"><i data-lucide="book-x" class="w-10 h-10 text-ink-soft mx-auto"></i><p class="text-sm font-semibold text-ink">ไม่พบหนังสือที่ตรงเงื่อนไข</p></div>`;
+        refreshIcons(); return;
       }
-
       grid.innerHTML = filtered.map(book => {
-        const isWishMatch = myWishIsbns.has(normIsbn(book.isbn)) && book.owner_id !== state.user?.id;
-        return `
-          <article onclick="openBookDetail('${escapeHtml(book.id)}')"
-            class="bg-white rounded-2xl border border-cream-line overflow-hidden shadow-sm active:scale-[0.98] transition cursor-pointer flex flex-col">
-            <div class="relative">
-              ${renderCoverHtml(book, 'h-40')}
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-ink shadow-sm">
-                ${escapeHtml(shortCondition(book.condition_grade))}
-              </span>
-              ${isWishMatch ? `
-                <span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-terra text-white flex items-center justify-center shadow" title="ตรงกับ Wishlist ของคุณ">
-                  <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
-                </span>` : ''}
-              <div class="absolute bottom-2 left-2">
-                ${renderListingBadge(book)}
-              </div>
+        const isMatch = wishSet.has(normIsbn(book.isbn)) && book.owner_id !== state.user?.id;
+        return `<article onclick="openBookDetail('${escapeHtml(book.id)}')" class="bg-white rounded-2xl border border-cream-line overflow-hidden shadow-sm active:scale-[0.98] transition cursor-pointer flex flex-col">
+          <div class="relative">${renderCoverHtml(book, 'h-40')}
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-ink shadow-sm">${escapeHtml(shortCondition(book))}</span>
+            ${isMatch ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-terra text-white flex items-center justify-center shadow"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
+            <div class="absolute bottom-2 left-2">${renderListingBadge(book)}</div>
+          </div>
+          <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+            <div><h3 class="text-xs font-bold text-ink line-clamp-2 leading-snug">${escapeHtml(book.title)}</h3><p class="text-[11px] text-ink-muted truncate mt-0.5">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p></div>
+            <div class="flex items-center justify-between text-[10px] text-ink-soft pt-1 border-t border-cream-line/70">
+              <span class="inline-flex items-center gap-0.5 truncate"><i data-lucide="map-pin" class="w-3 h-3 text-terra shrink-0"></i><span class="truncate">${escapeHtml(book.zone_location || 'ไม่ระบุ')}</span></span>
+              ${book.owner_id === state.user?.id ? '<span class="text-sage-dark font-semibold shrink-0">ของคุณ</span>' : ''}
             </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
-              <div>
-                <h3 class="text-xs font-bold text-ink line-clamp-2 leading-snug">${escapeHtml(book.title)}</h3>
-                <p class="text-[11px] text-ink-muted truncate mt-0.5">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-ink-soft pt-1 border-t border-cream-line/70">
-                <span class="inline-flex items-center gap-0.5 truncate">
-                  <i data-lucide="map-pin" class="w-3 h-3 text-terra shrink-0"></i>
-                  <span class="truncate">${escapeHtml(book.zone_location || 'ไม่ระบุ')}</span>
-                </span>
-                ${book.owner_id === state.user?.id ? '<span class="text-sage-dark font-semibold shrink-0">ของคุณ</span>' : ''}
-              </div>
-            </div>
-          </article>`;
+          </div>
+        </article>`;
       }).join('');
       refreshIcons();
     }
@@ -1436,1087 +1007,503 @@
     function openBookDetail(bookId) {
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
-      state.selectedBookId = bookId;
-
       const owner = getProfile(book.owner_id, book.owner_email);
-      const isMine = book.owner_id === state.user?.id ||
-        (book.owner_email && book.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase());
+      const isMine = book.owner_id === state.user?.id || (book.owner_email && book.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase());
       const isWishMatch = !isMine && getMyWishIsbns().has(normIsbn(book.isbn));
-      const alreadyRequested = state.swapRequests.some(r =>
-        r.target_book_id === book.id &&
-        r.requester_email?.toLowerCase() === String(state.user?.email || '').toLowerCase() &&
-        r.deal_status === 'Pending'
-      );
-      const condImages = Array.isArray(book.condition_images)
-        ? book.condition_images.map(safeImgUrl).filter(Boolean)
-        : [];
+      const alreadyRequested = state.swapRequests.some(r => r.target_book_id === book.id && r.requester_email?.toLowerCase() === String(state.user?.email || '').toLowerCase() && r.deal_status === 'Pending');
+      const tags = Array.isArray(book.tags) ? book.tags : [];
+      const condImages = Array.isArray(book.condition_images) ? book.condition_images.map(safeImgUrl).filter(Boolean) : [];
 
       document.getElementById('bookDetailContent').innerHTML = `
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
         <div class="flex justify-between items-start gap-2 mb-3">
-          <div class="flex flex-wrap gap-1.5">
-            ${renderListingBadge(book)}
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-cream-line text-ink">${escapeHtml(book.condition_grade || 'ไม่ระบุสภาพ')}</span>
-          </div>
-          <button type="button" onclick="closeModal('bookDetailModal')" class="w-8 h-8 rounded-full bg-white border border-cream-line flex items-center justify-center text-ink-muted shrink-0">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
+          <div class="flex flex-wrap gap-1.5">${renderListingBadge(book)}<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-cream-line text-ink">${escapeHtml(formatConditionText(book))}</span></div>
+          <button type="button" onclick="closeModal('bookDetailModal')" class="w-8 h-8 rounded-full bg-white border border-cream-line flex items-center justify-center text-ink-muted shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-
-        ${isWishMatch ? `
-          <div class="mb-3 bg-terra-light border border-terra-border rounded-2xl p-3 flex items-center gap-2.5 text-terra-dark">
-            <div class="w-8 h-8 rounded-xl bg-terra text-white flex items-center justify-center shrink-0">
-              <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
-            </div>
-            <div class="text-xs leading-snug">
-              <strong class="block">ตรงกับรายการ "อยากได้" ของคุณ!</strong>
-              <span class="opacity-85">เล่มนี้พร้อมแลกแล้ว กดขอแลกได้เลยครับ</span>
-            </div>
-          </div>` : ''}
-
+        ${isWishMatch ? `<div class="mb-3 bg-terra-light border border-terra-border rounded-2xl p-3 flex items-center gap-2.5 text-terra-dark"><div class="w-8 h-8 rounded-xl bg-terra text-white flex items-center justify-center shrink-0"><i data-lucide="heart" class="w-4 h-4 fill-current"></i></div><div class="text-xs"><strong>ตรงกับรายการ "อยากได้" ของคุณ!</strong></div></div>` : ''}
         <div class="flex gap-3.5 bg-white rounded-2xl border border-cream-line p-3">
-          <div class="w-28 shrink-0 rounded-xl overflow-hidden border border-cream-line">
-            ${renderCoverHtml(book, 'h-40')}
-          </div>
-          <div class="flex-1 min-w-0 space-y-1.5">
+          <div class="w-28 shrink-0 rounded-xl overflow-hidden border border-cream-line">${renderCoverHtml(book, 'h-40')}</div>
+          <div class="flex-1 min-w-0 space-y-1">
             <h2 class="text-base font-bold text-ink leading-snug">${escapeHtml(book.title)}</h2>
             <p class="text-xs text-ink-muted">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p>
             <div class="pt-1 space-y-1 text-[11px] text-ink-muted">
-              <div class="flex items-center gap-1.5"><i data-lucide="tag" class="w-3.5 h-3.5 text-sage"></i><span>${escapeHtml(book.category || 'ทั่วไป')}</span></div>
-              <div class="flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sage"></i><span>${escapeHtml(getLangLabel(book.language))}</span></div>
-              <div class="flex items-center gap-1.5"><i data-lucide="barcode" class="w-3.5 h-3.5 text-sage"></i><span>${escapeHtml(book.isbn || '-')}</span></div>
-              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-terra"></i><span>${escapeHtml(book.zone_location || 'ไม่ระบุโซน')}</span></div>
+              <div>ภาษา: ${escapeHtml(getLangLabel(book))}</div>
+              <div>รูปแบบปก: ${escapeHtml(book.cover_type || 'ไม่ระบุ')} • ${book.page_count ? `${escapeHtml(book.page_count)} หน้า` : 'ไม่ระบุหน้า'}</div>
+              <div>สำนักพิมพ์: ${escapeHtml(book.publisher || 'ไม่ระบุ')}</div>
+              <div>โซน: ${escapeHtml(book.zone_location || 'ไม่ระบุ')}</div>
             </div>
           </div>
         </div>
-
-        ${condImages.length ? `
-          <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-2">
-            <p class="text-xs font-bold text-ink">รูปสภาพหนังสือจริง (${condImages.length} รูป)</p>
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${condImages.map((imgUrl, idx) => `
-                <a href="${escapeHtml(imgUrl)}" target="_blank" rel="noopener noreferrer"
-                  class="w-24 h-24 rounded-xl overflow-hidden border border-cream-line shrink-0 block bg-cream">
-                  <img src="${escapeHtml(imgUrl)}" alt="สภาพหนังสือ ${idx + 1}" class="w-full h-full object-cover" />
-                </a>`).join('')}
-            </div>
-          </div>` : ''}
-
-        ${book.description ? `
-          <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-1">
-            <p class="text-xs font-bold text-ink">รายละเอียดเพิ่มเติม</p>
-            <p class="text-xs text-ink-muted whitespace-pre-line leading-relaxed">${escapeHtml(book.description)}</p>
-          </div>` : ''}
-
-        <!-- Owner Profile Card -->
+        ${tags.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${tags.map(t => `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sage-light text-sage-dark border border-sage-border">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+        ${condImages.length ? `<div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-2"><p class="text-xs font-bold text-ink">รูปสภาพหนังสือจริง (${condImages.length} รูป)</p><div class="flex gap-2 overflow-x-auto no-scrollbar">${condImages.map((u, i) => `<img src="${escapeHtml(u)}" alt="สภาพ ${i + 1}" class="w-24 h-24 rounded-xl object-cover border border-cream-line shrink-0" />`).join('')}</div></div>` : ''}
+        ${book.description ? `<div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-1"><p class="text-xs font-bold text-ink">รายละเอียดเพิ่มเติม</p><p class="text-xs text-ink-muted whitespace-pre-line">${escapeHtml(book.description)}</p></div>` : ''}
         <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-sage-light border border-sage-border text-sage-dark font-bold flex items-center justify-center shrink-0">
-              ${escapeHtml((owner.display_name || '?').slice(0, 1).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-ink truncate">${escapeHtml(owner.display_name)}</p>
-              <p class="text-[11px] text-ink-muted truncate">${escapeHtml(owner.zone_location || 'ไม่ระบุโซน')}${owner.contact_line ? ` • LINE: ${escapeHtml(owner.contact_line)}` : ''}</p>
-            </div>
-          </div>
-          <div class="shrink-0 text-right">
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
-              ${owner.rating_avg ? Number(owner.rating_avg).toFixed(1) : '-'}
-            </span>
-            <p class="text-[10px] text-ink-soft">${owner.rating_count || 0} รีวิว</p>
-          </div>
+          <div class="min-w-0"><p class="text-xs font-bold text-ink truncate">${escapeHtml(owner.display_name)}</p><p class="text-[11px] text-ink-muted truncate">${escapeHtml(owner.zone_location || '')}${owner.contact_line ? ` • LINE: ${escapeHtml(owner.contact_line)}` : ''}</p></div>
+          <span class="text-xs font-bold text-amber-600 shrink-0">★ ${owner.rating_avg ? Number(owner.rating_avg).toFixed(1) : '-'}</span>
         </div>
-
-        <!-- Prominent Warm Terracotta CTA -->
         <div class="mt-4">
-          ${isMine ? `
-            <div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">นี่คือหนังสือที่คุณลงประกาศไว้</div>
-          ` : alreadyRequested ? `
-            <div class="w-full py-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-sm font-semibold text-center">ส่งคำขอแลกเล่มนี้ไปแล้ว (รอตอบกลับ)</div>
-          ` : book.status !== 'Available' ? `
-            <div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">หนังสือเล่มนี้ไม่ว่าง (${escapeHtml(book.status)})</div>
-          ` : `
-            <button type="button" onclick="openOfferSwapModal('${escapeHtml(book.id)}')"
-              class="w-full py-3.5 rounded-2xl bg-terra text-white text-sm font-bold shadow-md hover:bg-terra-dark active:scale-[0.99] transition flex items-center justify-center gap-2">
-              <i data-lucide="repeat" class="w-4 h-4"></i>
-              <span>ขอแลกเล่มนี้</span>
-            </button>`}
-        </div>
-      `;
+          ${isMine ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">นี่คือหนังสือที่คุณลงประกาศไว้</div>`
+            : alreadyRequested ? `<div class="w-full py-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-sm font-semibold text-center">ส่งคำขอแลกเล่มนี้ไปแล้ว</div>`
+            : book.status !== 'Available' ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">ไม่ว่าง (${escapeHtml(book.status)})</div>`
+            : `<button type="button" onclick="openOfferSwapModal('${escapeHtml(book.id)}')" class="w-full py-3.5 rounded-2xl bg-terra text-white text-sm font-bold shadow-md hover:bg-terra-dark flex items-center justify-center gap-2"><i data-lucide="repeat" class="w-4 h-4"></i><span>ขอแลกเล่มนี้</span></button>`}
+        </div>`;
       openModal('bookDetailModal');
     }
 
     function openOfferSwapModal(targetBookId) {
       const targetBook = state.books.find(b => b.id === targetBookId);
       if (!targetBook) return;
-      const myAvailBooks = state.books.filter(b =>
-        b.status === 'Available' &&
-        (b.owner_id === state.user?.id || (b.owner_email && b.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase()))
-      );
-
+      const myAvail = state.books.filter(b => b.status === 'Available' && (b.owner_id === state.user?.id || (b.owner_email && b.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase())));
       document.getElementById('offerSwapContent').innerHTML = `
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-bold text-ink">เลือกหนังสือที่ต้องการเสนอแลก</h3>
-            <p class="text-xs text-ink-muted">ขอแลกกับ "${escapeHtml(targetBook.title)}"</p>
-          </div>
-          <button type="button" onclick="closeModal('offerSwapModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <div class="space-y-2 mb-3">
-          ${myAvailBooks.length ? myAvailBooks.map(b => `
-            <button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}', '${escapeHtml(b.id)}')"
-              class="w-full p-2.5 rounded-2xl border border-cream-line bg-cream hover:border-sage hover:bg-sage-light/60 transition flex items-center gap-3 text-left">
-              <div class="w-12 rounded-lg overflow-hidden shrink-0 border border-cream-line">${renderCoverHtml(b, 'h-16')}</div>
-              <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-ink truncate">${escapeHtml(b.title)}</p>
-                <p class="text-[11px] text-ink-muted truncate">${escapeHtml(b.author || '')}</p>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] bg-white border border-cream-line text-ink-muted">${escapeHtml(shortCondition(b.condition_grade))}</span>
-              </div>
-              <span class="text-xs font-bold text-terra shrink-0">เลือก</span>
-            </button>`).join('') : `
-            <div class="p-4 rounded-2xl bg-cream border border-cream-line text-center text-xs text-ink-muted">
-              คุณยังไม่มีหนังสือสถานะ Available สำหรับเสนอแลก
-            </div>`}
-        </div>
-
-        <button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}', '')"
-          class="w-full py-2.5 rounded-xl bg-white border border-terra-border text-terra text-xs font-semibold">
-          ส่งคำขอแบบคุยเลือกเล่มทีหลัง
-        </button>
-      `;
+        <div class="flex items-center justify-between mb-3"><div><h3 class="text-base font-bold text-ink">เลือกหนังสือเสนอแลก</h3><p class="text-xs text-ink-muted">ขอแลก "${escapeHtml(targetBook.title)}"</p></div><button type="button" onclick="closeModal('offerSwapModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+        <div class="space-y-2 mb-3">${myAvail.length ? myAvail.map(b => `<button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}','${escapeHtml(b.id)}')" class="w-full p-2.5 rounded-2xl border border-cream-line bg-cream flex items-center gap-3 text-left"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b, 'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold text-ink truncate">${escapeHtml(b.title)}</p><p class="text-[10px] text-ink-muted">${escapeHtml(shortCondition(b))}</p></div><span class="text-xs font-bold text-terra">เลือก</span></button>`).join('') : `<div class="p-4 rounded-2xl bg-cream text-center text-xs text-ink-muted">ไม่มีหนังสือ Available สำหรับเสนอแลก</div>`}</div>
+        <button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}','')" class="w-full py-2.5 rounded-xl bg-white border border-terra-border text-terra text-xs font-semibold">ส่งคำขอแบบคุยเลือกเล่มทีหลัง</button>`;
       openModal('offerSwapModal');
     }
 
     async function createSwapRequest(targetBookId, offeredBookId) {
       const target = state.books.find(b => b.id === targetBookId);
       if (!target) return;
-
-      const payload = {
-        requester_id: state.user.id,
-        requester_email: state.user.email,
-        target_owner_id: target.owner_id,
-        target_owner_email: target.owner_email || '',
-        target_book_id: target.id,
-        offered_book_id: offeredBookId || null,
-        deal_status: 'Pending'
-      };
-
+      const payload = { requester_id: state.user.id, requester_email: state.user.email, target_owner_id: target.owner_id, target_owner_email: target.owner_email || '', target_book_id: target.id, offered_book_id: offeredBookId || null, deal_status: 'Pending' };
       try {
         if (state.live && state.supabase) {
           const { data, error } = await state.supabase.from('swap_requests').insert(payload).select('*').single();
           if (error) throw error;
           state.swapRequests.unshift(data);
-        } else {
-          state.swapRequests.unshift({
-            id: `sr-${Date.now()}`,
-            ...payload,
-            created_at: new Date().toISOString()
-          });
-          saveDemoDb();
-        }
-        closeModal('offerSwapModal');
-        closeModal('bookDetailModal');
-        showToast('ส่งคำขอแลกหนังสือเรียบร้อยแล้ว!', 'success');
-        state.reqSubTab = 'outgoing';
-        switchTab('requests');
-      } catch (err) {
-        showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-      }
+        } else { state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() }); saveDemoDb(); }
+        closeModal('offerSwapModal'); closeModal('bookDetailModal');
+        showToast('ส่งคำขอแลกเรียบร้อย!', 'success'); state.reqSubTab = 'outgoing'; switchTab('requests');
+      } catch (err) { showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error'); }
     }
 
-    // =========================================================================
-    // Screen 2: Add Book + ISBN Lookup + Cover Upload + 4-5 Condition Photos
-    // =========================================================================
+    // Screen 2: Add Book Helpers
+    function toggleLanguageOther() {
+      const isOther = document.getElementById('addLanguage').value === 'other';
+      const inp = document.getElementById('addLanguageOther');
+      inp.classList.toggle('hidden', !isOther);
+      if (!isOther) inp.value = '';
+      updateCompleteness();
+    }
+
+    function onConditionSliderChange() {
+      const pct = Number(document.getElementById('addConditionSlider').value);
+      document.getElementById('conditionPctLabel').textContent = `${pct}%`;
+      document.getElementById('conditionGradeText').textContent = `เกรด: ${gradeCondition(pct)}`;
+      updateCompleteness();
+    }
+
+    function addSelectedTag() {
+      const tag = document.getElementById('tagDropdown').value;
+      if (!tag) return;
+      if (selectedTags.includes(tag)) return showToast('เลือก Tag นี้ไปแล้วครับ', 'warn');
+      if (selectedTags.length >= 5) return showToast('เพิ่มได้สูงสุด 5 Tag ครับ', 'warn');
+      selectedTags.push(tag);
+      renderSelectedTags();
+      updateCompleteness();
+    }
+
+    function removeSelectedTag(idx) {
+      selectedTags.splice(idx, 1);
+      renderSelectedTags();
+      updateCompleteness();
+    }
+
+    function renderSelectedTags() {
+      document.getElementById('tagCountBadge').textContent = `${selectedTags.length}/5 Tag`;
+      document.getElementById('selectedTagsWrap').innerHTML = selectedTags.map((t, i) =>
+        `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-sage-light text-sage-dark border border-sage-border">#${escapeHtml(t)}<button type="button" onclick="removeSelectedTag(${i})" class="font-bold">×</button></span>`
+      ).join('');
+    }
+
+    function clearCoverCapture() {
+      capturedCoverBlob = null; capturedCoverDataUrl = '';
+      document.getElementById('retakeCoverBtn').classList.add('hidden');
+      document.getElementById('coverCapturedBadge').textContent = 'บังคับ';
+      document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-terra';
+      document.getElementById('capturedCoverBox').innerHTML = `<i data-lucide="camera" class="w-6 h-6 text-ink-soft"></i><span class="text-[9px] mt-1 text-ink-soft">ยังไม่ถ่าย</span>`;
+      refreshIcons(); updateCompleteness();
+    }
+
+    function renderConditionCaptures() {
+      const n = conditionCaptures.length;
+      const badge = document.getElementById('conditionPhotosCount');
+      badge.textContent = `${n}/5 รูป`;
+      badge.className = n >= 4
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-light text-sage-dark border border-sage-border'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+      document.getElementById('conditionCamBtn').classList.toggle('hidden', n >= 5);
+      document.getElementById('conditionPhotosPreview').innerHTML = conditionCaptures.map((item, i) =>
+        `<div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line"><img src="${item.dataUrl}" class="w-full h-full object-cover" /><button type="button" onclick="removeConditionCapture(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white text-[10px]">×</button></div>`
+      ).join('');
+      updateCompleteness();
+    }
+
+    function removeConditionCapture(i) { conditionCaptures.splice(i, 1); renderConditionCaptures(); }
+
+    function updateCompleteness() {
+      const titleOk = !!document.getElementById('addTitle').value.trim();
+      const tagsOk = selectedTags.length >= 1;
+      const langCode = document.getElementById('addLanguage').value;
+      const langOk = langCode !== 'other' || !!document.getElementById('addLanguageOther').value.trim();
+      const zoneOk = !!document.getElementById('addZone').value;
+      const coverOk = !!capturedCoverBlob;
+      const condPhotosOk = conditionCaptures.length >= 4 && conditionCaptures.length <= 5;
+      const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
+      const priceOk = listingType === 'swap' || Number(document.getElementById('addPrice').value) > 0;
+
+      const reqChecks = [titleOk, tagsOk, langOk, true, zoneOk, coverOk, condPhotosOk, priceOk];
+      const reqScore = (reqChecks.filter(Boolean).length / reqChecks.length) * 70;
+
+      const optChecks = [
+        !!normIsbn(document.getElementById('addIsbn').value),
+        !!document.getElementById('addAuthor').value.trim(),
+        !!document.getElementById('addCoverType').value,
+        Number(document.getElementById('addPageCount').value) > 0,
+        !!document.getElementById('addPublisher').value.trim(),
+        !!document.getElementById('addDescription').value.trim()
+      ];
+      const optScore = (optChecks.filter(Boolean).length / optChecks.length) * 30;
+      const total = Math.round(reqScore + optScore);
+
+      document.getElementById('completenessScoreText').textContent = `${total}%`;
+      document.getElementById('completenessBar').style.width = `${total}%`;
+      document.getElementById('completenessHint').textContent = total === 100
+        ? 'สมบูรณ์ 100%! พร้อมรับโอกาส Matching สูงสุด'
+        : 'กรอกครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!';
+    }
+
     function togglePriceInput() {
       const checked = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
       const wrap = document.getElementById('priceFieldWrap');
-      const priceInput = document.getElementById('addPrice');
-      const needsPrice = checked === 'both' || checked === 'sell';
-      wrap.classList.toggle('hidden', !needsPrice);
-      priceInput.required = needsPrice;
-      if (!needsPrice) priceInput.value = '';
-    }
-
-    function updateAddCoverPreview(url) {
-      const wrap = document.getElementById('addCoverPreview');
-      const src = pendingCoverDataUrl || safeImgUrl(url);
-      if (!src) {
-        wrap.innerHTML = `<i data-lucide="image" class="w-6 h-6 text-ink-soft"></i>`;
-        refreshIcons();
-        return;
-      }
-      wrap.innerHTML = `<img src="${escapeHtml(src)}" alt="Cover" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-ink-soft p-1 text-center\\'>โหลดรูปไม่ได้</span>'" />`;
-    }
-
-    function handleCoverFileChange(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      pendingCoverFile = file;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingCoverDataUrl = e.target.result;
-        document.getElementById('clearCoverBtn').classList.remove('hidden');
-        updateAddCoverPreview('');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearCoverFile() {
-      pendingCoverFile = null;
-      pendingCoverDataUrl = '';
-      document.getElementById('addCoverFile').value = '';
-      document.getElementById('clearCoverBtn').classList.add('hidden');
-      updateAddCoverPreview(document.getElementById('addCoverUrl').value);
-    }
-
-    function handleConditionPhotosChange(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      const remaining = 5 - pendingConditionFiles.length;
-      if (remaining <= 0) {
-        showToast('แนบรูปสภาพหนังสือได้สูงสุด 5 รูปครับ', 'warn');
-        event.target.value = '';
-        return;
-      }
-
-      const toAdd = files.slice(0, remaining);
-      if (files.length > remaining) {
-        showToast(`เพิ่มได้อีก ${remaining} รูป (จำกัดสูงสุด 5 รูป)`, 'warn');
-      }
-
-      toAdd.forEach((file) => {
-        const previewUrl = URL.createObjectURL(file);
-        pendingConditionFiles.push({ file, previewUrl });
-      });
-
-      event.target.value = '';
-      renderConditionPhotosPreview();
-    }
-
-    function removeConditionPhoto(index) {
-      const removed = pendingConditionFiles.splice(index, 1)[0];
-      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-      renderConditionPhotosPreview();
-    }
-
-    function renderConditionPhotosPreview() {
-      const count = pendingConditionFiles.length;
-      const badge = document.getElementById('conditionPhotosCount');
-      const grid = document.getElementById('conditionPhotosPreview');
-      const uploadLabel = document.getElementById('conditionUploadLabel');
-
-      badge.textContent = `${count}/5 รูป`;
-      if (count >= 4) {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-light text-sage-dark border border-sage-border';
-      } else {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-      }
-
-      uploadLabel.classList.toggle('hidden', count >= 5);
-
-      grid.innerHTML = pendingConditionFiles.map((item, idx) => `
-        <div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line bg-cream">
-          <img src="${item.previewUrl}" alt="สภาพหนังสือ ${idx + 1}" class="w-full h-full object-cover" />
-          <button type="button" onclick="removeConditionPhoto(${idx})"
-            class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white flex items-center justify-center text-[10px]">
-            ×
-          </button>
-        </div>
-      `).join('');
-    }
-
-    async function uploadBookImageToStorage(file, folder) {
-      if (!state.live || !state.supabase) {
-        return await new Promise((resolve) => {
-          const r = new FileReader();
-          r.onload = (e) => resolve(e.target.result);
-          r.readAsDataURL(file);
-        });
-      }
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const path = `${state.user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await state.supabase.storage
-        .from('book-images')
-        .upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
-      if (error) throw error;
-      const { data } = state.supabase.storage.from('book-images').getPublicUrl(path);
-      return data.publicUrl;
+      const inp = document.getElementById('addPrice');
+      const need = checked === 'both' || checked === 'sell';
+      wrap.classList.toggle('hidden', !need);
+      inp.required = need;
+      if (!need) inp.value = '';
+      updateCompleteness();
     }
 
     async function lookupIsbnFor(target) {
       const inputId = target === 'addBook' ? 'addIsbn' : 'wishIsbn';
       const btnId = target === 'addBook' ? 'lookupAddBtn' : 'lookupWishBtn';
       const isbn = normIsbn(document.getElementById(inputId).value);
-      if (!isbn) {
-        showToast('กรุณากรอกหรือสแกนรหัส ISBN ก่อนครับ', 'warn');
-        return;
-      }
+      if (!isbn) return showToast('กรุณากรอกหรือสแกน ISBN ก่อนครับ', 'warn');
       document.getElementById(inputId).value = isbn;
 
       const btn = document.getElementById(btnId);
-      const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span><span>กำลังค้นหา...</span>`;
-
+      const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังค้นหา...';
       try {
         const res = await apiFetch(`/api/book/${encodeURIComponent(isbn)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
         if (target === 'addBook') {
-          const statusEl = document.getElementById('addLookupStatus');
-          statusEl.classList.remove('hidden');
+          const st = document.getElementById('addLookupStatus');
+          st.classList.remove('hidden');
           if (data.found) {
-            document.getElementById('addTitle').value = data.title || '';
-            document.getElementById('addAuthor').value = data.author || '';
-            document.getElementById('addCoverUrl').value = data.cover_image || '';
-            updateAddCoverPreview(data.cover_image || '');
-            if (data.category && state.categories.includes(data.category)) {
-              document.getElementById('addCategory').value = data.category;
-            }
-            if (data.language && state.languages.some(l => l.code === data.language)) {
+            if (data.title) document.getElementById('addTitle').value = data.title;
+            if (data.author) document.getElementById('addAuthor').value = data.author;
+            if (data.language === 'th' || data.language === 'en') {
               document.getElementById('addLanguage').value = data.language;
+            } else if (data.language && data.language !== 'und') {
+              document.getElementById('addLanguage').value = 'other';
+              document.getElementById('addLanguageOther').value = data.language_label || data.language;
             }
-            if (!data.cover_image) {
-              statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 border-amber-200 text-amber-800';
-              statusEl.textContent = `พบข้อมูลแล้ว (${data.source}) แต่ไม่มีรูปปก — กดปุ่ม "ถ่าย/อัปโหลดปก" ได้เลยครับ`;
-            } else {
-              statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-sage-light border-sage-border text-sage-dark';
-              statusEl.textContent = `พบข้อมูลแล้ว (${data.source}${data.cache_hit ? ' • Cache Hit' : ''}) — ตรวจสอบและแก้ไขได้ก่อนบันทึก`;
+            toggleLanguageOther();
+            if (data.cover_type && ['ปกอ่อน', 'ปกแข็ง'].includes(data.cover_type)) document.getElementById('addCoverType').value = data.cover_type;
+            if (data.page_count) document.getElementById('addPageCount').value = data.page_count;
+            if (data.publisher) document.getElementById('addPublisher').value = data.publisher;
+            if (data.category && TAG_CATALOG.includes(data.category) && !selectedTags.includes(data.category) && selectedTags.length < 5) {
+              selectedTags.push(data.category); renderSelectedTags();
             }
-            showToast('เติมข้อมูลหนังสืออัตโนมัติแล้ว!', 'success');
+            const refUrl = safeImgUrl(data.cover_image);
+            if (refUrl) {
+              apiCoverRefUrl = refUrl;
+              document.getElementById('apiCoverRefImg').src = refUrl;
+              document.getElementById('apiCoverRefBox').classList.remove('hidden');
+            }
+            st.className = 'text-xs rounded-lg px-3 py-2 border bg-sage-light border-sage-border text-sage-dark';
+            st.textContent = `พบข้อมูล (${data.source}${data.cache_hit ? ' • Cache Hit' : ''}) — กรุณาถ่ายรูปหน้าปกจริงเพิ่มด้วยครับ`;
           } else {
-            statusEl.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 border-amber-200 text-amber-800';
-            statusEl.textContent = 'ยังไม่พบข้อมูล ISBN นี้ — กรอกชื่อหนังสือและถ่าย/อัปโหลดรูปปกเองได้เลยครับ';
-            showToast('ไม่พบข้อมูลใน API กรอกรายละเอียดเองได้เลย', 'warn');
+            st.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 border-amber-200 text-amber-800';
+            st.textContent = 'ไม่พบข้อมูลใน API — กรอกรายละเอียดและถ่ายรูปหน้าปกจริงเองได้เลยครับ';
           }
+          updateCompleteness();
         } else {
-          if (data.found) {
-            document.getElementById('wishTitle').value = data.title || '';
-            showToast(`พบหนังสือ "${data.title}" แล้ว!`, 'success');
-          } else {
-            showToast('ไม่พบข้อมูล ISBN นี้ กรอกชื่อหนังสือเองได้เลย', 'warn');
-          }
+          if (data.found) { document.getElementById('wishTitle').value = data.title || ''; showToast(`พบ "${data.title}"`, 'success'); }
+          else showToast('ไม่พบข้อมูล ISBN นี้', 'warn');
         }
-      } catch (err) {
-        console.error(err);
-        showToast('ติดต่อ Render API ไม่สำเร็จ กรุณาลองใหม่หรือกรอกข้อมูลเอง', 'error', 4500);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-        refreshIcons();
+      } catch { showToast('เรียก Render API ไม่สำเร็จ', 'error'); }
+      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
+    }
+
+    async function uploadBlobToStorage(blob, folder) {
+      if (!state.live || !state.supabase) {
+        return await new Promise((resolve) => {
+          const r = new FileReader(); r.onload = (e) => resolve(e.target.result); r.readAsDataURL(blob);
+        });
       }
+      const path = `${state.user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await state.supabase.storage.from('book-images').upload(path, blob, { upsert: false, contentType: 'image/jpeg' });
+      if (error) throw error;
+      return state.supabase.storage.from('book-images').getPublicUrl(path).data.publicUrl;
     }
 
     async function submitAddBook(e) {
       e.preventDefault();
       const title = document.getElementById('addTitle').value.trim();
-      if (!title) return;
-
+      const langCode = document.getElementById('addLanguage').value;
+      const langOther = document.getElementById('addLanguageOther').value.trim();
+      const zone = document.getElementById('addZone').value;
+      const condPct = Number(document.getElementById('addConditionSlider').value);
       const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
       const rawPrice = document.getElementById('addPrice').value.trim();
 
-      // 1) บังคับราคาขายเมื่อเลือก "แลก / ขาย" หรือ "ขาย"
-      if (listingType === 'both' || listingType === 'sell') {
-        const numPrice = Number(rawPrice);
-        if (!rawPrice || Number.isNaN(numPrice) || numPrice <= 0) {
-          showToast('กรุณาระบุราคาขาย (มากกว่า 0 บาท) สำหรับรายการขายหรือแลก/ขาย', 'warn', 4000);
-          document.getElementById('addPrice').focus();
-          return;
-        }
-      }
-
-      // 2) บังคับรูปสภาพหนังสือจริง 4 - 5 รูป
-      if (pendingConditionFiles.length < 4 || pendingConditionFiles.length > 5) {
-        showToast(`กรุณาถ่ายหรือเลือกรูปสภาพหนังสือจริง 4–5 รูป (ตอนนี้มี ${pendingConditionFiles.length} รูป)`, 'warn', 4500);
-        return;
+      if (!title) return showToast('กรุณากรอกชื่อหนังสือ', 'warn');
+      if (!selectedTags.length) return showToast('กรุณาเลือก Tag หมวดหมู่อย่างน้อย 1 Tag', 'warn');
+      if (langCode === 'other' && !langOther) return showToast('กรุณาระบุภาษาเพิ่มเติม', 'warn');
+      if (!zone) return showToast('กรุณาเลือกโซนนัดรับ', 'warn');
+      if (!capturedCoverBlob) return showToast('บังคับต้องถ่ายรูปหน้าปกหนังสือจริงก่อนลงประกาศ', 'warn', 4000);
+      if (conditionCaptures.length < 4 || conditionCaptures.length > 5) return showToast(`บังคับถ่ายรูปสภาพหนังสือจริง 4–5 รูป (มี ${conditionCaptures.length} รูป)`, 'warn', 4000);
+      if ((listingType === 'both' || listingType === 'sell') && (!rawPrice || Number(rawPrice) <= 0)) {
+        return showToast('กรุณาระบุราคาขาย (มากกว่า 0 บาท)', 'warn', 4000);
       }
 
       const btn = document.getElementById('submitBookBtn');
-      const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span><span>กำลังอัปโหลดรูปและบันทึก...</span>`;
+      const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังอัปโหลดรูปและบันทึก...';
 
       try {
-        let coverImage = safeImgUrl(document.getElementById('addCoverUrl').value);
-        if (pendingCoverFile) {
-          coverImage = await uploadBookImageToStorage(pendingCoverFile, 'covers');
-        }
+        const coverUrl = await uploadBlobToStorage(capturedCoverBlob, 'covers');
+        const condUrls = [];
+        for (const item of conditionCaptures) condUrls.push(await uploadBlobToStorage(item.blob, 'conditions'));
 
-        const conditionImageUrls = [];
-        for (const item of pendingConditionFiles) {
-          const url = await uploadBookImageToStorage(item.file, 'conditions');
-          conditionImageUrls.push(url);
-        }
-
+        const pageVal = Number(document.getElementById('addPageCount').value);
         const record = {
           owner_id: state.user.id,
-          owner_email: state.user.email, // ยังคงบันทึกอัตโนมัติในเบื้องหลัง
+          owner_email: state.user.email,
           isbn: normIsbn(document.getElementById('addIsbn').value),
           title,
           author: document.getElementById('addAuthor').value.trim() || 'ไม่ระบุผู้แต่ง',
-          cover_image: coverImage || conditionImageUrls[0] || '', // ถ้าไม่มีปก ใช้รูปแรกเป็นปกแทน
-          condition_images: conditionImageUrls,
+          cover_image: coverUrl,
+          api_cover_image: apiCoverRefUrl,
+          condition_images: condUrls,
           description: document.getElementById('addDescription').value.trim(),
-          category: document.getElementById('addCategory').value || 'ทั่วไป',
-          language: document.getElementById('addLanguage').value || 'und',
-          condition_grade: document.getElementById('addCondition').value,
+          tags: [...selectedTags],
+          category: selectedTags[0] || 'ทั่วไป',
+          language: langCode,
+          language_other: langCode === 'other' ? langOther : '',
+          condition_percent: condPct,
+          condition_grade: `${condPct}% (${gradeCondition(condPct)})`,
+          cover_type: document.getElementById('addCoverType').value,
+          page_count: pageVal > 0 ? Math.round(pageVal) : null,
+          publisher: document.getElementById('addPublisher').value.trim(),
+          completeness_score: Number(document.getElementById('completenessScoreText').textContent.replace('%', '')) || 0,
           listing_type: listingType,
           price: listingType === 'swap' ? null : Math.round(Number(rawPrice)),
-          zone_location: document.getElementById('addZone').value,
-          status: 'Available' // ยังคงตั้งค่าเริ่มต้นอัตโนมัติในเบื้องหลัง
+          zone_location: zone,
+          status: 'Available'
         };
 
         if (state.live && state.supabase) {
           const { data, error } = await state.supabase.from('books').insert(record).select('*').single();
           if (error) throw error;
           state.books.unshift(data);
-        } else {
-          state.books.unshift({ id: `b-${Date.now()}`, ...record });
-          saveDemoDb();
-        }
+        } else { state.books.unshift({ id: `b-${Date.now()}`, ...record }); saveDemoDb(); }
 
-        // รีเซ็ตฟอร์มและรูปที่เลือกไว้
         document.getElementById('addBookForm').reset();
         document.getElementById('addIsbn').value = '';
-        document.getElementById('addCoverUrl').value = '';
-        document.getElementById('addDescription').value = '';
         document.getElementById('addLookupStatus').classList.add('hidden');
-        clearCoverFile();
-        pendingConditionFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
-        pendingConditionFiles = [];
-        renderConditionPhotosPreview();
-        togglePriceInput();
-        populateStaticSelects();
+        document.getElementById('apiCoverRefBox').classList.add('hidden');
+        apiCoverRefUrl = ''; selectedTags = []; conditionCaptures = [];
+        document.getElementById('addConditionSlider').value = 95;
+        clearCoverCapture(); toggleLanguageOther(); togglePriceInput(); populateStaticSelects();
+        showToast('ลงประกาศหนังสือเรียบร้อยแล้ว!', 'success'); switchTab('home');
+      } catch (err) { showToast(`บันทึกไม่สำเร็จ: ${err.message || err}`, 'error', 4500); }
+      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
+    }
 
-        showToast('ลงประกาศหนังสือเรียบร้อยแล้ว!', 'success');
-        switchTab('home');
-      } catch (err) {
-        showToast(`บันทึกไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-        refreshIcons();
+    // Live Camera Modal (Real-time getUserMedia only)
+    async function openLiveCamera(mode) {
+      if (!navigator.mediaDevices?.getUserMedia) return showToast('เบราว์เซอร์ไม่รองรับกล้องสด (ต้องเปิดผ่าน HTTPS)', 'error');
+      liveCamMode = mode;
+      document.getElementById('liveCamTitle').textContent = mode === 'cover' ? 'ถ่ายรูปหน้าปกจริง' : `ถ่ายรูปสภาพหนังสือจริง (${conditionCaptures.length}/5)`;
+      openModal('liveCameraModal');
+      try {
+        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        document.getElementById('liveCamVideo').srcObject = liveCamStream;
+      } catch {
+        closeLiveCamera();
+        showToast('เปิดกล้องไม่สำเร็จ กรุณาอนุญาตสิทธิ์กล้อง', 'error');
       }
     }
 
-    // =========================================================================
-    // Screen 3: Wishlist & Smart Matching
-    // =========================================================================
-    function openAddWishlistModal() {
-      document.getElementById('wishIsbn').value = '';
-      document.getElementById('wishTitle').value = '';
-      document.getElementById('wishNotes').value = '';
-      openModal('wishlistModal');
+    function captureLivePhoto() {
+      const video = document.getElementById('liveCamVideo');
+      const canvas = document.getElementById('liveCamCanvas');
+      if (!video.videoWidth || !video.videoHeight) return;
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        if (liveCamMode === 'cover') {
+          capturedCoverBlob = blob; capturedCoverDataUrl = dataUrl;
+          document.getElementById('retakeCoverBtn').classList.remove('hidden');
+          document.getElementById('coverCapturedBadge').textContent = 'ถ่ายแล้ว';
+          document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-sage-dark';
+          document.getElementById('capturedCoverBox').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+          updateCompleteness();
+        } else if (liveCamMode === 'condition' && conditionCaptures.length < 5) {
+          conditionCaptures.push({ blob, dataUrl });
+          renderConditionCaptures();
+        }
+        closeLiveCamera();
+        showToast('บันทึกรูปถ่ายสดเรียบร้อย', 'success', 1500);
+      }, 'image/jpeg', 0.85);
     }
 
+    function closeLiveCamera() {
+      if (liveCamStream) { liveCamStream.getTracks().forEach(t => t.stop()); liveCamStream = null; }
+      const v = document.getElementById('liveCamVideo');
+      if (v) v.srcObject = null;
+      liveCamMode = null;
+      closeModal('liveCameraModal');
+    }
+
+    // Screen 3: Wishlist
+    function openAddWishlistModal() { document.getElementById('wishIsbn').value = ''; document.getElementById('wishTitle').value = ''; document.getElementById('wishNotes').value = ''; openModal('wishlistModal'); }
     async function submitAddWishlist(e) {
       e.preventDefault();
-      const title = document.getElementById('wishTitle').value.trim();
-      const isbn = normIsbn(document.getElementById('wishIsbn').value);
-      const notes = document.getElementById('wishNotes').value.trim();
-      if (!title) return;
-
-      const record = {
-        user_id: state.user.id,
-        isbn_target: isbn,
-        title_target: title,
-        notes
-      };
-
+      const rec = { user_id: state.user.id, isbn_target: normIsbn(document.getElementById('wishIsbn').value), title_target: document.getElementById('wishTitle').value.trim(), notes: document.getElementById('wishNotes').value.trim() };
       try {
         if (state.live && state.supabase) {
-          let res = await state.supabase.from('wishlist').insert(record).select('*').single();
-          if (res.error && String(res.error.message || '').includes('notes')) {
-            const { notes: _omit, ...slim } = record;
-            res = await state.supabase.from('wishlist').insert({ ...slim, note: notes }).select('*').single();
-            if (res.error && String(res.error.message || '').includes('note')) {
-              res = await state.supabase.from('wishlist').insert(slim).select('*').single();
-            }
+          let r = await state.supabase.from('wishlist').insert(rec).select('*').single();
+          if (r.error && String(r.error.message || '').includes('notes')) {
+            const { notes, ...slim } = rec;
+            r = await state.supabase.from('wishlist').insert({ ...slim, note: notes }).select('*').single();
           }
-          if (res.error) throw res.error;
-          state.wishlist.unshift(res.data);
-        } else {
-          state.wishlist.unshift({ id: `w-${Date.now()}`, ...record });
-          saveDemoDb();
-        }
-        closeModal('wishlistModal');
-        showToast('เพิ่มเข้า Wishlist เรียบร้อย!', 'success');
-        renderAll();
-      } catch (err) {
-        showToast(`เพิ่มไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-      }
+          if (r.error) throw r.error;
+          state.wishlist.unshift(r.data);
+        } else { state.wishlist.unshift({ id: `w-${Date.now()}`, ...rec }); saveDemoDb(); }
+        closeModal('wishlistModal'); renderAll(); showToast('เพิ่มเข้า Wishlist แล้ว', 'success');
+      } catch (err) { showToast(`เพิ่มไม่สำเร็จ: ${err.message || err}`, 'error'); }
     }
-
     async function deleteWishlist(id) {
-      try {
-        if (state.live && state.supabase) {
-          const { error } = await state.supabase.from('wishlist').delete().eq('id', id);
-          if (error) throw error;
-        }
-        state.wishlist = state.wishlist.filter(w => w.id !== id);
-        saveDemoDb();
-        renderAll();
-        showToast('ลบรายการออกจาก Wishlist แล้ว', 'info', 2000);
-      } catch (err) {
-        showToast(`ลบไม่สำเร็จ: ${err.message || err}`, 'error');
-      }
+      if (state.live && state.supabase) await state.supabase.from('wishlist').delete().eq('id', id);
+      state.wishlist = state.wishlist.filter(w => w.id !== id); saveDemoDb(); renderAll();
     }
-
-    function computeLocalTwoWaySwaps() {
-      const myWishIsbns = getMyWishIsbns();
-      const myAvail = state.books.filter(b => b.status === 'Available' && b.owner_id === state.user?.id && normIsbn(b.isbn));
-      const othersAvail = state.books.filter(b => b.status === 'Available' && b.owner_id !== state.user?.id && normIsbn(b.isbn));
-      const othersWish = state.wishlist.filter(w => w.user_id !== state.user?.id && normIsbn(w.isbn_target));
-
-      const pairs = [];
-      const seen = new Set();
-      othersAvail.forEach(targetBook => {
-        if (!myWishIsbns.has(normIsbn(targetBook.isbn))) return;
-        const partnerId = targetBook.owner_id;
-        myAvail.forEach(myBook => {
-          const partnerWantsMine = othersWish.some(w =>
-            w.user_id === partnerId && normIsbn(w.isbn_target) === normIsbn(myBook.isbn)
-          );
-          if (partnerWantsMine) {
-            const key = `${partnerId}:${targetBook.id}:${myBook.id}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              pairs.push({ partnerId, targetBook, myBook });
-            }
-          }
-        });
-      });
-      return pairs;
-    }
-
     function renderWishlist() {
       const myWish = state.wishlist.filter(w => w.user_id === state.user?.id);
-      const othersAvail = state.books.filter(b => b.status === 'Available' && b.owner_id !== state.user?.id);
-
+      const others = state.books.filter(b => b.status === 'Available' && b.owner_id !== state.user?.id);
       let totalMatches = 0;
-      const cardsHtml = myWish.map(item => {
-        const targetNorm = normIsbn(item.isbn_target);
-        const matches = targetNorm
-          ? othersAvail.filter(b => normIsbn(b.isbn) === targetNorm)
-          : [];
-        totalMatches += matches.length;
-        const noteText = item.notes || item.note || '';
-
-        return `
-          <div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-2.5 shadow-sm">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3 class="text-sm font-bold text-ink">${escapeHtml(item.title_target)}</h3>
-                <p class="text-[11px] text-ink-soft mt-0.5">ISBN: ${escapeHtml(item.isbn_target || 'ไม่ได้ระบุ')}</p>
-                ${noteText ? `<p class="text-[11px] text-ink-muted mt-1">${escapeHtml(noteText)}</p>` : ''}
-              </div>
-              <button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft hover:text-red-600 p-1">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <!-- Smart Matching inside Wishlist -->
-            ${matches.length ? `
-              <div class="bg-sage-light border border-sage-border rounded-xl p-2.5 space-y-2">
-                <p class="text-[11px] font-bold text-sage-dark flex items-center gap-1">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  พบหนังสือพร้อมแลก ${matches.length} เล่ม!
-                </p>
-                ${matches.map(b => `
-                  <button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')"
-                    class="w-full bg-white rounded-xl p-2 border border-sage-border/60 flex items-center gap-2.5 text-left active:scale-[0.99] transition">
-                    <div class="w-10 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b, 'h-14')}</div>
-                    <div class="flex-1 min-w-0">
-                      <p class="text-xs font-bold text-ink truncate">${escapeHtml(b.title)}</p>
-                      <p class="text-[10px] text-ink-muted truncate">${escapeHtml(b.zone_location || 'ไม่ระบุโซน')} • ${escapeHtml(shortCondition(b.condition_grade))}</p>
-                    </div>
-                    <span class="px-2 py-1 rounded-lg bg-terra text-white text-[10px] font-bold shrink-0">ดูเล่มนี้</span>
-                  </button>`).join('')}
-              </div>` : `
-              <div class="text-[11px] text-ink-soft bg-cream rounded-xl px-3 py-2 border border-cream-line">
-                ยังไม่มีหนังสือตรงกันในสถานะ Available
-              </div>`}
-          </div>`;
-      }).join('');
-
       document.getElementById('wishTotalCount').textContent = String(myWish.length);
+      document.getElementById('wishlistContainer').innerHTML = myWish.length ? myWish.map(item => {
+        const matches = normIsbn(item.isbn_target) ? others.filter(b => normIsbn(b.isbn) === normIsbn(item.isbn_target)) : [];
+        totalMatches += matches.length;
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-2"><div class="flex justify-between"><div><h3 class="text-sm font-bold text-ink">${escapeHtml(item.title_target)}</h3><p class="text-[11px] text-ink-soft">ISBN: ${escapeHtml(item.isbn_target || '-')}</p></div><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>${matches.length ? `<div class="bg-sage-light border border-sage-border rounded-xl p-2 space-y-1.5">${matches.map(b => `<button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="w-full bg-white rounded-lg p-2 text-left text-xs font-bold text-ink flex justify-between"><span>${escapeHtml(b.title)}</span><span class="text-terra">ดูเล่มนี้</span></button>`).join('')}</div>` : `<div class="text-[11px] text-ink-soft bg-cream rounded-xl px-3 py-2">ยังไม่มีเล่มที่ตรงกัน</div>`}</div>`;
+      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีรายการอยากได้</div>`;
       document.getElementById('wishMatchCount').textContent = `จับคู่เจอ ${totalMatches} เล่ม`;
-
-      const twoWay = computeLocalTwoWaySwaps();
-      const twoWayBox = document.getElementById('twoWayMatchBox');
-      if (twoWay.length) {
-        twoWayBox.classList.remove('hidden');
-        twoWayBox.innerHTML = `
-          <div class="flex items-center gap-1.5 text-xs font-bold text-terra-dark">
-            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-            <span>คู่แลก 2 ทางที่ลงตัว (${twoWay.length} คู่)</span>
-          </div>
-          ${twoWay.map(pair => `
-            <button type="button" onclick="openBookDetail('${escapeHtml(pair.targetBook.id)}')"
-              class="w-full bg-white rounded-xl p-2.5 border border-terra-border flex items-center justify-between gap-2 text-left text-[11px]">
-              <span class="font-semibold text-ink truncate flex-1">${escapeHtml(pair.targetBook.title)}</span>
-              <i data-lucide="repeat" class="w-3.5 h-3.5 text-terra shrink-0"></i>
-              <span class="text-sage-dark font-semibold truncate flex-1 text-right">${escapeHtml(pair.myBook.title)}</span>
-            </button>`).join('')}`;
-      } else {
-        twoWayBox.classList.add('hidden');
-      }
-
-      document.getElementById('wishlistContainer').innerHTML = myWish.length ? cardsHtml : `
-        <div class="bg-white rounded-2xl border border-cream-line p-8 text-center space-y-2">
-          <i data-lucide="heart" class="w-10 h-10 text-ink-soft mx-auto"></i>
-          <p class="text-sm font-semibold text-ink">ยังไม่มีรายการหนังสือที่อยากได้</p>
-          <p class="text-xs text-ink-soft">กดปุ่ม "เพิ่มรายการ" เพื่อจับคู่หนังสืออัตโนมัติ</p>
-        </div>`;
       refreshIcons();
     }
 
-    // =========================================================================
-    // Screen 4: Swap Requests (Incoming & Outgoing)
-    // =========================================================================
+    // Screen 4: Swap Requests
     function renderRequests() {
       const myEmail = String(state.user?.email || '').toLowerCase();
       const incoming = state.swapRequests.filter(r => String(r.target_owner_email || '').toLowerCase() === myEmail);
       const outgoing = state.swapRequests.filter(r => String(r.requester_email || '').toLowerCase() === myEmail);
-
-      const inBtn = document.getElementById('tabIncomingBtn');
-      const outBtn = document.getElementById('tabOutgoingBtn');
-      const inBadge = document.getElementById('incomingBadge');
-      const outBadge = document.getElementById('outgoingBadge');
-
       const activeIn = state.reqSubTab === 'incoming';
-      inBtn.className = `py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${activeIn ? 'bg-terra text-white shadow-sm' : 'text-ink-muted'}`;
-      outBtn.className = `py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${!activeIn ? 'bg-terra text-white shadow-sm' : 'text-ink-muted'}`;
-      inBadge.className = `px-1.5 py-0.5 rounded-full text-[10px] ${activeIn ? 'bg-white/25 text-white' : 'bg-cream text-ink-muted'}`;
-      outBadge.className = `px-1.5 py-0.5 rounded-full text-[10px] ${!activeIn ? 'bg-white/25 text-white' : 'bg-cream text-ink-muted'}`;
-      inBadge.textContent = String(incoming.length);
-      outBadge.textContent = String(outgoing.length);
-
+      document.getElementById('tabIncomingBtn').className = `py-2 rounded-xl text-xs font-semibold ${activeIn ? 'bg-terra text-white' : 'text-ink-muted'}`;
+      document.getElementById('tabOutgoingBtn').className = `py-2 rounded-xl text-xs font-semibold ${!activeIn ? 'bg-terra text-white' : 'text-ink-muted'}`;
+      document.getElementById('incomingBadge').textContent = String(incoming.length);
+      document.getElementById('outgoingBadge').textContent = String(outgoing.length);
       const list = activeIn ? incoming : outgoing;
-      const container = document.getElementById('requestsContainer');
-
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-cream-line p-8 text-center space-y-2">
-            <i data-lucide="repeat" class="w-10 h-10 text-ink-soft mx-auto"></i>
-            <p class="text-sm font-semibold text-ink">ยังไม่มี${activeIn ? 'คำขอเข้า' : 'คำขอส่งออก'}</p>
-          </div>`;
-        refreshIcons();
-        return;
-      }
-
-      const statusBadgeMap = {
-        Pending: 'bg-amber-50 text-amber-800 border-amber-200',
-        Accepted: 'bg-sage-light text-sage-dark border-sage-border',
-        Rejected: 'bg-red-50 text-red-700 border-red-200'
-      };
-      const statusTextMap = {
-        Pending: 'รอตอบกลับ',
-        Accepted: 'ยอมรับแล้ว',
-        Rejected: 'ปฏิเสธแล้ว'
-      };
-
-      container.innerHTML = list.map(req => {
-        const targetBook = state.books.find(b => b.id === req.target_book_id) || { title: 'ไม่พบข้อมูลหนังสือ', status: '-' };
-        const offeredBook = req.offered_book_id
-          ? (state.books.find(b => b.id === req.offered_book_id) || { title: 'ไม่พบข้อมูลหนังสือ', status: '-' })
-          : null;
-        const partner = activeIn
-          ? getProfile(req.requester_id, req.requester_email)
-          : getProfile(req.target_owner_id, req.target_owner_email);
-
-        return `
-          <div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-3 shadow-sm">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-ink truncate">${activeIn ? 'จาก:' : 'ส่งถึง:'} ${escapeHtml(partner.display_name)}</p>
-                <p class="text-[10px] text-ink-soft truncate">${escapeHtml(partner.zone_location || '')}${req.deal_status === 'Accepted' && partner.contact_line ? ` • LINE: ${escapeHtml(partner.contact_line)}` : ''}</p>
-              </div>
-              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeMap[req.deal_status] || statusBadgeMap.Pending}">
-                ${statusTextMap[req.deal_status] || escapeHtml(req.deal_status)}
-              </span>
-            </div>
-
-            <!-- Side-by-side books -->
-            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <div class="bg-cream rounded-xl p-2 border border-cream-line min-w-0">
-                <p class="text-[9px] font-semibold text-ink-soft mb-1">หนังสือเป้าหมาย</p>
-                <div class="rounded-lg overflow-hidden mb-1.5">${renderCoverHtml(targetBook, 'h-24')}</div>
-                <p class="text-[11px] font-bold text-ink truncate">${escapeHtml(targetBook.title)}</p>
-                <p class="text-[10px] text-ink-muted truncate">${escapeHtml(targetBook.status || '')}</p>
-              </div>
-
-              <div class="w-7 h-7 rounded-full bg-terra-light text-terra flex items-center justify-center">
-                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-              </div>
-
-              <div class="bg-cream rounded-xl p-2 border border-cream-line min-w-0">
-                <p class="text-[9px] font-semibold text-ink-soft mb-1">หนังสือเสนอแลก</p>
-                ${offeredBook ? `
-                  <div class="rounded-lg overflow-hidden mb-1.5">${renderCoverHtml(offeredBook, 'h-24')}</div>
-                  <p class="text-[11px] font-bold text-ink truncate">${escapeHtml(offeredBook.title)}</p>
-                  <p class="text-[10px] text-ink-muted truncate">${escapeHtml(offeredBook.status || '')}</p>
-                ` : `
-                  <div class="h-24 rounded-lg bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-[10px] text-ink-soft text-center p-2 mb-1.5">
-                    ยังไม่ระบุเล่ม
-                  </div>
-                  <p class="text-[11px] font-semibold text-ink-muted truncate">คุยเลือกทีหลัง</p>
-                  <p class="text-[10px] text-ink-soft">-</p>
-                `}
-              </div>
-            </div>
-
-            ${activeIn && req.deal_status === 'Pending' ? `
-              <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}', 'Accepted')"
-                  class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark active:scale-95 transition flex items-center justify-center gap-1">
-                  <i data-lucide="check" class="w-4 h-4"></i>
-                  <span>ยอมรับ</span>
-                </button>
-                <button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}', 'Rejected')"
-                  class="py-2.5 rounded-xl bg-white border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50 active:scale-95 transition flex items-center justify-center gap-1">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                  <span>ปฏิเสธ</span>
-                </button>
-              </div>` : ''}
-          </div>`;
-      }).join('');
+      document.getElementById('requestsContainer').innerHTML = list.length ? list.map(req => {
+        const target = state.books.find(b => b.id === req.target_book_id) || { title: 'ไม่พบหนังสือ', status: '-' };
+        const offered = req.offered_book_id ? (state.books.find(b => b.id === req.offered_book_id) || { title: 'ไม่พบหนังสือ', status: '-' }) : null;
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-3"><div class="flex justify-between text-xs font-bold"><span>${activeIn ? 'จาก:' : 'ถึง:'} ${escapeHtml(activeIn ? req.requester_email : req.target_owner_email)}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(req.deal_status)}</span></div><div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2"><div class="bg-cream rounded-xl p-2">${renderCoverHtml(target, 'h-20')}<p class="text-[11px] font-bold truncate mt-1">${escapeHtml(target.title)}</p></div><i data-lucide="arrow-left-right" class="w-4 h-4 text-terra"></i><div class="bg-cream rounded-xl p-2">${offered ? `${renderCoverHtml(offered, 'h-20')}<p class="text-[11px] font-bold truncate mt-1">${escapeHtml(offered.title)}</p>` : '<p class="text-[11px] text-ink-soft py-6 text-center">คุยเลือกทีหลัง</p>'}</div></div>${activeIn && req.deal_status === 'Pending' ? `<div class="grid grid-cols-2 gap-2"><button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Accepted')" class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold">ยอมรับ</button><button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Rejected')" class="py-2.5 rounded-xl border border-red-200 text-red-600 text-xs font-bold">ปฏิเสธ</button></div>` : ''}</div>`;
+      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีคำขอ</div>`;
       refreshIcons();
     }
 
     async function decideSwapRequest(requestId, decision) {
       const req = state.swapRequests.find(r => r.id === requestId);
       if (!req) return;
-
       try {
         if (state.live) {
-          showToast('กำลังอัปเดตสถานะผ่าน Render API...', 'info', 2000);
-          const res = await apiFetch(`/api/swap-requests/${encodeURIComponent(requestId)}/decision`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ actor_id: state.user.id, decision })
-          });
+          const res = await apiFetch(`/api/swap-requests/${encodeURIComponent(requestId)}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actor_id: state.user.id, decision }) });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            throw new Error(data.detail || `HTTP ${res.status}`);
-          }
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
           await loadLiveData();
         } else {
           req.deal_status = decision;
-          if (decision === 'Accepted') {
-            const ids = [req.target_book_id, req.offered_book_id].filter(Boolean);
-            state.books.forEach(b => {
-              if (ids.includes(b.id)) b.status = 'Reserved';
-            });
-          }
+          if (decision === 'Accepted') { const ids = [req.target_book_id, req.offered_book_id].filter(Boolean); state.books.forEach(b => { if (ids.includes(b.id)) b.status = 'Reserved'; }); }
           saveDemoDb();
         }
-        renderAll();
-        showToast(decision === 'Accepted' ? 'ยอมรับคำขอแลกแล้ว (หนังสือเปลี่ยนเป็น Reserved)' : 'ปฏิเสธคำขอแล้ว', decision === 'Accepted' ? 'success' : 'info');
-      } catch (err) {
-        showToast(`อัปเดตไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-      }
+        renderAll(); showToast(decision === 'Accepted' ? 'ยอมรับแล้ว (Reserved)' : 'ปฏิเสธแล้ว', 'success');
+      } catch (err) { showToast(`อัปเดตไม่สำเร็จ: ${err.message || err}`, 'error'); }
     }
 
-    // =========================================================================
     // Screen 5: Profile
-    // =========================================================================
     function renderProfile() {
       const u = state.user || {};
-      const myBooks = state.books.filter(b =>
-        b.owner_id === u.id || (u.email && String(b.owner_email || '').toLowerCase() === String(u.email).toLowerCase())
-      );
-
-      document.getElementById('profileCard').innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-14 h-14 rounded-2xl bg-sage text-white text-xl font-bold flex items-center justify-center shrink-0 shadow-sm">
-              ${escapeHtml((u.display_name || 'P').slice(0, 1).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <h2 class="text-base font-bold text-ink truncate">${escapeHtml(u.display_name || 'สมาชิก PlianKanAan')}</h2>
-              <p class="text-[11px] text-ink-soft truncate">${escapeHtml(u.email || '-')}</p>
-              <div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">
-                <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
-                <span>${u.rating_avg ? Number(u.rating_avg).toFixed(1) : '0.0'}</span>
-                <span class="font-normal opacity-75">(${u.rating_count || 0})</span>
-              </div>
-            </div>
-          </div>
-          <button type="button" onclick="openEditProfileModal()"
-            class="shrink-0 px-3 py-1.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold text-ink active:scale-95 transition">
-            แก้ไข
-          </button>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-3 border-t border-cream-line text-xs">
-          <div class="bg-cream rounded-xl p-2.5">
-            <p class="text-[10px] text-ink-soft">โซนนัดรับ</p>
-            <p class="font-semibold text-ink mt-0.5">${escapeHtml(u.zone_location || 'ยังไม่ระบุ')}</p>
-          </div>
-          <div class="bg-cream rounded-xl p-2.5">
-            <p class="text-[10px] text-ink-soft">LINE ติดต่อ</p>
-            <p class="font-semibold text-ink mt-0.5 truncate">${escapeHtml(u.contact_line || 'ยังไม่ระบุ')}</p>
-          </div>
-        </div>
-      `;
-
+      const myBooks = state.books.filter(b => b.owner_id === u.id || (u.email && String(b.owner_email || '').toLowerCase() === String(u.email).toLowerCase()));
+      document.getElementById('profileCard').innerHTML = `<div class="flex justify-between items-start"><div><h2 class="text-base font-bold text-ink">${escapeHtml(u.display_name || '-')}</h2><p class="text-xs text-ink-soft">${escapeHtml(u.email || '-')}</p><p class="text-xs text-ink-muted mt-1">โซน: ${escapeHtml(u.zone_location || '-')} • LINE: ${escapeHtml(u.contact_line || '-')}</p></div><button type="button" onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold">แก้ไข</button></div>`;
       document.getElementById('myBooksCount').textContent = `${myBooks.length} เล่ม`;
-      document.getElementById('myBooksContainer').innerHTML = myBooks.length ? myBooks.map(b => `
-        <div class="bg-white rounded-2xl border border-cream-line p-2.5 flex items-center gap-3 shadow-sm">
-          <div class="w-12 rounded-lg overflow-hidden shrink-0 border border-cream-line" onclick="openBookDetail('${escapeHtml(b.id)}')">
-            ${renderCoverHtml(b, 'h-16')}
-          </div>
-          <div class="flex-1 min-w-0" onclick="openBookDetail('${escapeHtml(b.id)}')">
-            <p class="text-xs font-bold text-ink truncate">${escapeHtml(b.title)}</p>
-            <p class="text-[11px] text-ink-muted truncate">${escapeHtml(shortCondition(b.condition_grade))} • ${escapeHtml(b.zone_location || '')}</p>
-            <div class="flex items-center gap-1.5 mt-1">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${b.status === 'Available' ? 'bg-sage-light text-sage-dark border border-sage-border' : 'bg-terra-light text-terra-dark border border-terra-border'}">
-                ${escapeHtml(b.status)}
-              </span>
-              ${renderListingBadge(b)}
-            </div>
-          </div>
-          <button type="button" onclick="deleteMyBook('${escapeHtml(b.id)}')" title="ลบประกาศ" class="p-2 text-ink-soft hover:text-red-600">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
-        </div>`).join('') : `
-        <div class="bg-white rounded-2xl border border-cream-line p-6 text-center text-xs text-ink-muted">
-          คุณยังไม่ได้ลงประกาศหนังสือ
-        </div>`;
+      document.getElementById('myBooksContainer').innerHTML = myBooks.length ? myBooks.map(b => `<div class="bg-white rounded-2xl border border-cream-line p-2.5 flex items-center gap-3"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b, 'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><p class="text-[10px] text-ink-muted">${escapeHtml(b.status)} • ${escapeHtml(shortCondition(b))}</p></div></div>`).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-6 text-center text-xs text-ink-muted">ยังไม่มีหนังสือที่ลงประกาศ</div>`;
       refreshIcons();
     }
 
-    function openEditProfileModal() {
-      document.getElementById('editDisplayName').value = state.user?.display_name || '';
-      document.getElementById('editZone').value = ZONES.includes(state.user?.zone_location) ? state.user.zone_location : ZONES[0];
-      document.getElementById('editLine').value = state.user?.contact_line || '';
-      openModal('editProfileModal');
-    }
-
+    function openEditProfileModal() { document.getElementById('editDisplayName').value = state.user?.display_name || ''; document.getElementById('editZone').value = ZONE_OPTIONS.includes(state.user?.zone_location) ? state.user.zone_location : ZONE_OPTIONS[0]; document.getElementById('editLine').value = state.user?.contact_line || ''; openModal('editProfileModal'); }
     async function submitEditProfile(e) {
       e.preventDefault();
-      const updates = {
-        display_name: document.getElementById('editDisplayName').value.trim(),
-        zone_location: document.getElementById('editZone').value,
-        contact_line: document.getElementById('editLine').value.trim()
-      };
-      try {
-        if (state.live && state.supabase) {
-          const { error } = await state.supabase.from('profiles').upsert({
-            id: state.user.id,
-            email: state.user.email,
-            ...updates,
-            updated_at: new Date().toISOString()
-          });
-          if (error) throw error;
-        }
-        state.user = { ...state.user, ...updates };
-        const idx = state.profiles.findIndex(p => p.id === state.user.id);
-        if (idx >= 0) state.profiles[idx] = { ...state.profiles[idx], ...updates };
-        saveDemoDb();
-        closeModal('editProfileModal');
-        renderAll();
-        showToast('บันทึกข้อมูลโปรไฟล์แล้ว', 'success');
-      } catch (err) {
-        showToast(`บันทึกโปรไฟล์ไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-      }
+      const upd = { display_name: document.getElementById('editDisplayName').value.trim(), zone_location: document.getElementById('editZone').value, contact_line: document.getElementById('editLine').value.trim() };
+      if (state.live && state.supabase) { const { error } = await state.supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, ...upd, updated_at: new Date().toISOString() }); if (error) return showToast(error.message, 'error'); }
+      state.user = { ...state.user, ...upd }; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกโปรไฟล์แล้ว', 'success');
     }
 
-    async function deleteMyBook(bookId) {
-      try {
-        if (state.live && state.supabase) {
-          const { error } = await state.supabase.from('books').delete().eq('id', bookId);
-          if (error) throw error;
-        }
-        state.books = state.books.filter(b => b.id !== bookId);
-        saveDemoDb();
-        renderAll();
-        showToast('ลบประกาศหนังสือแล้ว', 'info');
-      } catch (err) {
-        showToast(`ลบไม่สำเร็จ: ${err.message || err}`, 'error');
-      }
-    }
-
-    // =========================================================================
-    // Settings Modal (Supabase + Render API + Auth)
-    // =========================================================================
-    function openSettingsModal() {
-      document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || '';
-      document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || '';
-      document.getElementById('cfgUserId').value = state.config.manualUserId || '';
-      document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || '';
-      openModal('settingsModal');
-    }
-
-    async function testRenderHealth() {
-      const btn = document.getElementById('testRenderBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังเช็ก...';
-      const t0 = performance.now();
-      try {
-        const res = await apiFetch('/health');
-        const data = await res.json();
-        const ms = Math.round(performance.now() - t0);
-        if (res.ok && data.status === 'ok') {
-          showToast(`Render API ปกติ (${ms} ms)`, 'success');
-        } else {
-          showToast(`ตอบกลับผิดปกติ: HTTP ${res.status}`, 'warn');
-        }
-      } catch {
-        showToast('เรียก /health ไม่สำเร็จ (Timeout หรือไม่มีเน็ต)', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'ทดสอบ /health';
-      }
-    }
-
+    // Settings & Auth
+    function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || ''; document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || ''; document.getElementById('cfgUserId').value = state.config.manualUserId || ''; document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || ''; openModal('settingsModal'); }
+    async function testRenderHealth() { try { const r = await apiFetch('/health'); const d = await r.json(); showToast(r.ok && d.status === 'ok' ? 'Render API ปกติ' : 'ผิดปกติ', r.ok ? 'success' : 'warn'); } catch { showToast('เรียก /health ไม่สำเร็จ', 'error'); } }
     async function saveAndConnectSupabase() {
       const url = cleanSupabaseUrl(document.getElementById('cfgSupabaseUrl').value);
       const anon = document.getElementById('cfgSupabaseAnon').value.trim();
-      if (!url || !anon) {
-        showToast('กรุณากรอกทั้ง SUPABASE_URL และ SUPABASE_ANON_KEY', 'warn');
-        return;
-      }
-      if (isServiceRoleKey(anon)) {
-        showToast('ตรวจพบ service_role key! ห้ามนำมาใส่ใน PWA กรุณาใช้ anon public key', 'error', 5500);
-        return;
-      }
-      state.config = {
-        supabaseUrl: url,
-        supabaseAnonKey: anon,
-        manualUserId: document.getElementById('cfgUserId').value.trim(),
-        manualUserEmail: document.getElementById('cfgUserEmail').value.trim(),
-        mode: 'live'
-      };
-      saveConfig();
-      await initSupabaseFromConfig(false);
-      closeModal('settingsModal');
+      if (!url || !anon) return showToast('กรอก URL และ Anon Key ให้ครบ', 'warn');
+      if (isServiceRoleKey(anon)) return showToast('ห้ามใช้ service_role key', 'error');
+      state.config = { supabaseUrl: url, supabaseAnonKey: anon, manualUserId: document.getElementById('cfgUserId').value.trim(), manualUserEmail: document.getElementById('cfgUserEmail').value.trim(), mode: 'live' };
+      saveConfig(); await initSupabaseFromConfig(false); closeModal('settingsModal');
     }
+    function disconnectToDemo() { state.config.mode = 'demo'; saveConfig(); initSupabaseFromConfig(true); closeModal('settingsModal'); }
+    async function authSignIn() { const { error } = await state.supabase.auth.signInWithPassword({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value }); if (error) return showToast(error.message, 'error'); await initSupabaseFromConfig(true); closeModal('settingsModal'); }
+    async function authSignUp() { const { error } = await state.supabase.auth.signUp({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value }); if (error) return showToast(error.message, 'error'); showToast('สมัครสมาชิกแล้ว', 'success'); }
+    async function authSignOut() { await state.supabase.auth.signOut(); await initSupabaseFromConfig(true); }
 
-    function disconnectToDemo() {
-      state.config.mode = 'demo';
-      saveConfig();
-      initSupabaseFromConfig(true);
-      showToast('สลับกลับมาใช้โหมดทดสอบแล้ว', 'info');
-      closeModal('settingsModal');
-    }
-
-    async function authSignIn() {
-      if (!state.supabase) return;
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const { error } = await state.supabase.auth.signInWithPassword({ email, password });
-      if (error) return showToast(`ล็อกอินไม่สำเร็จ: ${error.message}`, 'error');
-      await initSupabaseFromConfig(true);
-      showToast('เข้าสู่ระบบสำเร็จ', 'success');
-      closeModal('settingsModal');
-    }
-
-    async function authSignUp() {
-      if (!state.supabase) return;
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const { error } = await state.supabase.auth.signUp({ email, password });
-      if (error) return showToast(`สมัครสมาชิกไม่สำเร็จ: ${error.message}`, 'error');
-      showToast('สมัครสมาชิกแล้ว (ตรวจสอบอีเมลยืนยันหากเปิด Confirm Email)', 'success', 4500);
-    }
-
-    async function authSignOut() {
-      if (!state.supabase) return;
-      await state.supabase.auth.signOut();
-      await initSupabaseFromConfig(true);
-      showToast('ออกจากระบบแล้ว', 'info');
-    }
-
-    // =========================================================================
-    // Barcode Scanner (html5-qrcode)
-    // =========================================================================
-    async function openScanner(target) {
-      if (!window.Html5Qrcode) {
-        showToast('โหลดโมดูลกล้องสแกนไม่สำเร็จ กรุณากรอก ISBN เอง', 'error');
-        return;
-      }
-      state.scannerTarget = target;
-      document.getElementById('scannerHint').textContent = 'เล็งกล้องให้บาร์โค้ด 13 หลัก (EAN-13) อยู่กลางกรอบ';
-      openModal('scannerModal');
-
+    // Barcode Scanner
+    async function openBarcodeScanner(target) {
+      if (!window.Html5Qrcode) return showToast('โหลดกล้องสแกนไม่สำเร็จ', 'error');
+      state.scannerTarget = target; openModal('scannerModal');
       try {
-        if (state.scannerInstance) {
-          await stopScannerInternal();
-        }
+        if (state.scannerInstance) { await state.scannerInstance.stop().catch(() => {}); state.scannerInstance.clear().catch(() => {}); }
         state.scannerInstance = new Html5Qrcode('scanner-reader');
-        const config = {
-          fps: 10,
-          qrbox: { width: 250, height: 120 },
-          formatsToSupport: window.Html5QrcodeSupportedFormats
-            ? [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A]
-            : undefined
-        };
-        await state.scannerInstance.start(
-          { facingMode: 'environment' },
-          config,
-          async (decodedText) => {
-            const clean = normIsbn(decodedText);
-            await closeScanner();
-            if (target === 'addBook') {
-              document.getElementById('addIsbn').value = clean;
-              showToast(`สแกนได้ ISBN: ${clean}`, 'success');
-              lookupIsbnFor('addBook');
-            } else if (target === 'wishlist') {
-              document.getElementById('wishIsbn').value = clean;
-              showToast(`สแกนได้ ISBN: ${clean}`, 'success');
-              lookupIsbnFor('wishlist');
-            } else if (target === 'search') {
-              document.getElementById('searchInput').value = clean;
-              handleSearchInput(clean);
-              showToast(`ค้นหา ISBN: ${clean}`, 'success');
-            }
-          },
-          () => {}
-        );
-      } catch (err) {
-        console.error(err);
-        document.getElementById('scannerHint').textContent = 'ไม่สามารถเปิดกล้องได้ (ต้องเปิดผ่าน HTTPS และอนุญาตสิทธิ์กล้อง)';
-        showToast('เปิดกล้องไม่สำเร็จ — อนุญาตสิทธิ์กล้องหรือกรอก ISBN เอง', 'error', 4000);
-      }
+        await state.scannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 120 } }, async (txt) => {
+          const clean = normIsbn(txt); await closeBarcodeScanner();
+          if (target === 'addBook') { document.getElementById('addIsbn').value = clean; lookupIsbnFor('addBook'); }
+          else if (target === 'wishlist') { document.getElementById('wishIsbn').value = clean; lookupIsbnFor('wishlist'); }
+          else { document.getElementById('searchInput').value = clean; handleSearchInput(clean); }
+        }, () => {});
+      } catch { showToast('เปิดกล้องสแกนไม่สำเร็จ', 'error'); }
     }
-
-    async function stopScannerInternal() {
-      if (!state.scannerInstance) return;
-      try {
-        await state.scannerInstance.stop();
-      } catch {}
-      try {
-        state.scannerInstance.clear();
-      } catch {}
-      state.scannerInstance = null;
-    }
-
-    async function closeScanner() {
-      await stopScannerInternal();
+    async function closeBarcodeScanner() {
+      if (state.scannerInstance) { await state.scannerInstance.stop().catch(() => {}); state.scannerInstance.clear().catch(() => {}); state.scannerInstance = null; }
       closeModal('scannerModal');
     }
 
-    // =========================================================================
-    // Register Service Worker & Bootstrap
-    // =========================================================================
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-
     document.addEventListener('DOMContentLoaded', () => {
-      loadConfig();
-      populateStaticSelects();
-      initSupabaseFromConfig(true);
-      switchTab('home');
+      loadConfig(); populateStaticSelects(); initSupabaseFromConfig(true); switchTab('home');
     });
   </script>
 </body>
