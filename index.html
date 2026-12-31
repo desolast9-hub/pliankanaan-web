@@ -637,6 +637,7 @@
     let activeChatThreadId = null;
     let chatChannel = null;
     let scannerBusy = false;
+    let resolvedSwapTable = 'swap_requests';
     const viewedBooksSession = new Set();
 
     function gradeCondition(pct) {
@@ -782,12 +783,23 @@
       } catch (err) { state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); if (!silent) showToast(err.message, 'error'); }
     }
 
+    async function fetchSwapRequestsFromLive() {
+      for (const tbl of ['swap_requests', 'swap_request']) {
+        const res = await state.supabase.from(tbl).select('*');
+        if (!res.error) {
+          resolvedSwapTable = tbl;
+          return res.data || [];
+        }
+      }
+      return [];
+    }
+
     async function loadLiveData() {
       if (!state.supabase) return;
-      const [booksRes, wishRes, reqRes, profRes, threadsRes, msgsRes] = await Promise.all([
+      const [booksRes, wishRes, reqRows, profRes, threadsRes, msgsRes] = await Promise.all([
         state.supabase.from('books').select('*'),
         state.supabase.from('wishlist').select('*'),
-        state.supabase.from('swap_requests').select('*'),
+        fetchSwapRequestsFromLive(),
         state.supabase.from('profiles').select('*'),
         state.supabase.from('chat_threads').select('*').order('updated_at', { ascending: false }),
         state.supabase.from('chat_messages').select('*').order('created_at', { ascending: true })
@@ -795,7 +807,11 @@
       if (booksRes.error) throw booksRes.error;
       state.books = booksRes.data || [];
       state.wishlist = wishRes.error ? [] : (wishRes.data || []);
-      state.swapRequests = reqRes.error ? [] : (reqRes.data || []);
+      state.swapRequests = (reqRows || []).map(r => ({
+        ...r,
+        intent: r.intent || r.request_type || r.reqeust_type || 'swap',
+        deal_status: r.deal_status || 'Pending'
+      }));
       state.profiles = profRes.error ? [] : (profRes.data || []);
       state.chatThreads = threadsRes.error ? [] : (threadsRes.data || []);
       state.chatMessages = msgsRes.error ? [] : (msgsRes.data || []);
@@ -890,7 +906,7 @@
     function getMyWishIsbns() { return new Set(state.wishlist.filter(w => w.user_id === state.user?.id).map(w => normIsbn(w.isbn_target)).filter(Boolean)); }
 
     function renderHome() {
-      const q = state.searchQuery.trim().toLowerCase(), qIsbn = normIsbn(q).toLowerCase(), wishSet = getMyWishIsbns();
+      const q = state.searchQuery.trim().toLower(), qIsbn = normIsbn(q).toLowerCase(), wishSet = getMyWishIsbns();
       const filtered = state.books.filter(b => {
         if (b.status !== 'Available') return false;
         const tags = Array.isArray(b.tags) ? b.tags : [];
@@ -1041,52 +1057,73 @@
       return thread;
     }
 
-async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', offerPrice = null) {
-  const target = state.books.find(b => b.id === targetBookId); if (!target) return;
-  const payload = {
-    requester_id: state.user.id,
-    requester_email: state.user.email,
-    target_owner_id: target.owner_id,
-    target_owner_email: target.owner_email || '',
-    target_book_id: target.id,
-    offered_book_id: offeredBookId || null,
-    request_type: intent,
-    intent,
-    offer_price: offerPrice,
-    deal_status: 'Pending'
-  };
-  try {
-    if (state.live && state.supabase) {
-      let dataToInsert = { ...payload };
-      let { data, error } = await state.supabase.from('swap_requests').insert(dataToInsert).select('*').single();
-
-      if (error && /schema cache|column/i.test(error.message || '')) {
-        for (const k of ['request_type', 'intent', 'offer_price', 'requester_email', 'target_owner_email', 'deal_status']) {
-          if (new RegExp(`['"]?${k}['"]?`, 'i').test(error.message || '')) delete dataToInsert[k];
+    async function insertSwapRequestLive(payload) {
+      const candidates = [resolvedSwapTable, 'swap_requests', 'swap_request'].filter((v, i, a) => a.indexOf(v) === i);
+      let lastError = null;
+      for (const tbl of candidates) {
+        let row = { ...payload };
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const { data, error } = await state.supabase.from(tbl).insert(row).select('*').single();
+          if (!error) {
+            resolvedSwapTable = tbl;
+            return data;
+          }
+          lastError = error;
+          const msg = error.message || '';
+          if (/could not find the table|relation .* does not exist/i.test(msg)) break;
+          if (/not-null constraint/i.test(msg) && /reqeust_type/i.test(msg) && !('reqeust_type' in row)) {
+            row.reqeust_type = payload.intent || 'swap';
+            continue;
+          }
+          const colMatch = msg.match(/column ['"]?([a-zA-Z0-9_]+)['"]?/i);
+          if (colMatch && colMatch[1] in row) {
+            delete row[colMatch[1]];
+            continue;
+          }
+          break;
         }
-        const retry = await state.supabase.from('swap_requests').insert(dataToInsert).select('*').single();
-        data = retry.data;
-        error = retry.error;
       }
-
-      if (error) {
-        if (/permission denied/i.test(error.message || '')) {
-          throw new Error('ติดสิทธิ์ RLS ของตาราง swap_requests — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบ');
-        }
-        throw error;
-      }
-      state.swapRequests.unshift(data);
-    } else {
-      state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() });
+      throw lastError || new Error('ไม่พบตารางคำขอแลก/ซื้อใน Supabase');
     }
-    const thread = await ensureChatThread(target, intent, offerPrice, offeredBookId);
-    closeModal('offerSwapModal'); closeModal('bookDetailModal'); renderAll();
-    showToast(intent === 'buy' ? 'ส่งคำขอซื้อและเปิดแชทแล้ว!' : 'ส่งคำขอแลกและเปิดแชทแล้ว!', 'success');
-    openChatThread(thread.id);
-  } catch (err) {
-    showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
-  }
-}
+
+    async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', offerPrice = null) {
+      const target = state.books.find(b => b.id === targetBookId); if (!target) return;
+      const payload = {
+        requester_id: state.user.id,
+        requester_email: state.user.email,
+        target_owner_id: target.owner_id,
+        target_owner_email: target.owner_email || '',
+        target_book_id: target.id,
+        offered_book_id: offeredBookId || null,
+        request_type: intent,
+        intent,
+        offer_price: offerPrice,
+        deal_status: 'Pending'
+      };
+      try {
+        if (state.live && state.supabase) {
+          const data = await insertSwapRequestLive(payload);
+          state.swapRequests.unshift({
+            ...data,
+            intent: data.intent || data.request_type || data.reqeust_type || intent,
+            deal_status: data.deal_status || 'Pending'
+          });
+        } else {
+          state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() });
+        }
+        const thread = await ensureChatThread(target, intent, offerPrice, offeredBookId);
+        closeModal('offerSwapModal'); closeModal('bookDetailModal'); renderAll();
+        showToast(intent === 'buy' ? 'ส่งคำขอซื้อและเปิดแชทแล้ว!' : 'ส่งคำขอแลกและเปิดแชทแล้ว!', 'success');
+        openChatThread(thread.id);
+      } catch (err) {
+        const msg = err?.message || String(err);
+        if (/permission denied/i.test(msg)) {
+          showToast('ส่งคำขอไม่สำเร็จ: ติดสิทธิ์ RLS ของตารางคำขอ — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบ', 'error', 4500);
+        } else {
+          showToast(`ส่งคำขอไม่สำเร็จ: ${msg}`, 'error', 4500);
+        }
+      }
+    }
 
     // Shared Zone helpers (ใช้ร่วมกันทั้งหน้า ลงประกาศ และ โมดอล อยากได้)
     function getZoneBucket(target) { return target === 'wish' ? wishZones : selectedAddZones; }
@@ -1373,7 +1410,8 @@ async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', o
       document.getElementById('requestsContainer').innerHTML = list.length ? list.map(req => {
         const target = state.books.find(b => b.id === req.target_book_id) || { title: 'ไม่พบหนังสือ', status: '-' };
         const thread = state.chatThreads.find(t => t.book_id === req.target_book_id && (t.buyer_id === state.user?.id || t.seller_id === state.user?.id));
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-3"><div class="flex justify-between text-xs font-bold"><span>${req.intent === 'buy' ? `ขอซื้อ ฿${Number(req.offer_price || 0).toLocaleString()}` : 'ขอแลก'}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(req.deal_status)}</span></div><p class="text-xs font-semibold text-ink">${escapeHtml(target.title)}</p><div class="flex gap-2">${thread ? `<button type="button" onclick="openChatThread('${escapeHtml(thread.id)}')" class="flex-1 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">เปิดแชท</button>` : ''}${activeIn && req.deal_status === 'Pending' ? `<button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Accepted')" class="flex-1 py-2 rounded-xl bg-sage text-white text-xs font-bold">ยอมรับ</button><button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Rejected')" class="px-3 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-bold">ปฏิเสธ</button>` : ''}</div></div>`;
+        const intent = req.intent || req.request_type || req.reqeust_type || 'swap';
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-3"><div class="flex justify-between text-xs font-bold"><span>${intent === 'buy' ? `ขอซื้อ ฿${Number(req.offer_price || 0).toLocaleString()}` : 'ขอแลก'}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(req.deal_status || 'Pending')}</span></div><p class="text-xs font-semibold text-ink">${escapeHtml(target.title)}</p><div class="flex gap-2">${thread ? `<button type="button" onclick="openChatThread('${escapeHtml(thread.id)}')" class="flex-1 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">เปิดแชท</button>` : ''}${activeIn && (req.deal_status || 'Pending') === 'Pending' ? `<button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Accepted')" class="flex-1 py-2 rounded-xl bg-sage text-white text-xs font-bold">ยอมรับ</button><button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Rejected')" class="px-3 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-bold">ปฏิเสธ</button>` : ''}</div></div>`;
       }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีคำขอ</div>`;
       refreshIcons();
     }
