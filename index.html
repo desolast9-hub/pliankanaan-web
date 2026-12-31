@@ -1041,20 +1041,52 @@
       return thread;
     }
 
-    async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', offerPrice = null) {
-      const target = state.books.find(b => b.id === targetBookId); if (!target) return;
-      const payload = { requester_id: state.user.id, requester_email: state.user.email, target_owner_id: target.owner_id, target_owner_email: target.owner_email || '', target_book_id: target.id, offered_book_id: offeredBookId || null, intent, offer_price: offerPrice, deal_status: 'Pending' };
-      try {
-        if (state.live && state.supabase) {
-          const { data, error } = await state.supabase.from('swap_requests').insert(payload).select('*').single();
-          if (error) throw error; state.swapRequests.unshift(data);
-        } else { state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() }); }
-        const thread = await ensureChatThread(target, intent, offerPrice, offeredBookId);
-        closeModal('offerSwapModal'); closeModal('bookDetailModal'); renderAll();
-        showToast(intent === 'buy' ? 'ส่งคำขอซื้อและเปิดแชทแล้ว!' : 'ส่งคำขอแลกและเปิดแชทแล้ว!', 'success');
-        openChatThread(thread.id);
-      } catch (err) { showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error'); }
+ async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', offerPrice = null) {
+  const target = state.books.find(b => b.id === targetBookId); if (!target) return;
+  const payload = {
+    requester_id: state.user.id,
+    requester_email: state.user.email,
+    target_owner_id: target.owner_id,
+    target_owner_email: target.owner_email || '',
+    target_book_id: target.id,
+    offered_book_id: offeredBookId || null,
+    reqeust_type: intent,
+    intent,
+    offer_price: offerPrice,
+    deal_status: 'Pending'
+  };
+  try {
+    if (state.live && state.supabase) {
+      let dataToInsert = { ...payload };
+      let { data, error } = await state.supabase.from('swap_request').insert(dataToInsert).select('*').single();
+
+      if (error && /schema cache|column/i.test(error.message || '')) {
+        for (const k of ['intent', 'offer_price', 'requester_email', 'target_owner_email', 'deal_status']) {
+          if (new RegExp(`['"]?${k}['"]?`, 'i').test(error.message || '')) delete dataToInsert[k];
+        }
+        const retry = await state.supabase.from('swap_request').insert(dataToInsert).select('*').single();
+        data = retry.data;
+        error = retry.error;
+      }
+
+      if (error) {
+        if (/permission denied/i.test(error.message || '')) {
+          throw new Error('ติดสิทธิ์ RLS ของตาราง swap_request — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบ');
+        }
+        throw error;
+      }
+      state.swapRequests.unshift(data);
+    } else {
+      state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() });
     }
+    const thread = await ensureChatThread(target, intent, offerPrice, offeredBookId);
+    closeModal('offerSwapModal'); closeModal('bookDetailModal'); renderAll();
+    showToast(intent === 'buy' ? 'ส่งคำขอซื้อและเปิดแชทแล้ว!' : 'ส่งคำขอแลกและเปิดแชทแล้ว!', 'success');
+    openChatThread(thread.id);
+  } catch (err) {
+    showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
+  }
+}
 
     // Shared Zone helpers (ใช้ร่วมกันทั้งหน้า ลงประกาศ และ โมดอล อยากได้)
     function getZoneBucket(target) { return target === 'wish' ? wishZones : selectedAddZones; }
