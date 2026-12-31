@@ -1525,16 +1525,55 @@ async function fetchSwapRequestsFromLive() {
       }).join('');
       body.scrollTop = body.scrollHeight;
     }
+    
     async function sendChatMessage(e) {
-      e.preventDefault();
-      const inp = document.getElementById('chatInput'); const txt = inp.value.trim(); if (!txt || !activeChatThreadId) return;
-      const rec = { thread_id: activeChatThreadId, sender_id: state.user.id, sender_email: state.user.email, body: txt, message_type: 'text', created_at: new Date().toISOString() };
-      inp.value = '';
-      if (state.live && state.supabase) { const { data } = await state.supabase.from('chat_messages').insert(rec).select('*').single(); if (data) state.chatMessages.push(data); await state.supabase.from('chat_threads').update({ last_message: txt, updated_at: new Date().toISOString() }).eq('id', activeChatThreadId); }
-      else { state.chatMessages.push({ id: `cm-${Date.now()}`, ...rec }); }
-      const th = state.chatThreads.find(t => t.id === activeChatThreadId); if (th) th.last_message = txt;
-      saveDemoDb(); renderChatModal();
+  e.preventDefault();
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if (!txt || !activeChatThreadId) return;
+
+  const rec = {
+    thread_id: activeChatThreadId,
+    sender_id: state.user.id,
+    sender_email: state.user.email,
+    body: txt,
+    message_type: 'text',
+    created_at: new Date().toISOString()
+  };
+
+  if (state.live && state.supabase) {
+    const { data, error } = await state.supabase
+      .from('chat_messages')
+      .insert(rec)
+      .select('*')
+      .single();
+
+    if (error) {
+      showToast(`ส่งข้อความไม่สำเร็จ: ${error.message}`, 'error', 4500);
+      console.error('chat_messages insert error:', error);
+      return;
     }
+
+    inp.value = '';
+    if (data && !state.chatMessages.some(m => m.id === data.id)) {
+      state.chatMessages.push(data);
+    }
+
+    const { error: thErr } = await state.supabase
+      .from('chat_threads')
+      .update({ last_message: txt, updated_at: new Date().toISOString() })
+      .eq('id', activeChatThreadId);
+    if (thErr) console.warn('chat_threads update error:', thErr.message);
+  } else {
+    inp.value = '';
+    state.chatMessages.push({ id: `cm-${Date.now()}`, ...rec });
+  }
+
+  const th = state.chatThreads.find(t => t.id === activeChatThreadId);
+  if (th) th.last_message = txt;
+  saveDemoDb();
+  renderChatModal();
+}
 
     // Settings & Scanner
     function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || ''; document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || ''; document.getElementById('cfgUserId').value = state.config.manualUserId || ''; document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || ''; openModal('settingsModal'); }
