@@ -50,7 +50,7 @@
     .animate-slide-up { animation: slideUp 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .animate-fade-in { animation: fadeIn 0.18s ease-out; }
-    #scanner-reader video, #liveCamVideo { border-radius: 0.75rem; object-fit: cover; }
+    #scanner-reader video { border-radius: 0.75rem; object-fit: cover; }
     input[type="range"].sage-slider { accent-color: #7A9E7E; }
   </style>
 </head>
@@ -120,15 +120,10 @@
       </section>
 
       <!-- TAB 2: ADD BOOK -->
-      <section id="view-add" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-cream-line p-4 space-y-4">
-          <div>
-            <h2 class="text-base font-bold text-ink">ลงประกาศหนังสือใหม่</h2>
-            <p class="text-xs text-ink-muted mt-0.5">สแกนหรือกรอก ISBN เพื่อ Pre-fill ข้อมูลจาก API / Cache</p>
-          </div>
-
-          <!-- Completeness Score Bar -->
-          <div class="bg-cream rounded-2xl border border-cream-line p-3 space-y-1.5">
+      <section id="view-add" class="hidden space-y-3">
+        <!-- 3.1 Frozen Completeness Score Bar -->
+        <div class="sticky top-[68px] z-20 bg-cream/95 backdrop-blur pt-1 pb-2 -mx-4 px-4 border-b border-cream-line/80">
+          <div class="bg-white rounded-2xl border border-cream-line p-3 space-y-1.5 shadow-sm">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-ink">คะแนนความสมบูรณ์ของข้อมูล</span>
               <span id="completenessScoreText" class="font-bold text-sage-dark">0%</span>
@@ -137,11 +132,21 @@
               <div id="completenessBar" class="h-full bg-sage transition-all duration-300" style="width:0%"></div>
             </div>
             <p id="completenessHint" class="text-[11px] text-ink-muted">
-              กรอกข้อมูลครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!
+              กรอกครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!
             </p>
           </div>
+        </div>
 
-          <!-- ISBN Input + Scan + Lookup -->
+        <div class="bg-white rounded-2xl border border-cream-line p-4 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-ink">ลงประกาศหนังสือใหม่</h2>
+              <p class="text-xs text-ink-muted mt-0.5">สแกนหรือกรอก ISBN เพื่อ Pre-fill ข้อมูลจาก API / Cache</p>
+            </div>
+            <span class="text-[11px] font-semibold text-red-600 shrink-0">* จำเป็นต้องกรอกข้อมูล</span>
+          </div>
+
+          <!-- 3.2 ISBN Input + Scan + Lookup -->
           <div class="space-y-2">
             <label class="block text-xs font-semibold text-ink">รหัส ISBN (10 หรือ 13 หลัก)</label>
             <div class="flex gap-2">
@@ -162,13 +167,17 @@
             <div id="addLookupStatus" class="hidden text-xs rounded-lg px-3 py-2 border"></div>
           </div>
 
-          <!-- API Reference Cover (Display only) + Mandatory Live Camera Cover -->
+          <!-- Hidden Native Camera Inputs (no gallery upload UI) -->
+          <input id="nativeCoverCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onNativeCoverPicked(event)" />
+          <input id="nativeConditionCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onNativeConditionPicked(event)" />
+
+          <!-- 3.3 รูปหน้าปก -->
           <div class="space-y-3 pt-2 border-t border-cream-line">
             <div id="apiCoverRefBox" class="hidden bg-cream rounded-xl border border-cream-line p-2.5 flex items-center gap-3">
               <img id="apiCoverRefImg" src="" alt="ปกจาก API" class="w-12 h-16 rounded-lg object-cover border border-cream-line shrink-0 bg-white" />
               <div class="min-w-0">
                 <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark">อ้างอิงจาก API / Cache</span>
-                <p class="text-[11px] text-ink-muted mt-1 leading-snug">ภาพนี้ใช้ดูอ้างอิงเท่านั้น ระบบบังคับให้ถ่ายรูปหน้าปกจริงของเล่มนี้เพื่อใช้เป็นรูปหลัก</p>
+                <p class="text-[11px] text-ink-muted mt-1 leading-snug">ภาพนี้ใช้ดูอ้างอิงเท่านั้น ระบบใช้รูปถ่ายสดของหน้าปกจริงเป็นรูปหลัก</p>
               </div>
             </div>
 
@@ -179,11 +188,11 @@
               </div>
               <div class="flex-1 space-y-2 min-w-0">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-ink">รูปหน้าปกจริง * <span class="text-terra">(ถ่ายสด)</span></label>
-                  <span id="coverCapturedBadge" class="text-[10px] font-bold text-terra">บังคับ</span>
+                  <label class="text-xs font-semibold text-ink">รูปหน้าปก <span class="text-red-600">*</span></label>
+                  <span id="coverCapturedBadge" class="text-[10px] font-semibold text-ink-soft">รอถ่ายสด</span>
                 </div>
                 <div class="flex gap-2">
-                  <button type="button" onclick="openLiveCamera('cover')"
+                  <button type="button" onclick="triggerNativeCamera('cover')"
                     class="flex-1 py-2 px-2.5 rounded-xl bg-terra text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
                     <i data-lucide="camera" class="w-4 h-4"></i>
                     <span>ถ่ายรูปหน้าปก</span>
@@ -193,28 +202,51 @@
                     ถ่ายใหม่
                   </button>
                 </div>
-                <p class="text-[11px] text-ink-soft">ไม่อนุญาตให้อัปโหลดไฟล์จากเครื่อง ใช้รูปที่ถ่ายสดเป็นปกหลักในหน้าแรก</p>
+                <p class="text-[11px] text-ink-soft">เปิดกล้องเต็มหน้าจอของอุปกรณ์เพื่อถ่ายรูปปกจริง</p>
               </div>
             </div>
           </div>
 
           <form id="addBookForm" onsubmit="submitAddBook(event)" class="space-y-3">
+            <!-- 3.4 ชื่อหนังสือ -->
             <div>
-              <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ * <span class="text-terra">(บังคับ)</span></label>
+              <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ <span class="text-red-600">*</span></label>
               <input id="addTitle" type="text" required placeholder="กรอกชื่อหนังสือ" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
 
+            <!-- 3.5 ผู้แต่ง -->
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">ผู้แต่ง</label>
               <input id="addAuthor" type="text" placeholder="กรอกชื่อผู้แต่ง" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
 
-            <!-- Tag Selector (1 - 5 tags) -->
+            <!-- 3.6 สำนักพิมพ์ -->
+            <div>
+              <label class="block text-xs font-semibold text-ink mb-1">สำนักพิมพ์</label>
+              <input id="addPublisher" type="text" placeholder="ระบุสำนักพิมพ์" oninput="updateCompleteness()"
+                class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+            </div>
+
+            <!-- 3.6 ภาษา -->
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-ink">ภาษา <span class="text-red-600">*</span></label>
+              <select id="addLanguage" onchange="toggleLanguageOther()"
+                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40">
+                <option value="th">ภาษาไทย</option>
+                <option value="en">ภาษาอังกฤษ</option>
+                <option value="other">ภาษาอื่นๆ</option>
+              </select>
+              <input id="addLanguageOther" type="text" placeholder="ระบุภาษาเพิ่มเติม เช่น ญี่ปุ่น, เกาหลี, เยอรมัน"
+                oninput="updateCompleteness()"
+                class="hidden w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
+            </div>
+
+            <!-- 3.7 Tag หมวดหมู่ -->
             <div class="space-y-2 pt-1">
               <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-ink">Tag หมวดหมู่ * <span class="text-terra">(บังคับ 1–5 Tag)</span></label>
+                <label class="text-xs font-semibold text-ink">Tag หมวดหมู่ <span class="text-red-600">*</span></label>
                 <span id="tagCountBadge" class="text-[11px] font-bold text-sage-dark">0/5 Tag</span>
               </div>
               <div class="flex gap-2">
@@ -228,24 +260,10 @@
               <div id="selectedTagsWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
             </div>
 
-            <!-- Language (3 choices + custom other) -->
-            <div class="space-y-2">
-              <label class="block text-xs font-semibold text-ink">ภาษา * <span class="text-terra">(บังคับ)</span></label>
-              <select id="addLanguage" onchange="toggleLanguageOther()"
-                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40">
-                <option value="th">ภาษาไทย</option>
-                <option value="en">ภาษาอังกฤษ</option>
-                <option value="other">ภาษาอื่นๆ</option>
-              </select>
-              <input id="addLanguageOther" type="text" placeholder="ระบุภาษาเพิ่มเติม เช่น ญี่ปุ่น, เกาหลี, เยอรมัน"
-                oninput="updateCompleteness()"
-                class="hidden w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
-            </div>
-
-            <!-- Condition Range Slider (50% - 100%, step 5%) -->
+            <!-- 3.8 สภาพหนังสือ -->
             <div class="bg-cream rounded-2xl border border-cream-line p-3 space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-ink">สภาพหนังสือ * <span class="text-terra">(บังคับ)</span></label>
+                <label class="text-xs font-semibold text-ink">สภาพหนังสือ <span class="text-red-600">*</span></label>
                 <span id="conditionPctLabel" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage text-white">95%</span>
               </div>
               <input id="addConditionSlider" type="range" min="50" max="100" step="5" value="95"
@@ -258,52 +276,40 @@
               </div>
             </div>
 
-            <!-- Zone (50 Bangkok districts + Delivery + Online/Messenger) -->
-            <div>
-              <label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับ * <span class="text-terra">(บังคับ)</span></label>
-              <select id="addZone" onchange="updateCompleteness()"
-                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
-            </div>
-
-            <!-- Optional API-prefilled details -->
-            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-cream-line">
+            <!-- 3.9 ประเภทปก จำนวนหน้า -->
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-ink mb-1">ประเภทปก</label>
+                <label class="block text-xs font-semibold text-ink mb-1">ประเภทปก</label>
                 <select id="addCoverType" onchange="updateCompleteness()"
-                  class="w-full px-2 py-2 text-xs bg-cream border border-cream-line rounded-xl">
+                  class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl">
                   <option value="">ไม่ระบุ</option>
                   <option value="ปกอ่อน">ปกอ่อน</option>
                   <option value="ปกแข็ง">ปกแข็ง</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-ink mb-1">จำนวนหน้า</label>
+                <label class="block text-xs font-semibold text-ink mb-1">จำนวนหน้า</label>
                 <input id="addPageCount" type="number" min="1" placeholder="เช่น 328" oninput="updateCompleteness()"
-                  class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-ink mb-1">สำนักพิมพ์</label>
-                <input id="addPublisher" type="text" placeholder="ระบุสำนักพิมพ์" oninput="updateCompleteness()"
-                  class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
+                  class="w-full px-3 py-2.5 text-xs bg-cream border border-cream-line rounded-xl" />
               </div>
             </div>
 
-            <!-- Mandatory Live Camera Condition Photos (4 - 5 photos) -->
+            <!-- 3.10 รูปภาพหนังสือจริง (ถ่ายสด) -->
             <div class="space-y-2 pt-2 border-t border-cream-line">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-semibold text-ink">รูปภาพหนังสือจริง * <span class="text-terra">(บังคับ 4–5 รูป)</span></label>
+                <label class="text-xs font-semibold text-ink">รูปภาพหนังสือจริง (ถ่ายสด) <span class="text-red-600">*</span></label>
                 <span id="conditionPhotosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">0/5 รูป</span>
               </div>
-              <p class="text-[11px] text-ink-soft">ถ่ายสดจากกล้องเท่านั้น: ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน</p>
+              <p class="text-[11px] text-ink-soft">4–5 รูป (ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน)</p>
               <div id="conditionPhotosPreview" class="grid grid-cols-5 gap-1.5"></div>
-              <button id="conditionCamBtn" type="button" onclick="openLiveCamera('condition')"
+              <button id="conditionCamBtn" type="button" onclick="triggerNativeCamera('condition')"
                 class="w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/70 text-sage-dark text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 <span>ถ่ายรูปสภาพหนังสือจริง</span>
               </button>
             </div>
 
-            <!-- Additional Description -->
+            <!-- 3.11 รายละเอียดเพิ่มเติม -->
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label>
               <textarea id="addDescription" rows="3" placeholder="เช่น มีรอยพับมุมขวาเล็กน้อย ไม่มีการขีดเขียน..."
@@ -311,9 +317,16 @@
                 class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40 resize-none"></textarea>
             </div>
 
-            <!-- Listing Type (แลก / แลก / ขาย / ขาย) -->
+            <!-- 3.12 โซนนัดรับหรือแลกเปลี่ยน -->
             <div>
-              <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ * <span class="text-terra">(บังคับ)</span></label>
+              <label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับหรือแลกเปลี่ยน <span class="text-red-600">*</span></label>
+              <select id="addZone" onchange="updateCompleteness()"
+                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40"></select>
+            </div>
+
+            <!-- 3.13 รูปแบบการลงประกาศ -->
+            <div>
+              <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ <span class="text-red-600">*</span></label>
               <div class="grid grid-cols-3 gap-2">
                 <label class="cursor-pointer">
                   <input type="radio" name="listingType" value="swap" checked onchange="togglePriceInput()" class="peer sr-only" />
@@ -331,7 +344,7 @@
             </div>
 
             <div id="priceFieldWrap" class="hidden">
-              <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-terra">*</span></label>
+              <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-red-600">*</span></label>
               <input id="addPrice" type="number" min="1" step="1" placeholder="ระบุราคาขาย เช่น 250" oninput="updateCompleteness()"
                 class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/40" />
             </div>
@@ -470,7 +483,7 @@
       </div>
       <form onsubmit="submitAddWishlist(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือที่อยากได้ *</label>
+          <label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือที่อยากได้ <span class="text-red-600">*</span></label>
           <input id="wishTitle" type="text" required placeholder="กรอกชื่อหนังสือ" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
         </div>
         <div>
@@ -588,30 +601,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Live Camera (Mandatory real-time capture only, no gallery upload) -->
-  <div id="liveCameraModal" class="hidden fixed inset-0 z-[75] bg-black/90 flex flex-col items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-cream-line">
-        <div>
-          <h3 id="liveCamTitle" class="text-sm font-bold text-ink">ถ่ายรูปสดจากกล้อง</h3>
-          <p id="liveCamSub" class="text-[10px] text-ink-soft">บังคับถ่ายสดเท่านั้น ไม่อนุญาตให้อัปโหลดจากคลังภาพ</p>
-        </div>
-        <button type="button" onclick="closeLiveCamera()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-3 bg-black relative">
-        <video id="liveCamVideo" autoplay playsinline muted class="w-full h-64 bg-black"></video>
-        <canvas id="liveCamCanvas" class="hidden"></canvas>
-      </div>
-      <div class="p-4 flex items-center gap-2">
-        <button type="button" onclick="closeLiveCamera()" class="px-4 py-3 rounded-xl bg-cream border border-cream-line text-xs font-semibold text-ink">ยกเลิก</button>
-        <button type="button" onclick="captureLivePhoto()" class="flex-1 py-3 rounded-xl bg-terra text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition">
-          <i data-lucide="camera" class="w-4 h-4"></i>
-          <span>กดถ่ายรูป</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const RENDER_API_BASE = 'https://pliankanaan-api.onrender.com';
 
@@ -630,15 +619,15 @@
       'ดอนเมือง', 'ดินแดง', 'ดุสิต', 'ตลิ่งชัน', 'ทวีวัฒนา', 'ทุ่งครุ',
       'ธนบุรี', 'บางกอกน้อย', 'บางกอกใหญ่', 'บางกะปิ', 'บางขุนเทียน', 'บางเขน',
       'บางคอแหลม', 'บางแค', 'บางซื่อ', 'บางนา', 'บางบอน', 'บางพลัด',
-      'บางรัก', 'บางSue/บางซื่อ', 'บึงกุ่ม', 'ปทุมวัน', 'ประเวศ', 'ป้อมปราบศัตรูพ่าย',
+      'บางรัก', 'บึงกุ่ม', 'ปทุมวัน', 'ประเวศ', 'ป้อมปราบศัตรูพ่าย',
       'พญาไท', 'พระโขนง', 'พระนคร', 'มีนบุรี', 'ยานนาวา', 'ราชเทวี',
       'ราษฎร์บูรณะ', 'ลาดกระบัง', 'ลาดพร้าว', 'วังทองหลาง', 'วัฒนา', 'สวนหลวง',
       'สะพานสูง', 'สัมพันธวงศ์', 'สาทร', 'สายไหม', 'หนองจอก', 'หนองแขม',
       'หลักสี่', 'ห้วยขวาง'
-    ].map(d => d === 'บางSue/บางซื่อ' ? 'บางซื่อ' : `เขต${d}`);
+    ].map(d => `เขต${d}`);
 
     const ZONE_OPTIONS = [
-      ...Array.from(new Set(BKK_50_DISTRICTS)),
+      ...BKK_50_DISTRICTS,
       'ส่งพัสดุ',
       'ออนไลน์ / Messenger (เช่น LINE MAN)'
     ];
@@ -651,8 +640,7 @@
     let capturedCoverDataUrl = '';
     let conditionCaptures = []; // [{ blob, dataUrl }]
     let selectedTags = [];
-    let liveCamMode = null; // 'cover' | 'condition'
-    let liveCamStream = null;
+    let scannerBusy = false;
 
     function gradeCondition(pct) {
       const p = Number(pct) || 50;
@@ -663,10 +651,18 @@
       return 'อ่านได้ (มีตำหนิชัดเจน)';
     }
 
+    function toDbConditionGrade(pct) {
+      const p = Number(pct) || 95;
+      if (p >= 100) return 'สภาพ 98% (เหมือนใหม่)';
+      if (p >= 90) return 'สภาพ 95% (ดีมาก)';
+      if (p >= 80) return 'สภาพ 85% (ดี)';
+      return 'สภาพ 70% (พอใช้)';
+    }
+
     function formatConditionText(book) {
-      if (book?.condition_grade) return book.condition_grade;
-      const p = book?.condition_percent ?? 95;
-      return `${p}% (${gradeCondition(p)})`;
+      const p = book?.condition_percent;
+      if (p != null) return `${p}% (${gradeCondition(p)})`;
+      return book?.condition_grade || 'ไม่ระบุ';
     }
 
     function shortCondition(book) {
@@ -696,7 +692,7 @@
           id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935',
           title: '1984', author: 'George Orwell', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg',
           condition_images: [], description: 'สภาพดีมาก ไม่มีขีดเขียน', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'],
-          language: 'en', language_other: '', condition_percent: 95, condition_grade: '95% (ดีมาก)',
+          language: 'en', language_other: '', condition_percent: 95, condition_grade: 'สภาพ 95% (ดีมาก)',
           cover_type: 'ปกอ่อน', page_count: 328, publisher: 'Signet Classics',
           listing_type: 'swap', price: null, zone_location: 'เขตลาดพร้าว', status: 'Available'
         },
@@ -704,7 +700,7 @@
           id: 'b-2', owner_id: 'u-ton', owner_email: 'ton@pliankanaan.local', isbn: '9780735211292',
           title: 'Atomic Habits', author: 'James Clear', cover_image: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg',
           condition_images: [], description: 'สภาพเหมือนใหม่', tags: ['พัฒนาตนเอง', 'จิตวิทยา'],
-          language: 'en', language_other: '', condition_percent: 100, condition_grade: '100% (สภาพใหม่ห่อปก)',
+          language: 'en', language_other: '', condition_percent: 100, condition_grade: 'สภาพ 98% (เหมือนใหม่)',
           cover_type: 'ปกแข็ง', page_count: 320, publisher: 'Avery',
           listing_type: 'both', price: 290, zone_location: 'เขตบางเขน', status: 'Available'
         },
@@ -712,7 +708,7 @@
           id: 'b-3', owner_id: 'u-beam', owner_email: 'beam@pliankanaan.local', isbn: '9780857197689',
           title: 'The Psychology of Money', author: 'Morgan Housel', cover_image: 'https://covers.openlibrary.org/b/isbn/9780857197689-M.jpg',
           condition_images: [], description: 'หน้ากระดาษสะอาด', tags: ['การลงทุน/การเงินส่วนบุคคล', 'จิตวิทยา'],
-          language: 'en', language_other: '', condition_percent: 85, condition_grade: '85% (ดี)',
+          language: 'en', language_other: '', condition_percent: 85, condition_grade: 'สภาพ 85% (ดี)',
           cover_type: 'ปกอ่อน', page_count: 256, publisher: 'Harriman House',
           listing_type: 'swap', price: null, zone_location: 'เขตจตุจักร', status: 'Available'
         },
@@ -720,7 +716,7 @@
           id: 'b-4', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319',
           title: 'Fahrenheit 451', author: 'Ray Bradbury', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg',
           condition_images: [], description: '', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'],
-          language: 'en', language_other: '', condition_percent: 95, condition_grade: '95% (ดีมาก)',
+          language: 'en', language_other: '', condition_percent: 95, condition_grade: 'สภาพ 95% (ดีมาก)',
           cover_type: 'ปกอ่อน', page_count: 249, publisher: 'Simon & Schuster',
           listing_type: 'swap', price: null, zone_location: 'เขตบางเขน', status: 'Available'
         }
@@ -1115,11 +1111,68 @@
       ).join('');
     }
 
+    function triggerNativeCamera(mode) {
+      const input = document.getElementById(mode === 'cover' ? 'nativeCoverCameraInput' : 'nativeConditionCameraInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function compressFileToJpeg(file, maxSide = 1280, quality = 0.85) {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => {
+              if (!blob) return reject(new Error('แปลงรูปภาพไม่สำเร็จ'));
+              resolve({ blob, dataUrl: canvas.toDataURL('image/jpeg', quality) });
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('เปิดไฟล์รูปไม่สำเร็จ'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onNativeCoverPicked(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const res = await compressFileToJpeg(file);
+        capturedCoverBlob = res.blob;
+        capturedCoverDataUrl = res.dataUrl;
+        document.getElementById('retakeCoverBtn').classList.remove('hidden');
+        document.getElementById('coverCapturedBadge').textContent = 'ถ่ายแล้ว';
+        document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-sage-dark';
+        document.getElementById('capturedCoverBox').innerHTML = `<img src="${res.dataUrl}" class="w-full h-full object-cover" />`;
+        updateCompleteness();
+        showToast('บันทึกรูปหน้าปกเรียบร้อย', 'success', 1500);
+      } catch (err) { showToast(err.message || 'ถ่ายรูปไม่สำเร็จ', 'error'); }
+    }
+
+    async function onNativeConditionPicked(e) {
+      const file = e.target.files?.[0];
+      if (!file || conditionCaptures.length >= 5) return;
+      try {
+        const res = await compressFileToJpeg(file);
+        conditionCaptures.push(res);
+        renderConditionCaptures();
+        showToast(`บันทึกรูปสภาพจริง (${conditionCaptures.length}/5)`, 'success', 1500);
+      } catch (err) { showToast(err.message || 'ถ่ายรูปไม่สำเร็จ', 'error'); }
+    }
+
     function clearCoverCapture() {
       capturedCoverBlob = null; capturedCoverDataUrl = '';
       document.getElementById('retakeCoverBtn').classList.add('hidden');
-      document.getElementById('coverCapturedBadge').textContent = 'บังคับ';
-      document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-terra';
+      document.getElementById('coverCapturedBadge').textContent = 'รอถ่ายสด';
+      document.getElementById('coverCapturedBadge').className = 'text-[10px] font-semibold text-ink-soft';
       document.getElementById('capturedCoverBox').innerHTML = `<i data-lucide="camera" class="w-6 h-6 text-ink-soft"></i><span class="text-[9px] mt-1 text-ink-soft">ยังไม่ถ่าย</span>`;
       refreshIcons(); updateCompleteness();
     }
@@ -1262,8 +1315,8 @@
       if (!selectedTags.length) return showToast('กรุณาเลือก Tag หมวดหมู่อย่างน้อย 1 Tag', 'warn');
       if (langCode === 'other' && !langOther) return showToast('กรุณาระบุภาษาเพิ่มเติม', 'warn');
       if (!zone) return showToast('กรุณาเลือกโซนนัดรับ', 'warn');
-      if (!capturedCoverBlob) return showToast('บังคับต้องถ่ายรูปหน้าปกหนังสือจริงก่อนลงประกาศ', 'warn', 4000);
-      if (conditionCaptures.length < 4 || conditionCaptures.length > 5) return showToast(`บังคับถ่ายรูปสภาพหนังสือจริง 4–5 รูป (มี ${conditionCaptures.length} รูป)`, 'warn', 4000);
+      if (!capturedCoverBlob) return showToast('กรุณาถ่ายรูปหน้าปกหนังสือจริงก่อนลงประกาศ', 'warn', 4000);
+      if (conditionCaptures.length < 4 || conditionCaptures.length > 5) return showToast(`กรุณาถ่ายรูปสภาพหนังสือจริง 4–5 รูป (มี ${conditionCaptures.length} รูป)`, 'warn', 4000);
       if ((listingType === 'both' || listingType === 'sell') && (!rawPrice || Number(rawPrice) <= 0)) {
         return showToast('กรุณาระบุราคาขาย (มากกว่า 0 บาท)', 'warn', 4000);
       }
@@ -1292,7 +1345,7 @@
           language: langCode,
           language_other: langCode === 'other' ? langOther : '',
           condition_percent: condPct,
-          condition_grade: `${condPct}% (${gradeCondition(condPct)})`,
+          condition_grade: toDbConditionGrade(condPct),
           cover_type: document.getElementById('addCoverType').value,
           page_count: pageVal > 0 ? Math.round(pageVal) : null,
           publisher: document.getElementById('addPublisher').value.trim(),
@@ -1319,57 +1372,6 @@
         showToast('ลงประกาศหนังสือเรียบร้อยแล้ว!', 'success'); switchTab('home');
       } catch (err) { showToast(`บันทึกไม่สำเร็จ: ${err.message || err}`, 'error', 4500); }
       finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
-    }
-
-    // Live Camera Modal (Real-time getUserMedia only)
-    async function openLiveCamera(mode) {
-      if (!navigator.mediaDevices?.getUserMedia) return showToast('เบราว์เซอร์ไม่รองรับกล้องสด (ต้องเปิดผ่าน HTTPS)', 'error');
-      liveCamMode = mode;
-      document.getElementById('liveCamTitle').textContent = mode === 'cover' ? 'ถ่ายรูปหน้าปกจริง' : `ถ่ายรูปสภาพหนังสือจริง (${conditionCaptures.length}/5)`;
-      openModal('liveCameraModal');
-      try {
-        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        document.getElementById('liveCamVideo').srcObject = liveCamStream;
-      } catch {
-        closeLiveCamera();
-        showToast('เปิดกล้องไม่สำเร็จ กรุณาอนุญาตสิทธิ์กล้อง', 'error');
-      }
-    }
-
-    function captureLivePhoto() {
-      const video = document.getElementById('liveCamVideo');
-      const canvas = document.getElementById('liveCamCanvas');
-      if (!video.videoWidth || !video.videoHeight) return;
-      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
-      canvas.width = Math.round(video.videoWidth * scale);
-      canvas.height = Math.round(video.videoHeight * scale);
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        if (liveCamMode === 'cover') {
-          capturedCoverBlob = blob; capturedCoverDataUrl = dataUrl;
-          document.getElementById('retakeCoverBtn').classList.remove('hidden');
-          document.getElementById('coverCapturedBadge').textContent = 'ถ่ายแล้ว';
-          document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-sage-dark';
-          document.getElementById('capturedCoverBox').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
-          updateCompleteness();
-        } else if (liveCamMode === 'condition' && conditionCaptures.length < 5) {
-          conditionCaptures.push({ blob, dataUrl });
-          renderConditionCaptures();
-        }
-        closeLiveCamera();
-        showToast('บันทึกรูปถ่ายสดเรียบร้อย', 'success', 1500);
-      }, 'image/jpeg', 0.85);
-    }
-
-    function closeLiveCamera() {
-      if (liveCamStream) { liveCamStream.getTracks().forEach(t => t.stop()); liveCamStream = null; }
-      const v = document.getElementById('liveCamVideo');
-      if (v) v.srcObject = null;
-      liveCamMode = null;
-      closeModal('liveCameraModal');
     }
 
     // Screen 3: Wishlist
@@ -1479,24 +1481,60 @@
     async function authSignUp() { const { error } = await state.supabase.auth.signUp({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value }); if (error) return showToast(error.message, 'error'); showToast('สมัครสมาชิกแล้ว', 'success'); }
     async function authSignOut() { await state.supabase.auth.signOut(); await initSupabaseFromConfig(true); }
 
-    // Barcode Scanner
+    // Barcode Scanner (Safe stop + lock to avoid black screen crash)
+    async function stopScannerSafely() {
+      const inst = state.scannerInstance;
+      state.scannerInstance = null;
+      if (!inst) return;
+      try { if (inst.isScanning) await inst.stop(); } catch {}
+      try { await inst.clear(); } catch {}
+      const readerEl = document.getElementById('scanner-reader');
+      if (readerEl) readerEl.innerHTML = '';
+    }
+
     async function openBarcodeScanner(target) {
       if (!window.Html5Qrcode) return showToast('โหลดกล้องสแกนไม่สำเร็จ', 'error');
-      state.scannerTarget = target; openModal('scannerModal');
+      scannerBusy = false;
+      state.scannerTarget = target;
+      openModal('scannerModal');
+      await stopScannerSafely();
       try {
-        if (state.scannerInstance) { await state.scannerInstance.stop().catch(() => {}); state.scannerInstance.clear().catch(() => {}); }
-        state.scannerInstance = new Html5Qrcode('scanner-reader');
-        await state.scannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 120 } }, async (txt) => {
-          const clean = normIsbn(txt); await closeBarcodeScanner();
-          if (target === 'addBook') { document.getElementById('addIsbn').value = clean; lookupIsbnFor('addBook'); }
-          else if (target === 'wishlist') { document.getElementById('wishIsbn').value = clean; lookupIsbnFor('wishlist'); }
-          else { document.getElementById('searchInput').value = clean; handleSearchInput(clean); }
-        }, () => {});
-      } catch { showToast('เปิดกล้องสแกนไม่สำเร็จ', 'error'); }
+        const inst = new Html5Qrcode('scanner-reader', false);
+        state.scannerInstance = inst;
+        await inst.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 120 } },
+          async (txt) => {
+            if (scannerBusy) return;
+            scannerBusy = true;
+            const clean = normIsbn(txt);
+            const tgt = state.scannerTarget;
+            await closeBarcodeScanner();
+            if (tgt === 'addBook') {
+              document.getElementById('addIsbn').value = clean;
+              updateCompleteness();
+              setTimeout(() => lookupIsbnFor('addBook'), 120);
+            } else if (tgt === 'wishlist') {
+              document.getElementById('wishIsbn').value = clean;
+              setTimeout(() => lookupIsbnFor('wishlist'), 120);
+            } else {
+              document.getElementById('searchInput').value = clean;
+              handleSearchInput(clean);
+            }
+          },
+          () => {}
+        );
+      } catch {
+        await stopScannerSafely();
+        closeModal('scannerModal');
+        showToast('เปิดกล้องสแกนไม่สำเร็จ', 'error');
+      }
     }
+
     async function closeBarcodeScanner() {
-      if (state.scannerInstance) { await state.scannerInstance.stop().catch(() => {}); state.scannerInstance.clear().catch(() => {}); state.scannerInstance = null; }
       closeModal('scannerModal');
+      await stopScannerSafely();
+      scannerBusy = false;
     }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
