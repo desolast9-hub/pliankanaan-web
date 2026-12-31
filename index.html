@@ -128,7 +128,6 @@
 
       <!-- TAB 2: ADD BOOK -->
       <section id="view-add" class="hidden space-y-3">
-        <!-- Frozen Completeness Score Bar -->
         <div class="sticky top-[68px] z-20 bg-cream/95 backdrop-blur pt-1 pb-2 -mx-4 px-4 border-b border-cream-line/80">
           <div class="bg-white rounded-2xl border border-cream-line p-3 space-y-1.5 shadow-sm">
             <div class="flex items-center justify-between text-xs">
@@ -295,12 +294,12 @@
               </div>
               <div class="flex gap-2">
                 <select id="addZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
-                <button type="button" onclick="addSelectedZone()" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
+                <button type="button" onclick="addSelectedZone('add')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพ')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ทุกโซนในกรุงเทพ</button>
-                <button type="button" onclick="addQuickZone('ส่งพัสดุ')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ส่งพัสดุ</button>
-                <button type="button" onclick="addQuickZone('ออนไลน์ / Messenger (เช่น LINE MAN)')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ LINE MAN / Messenger</button>
+                <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพ','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ทุกโซนในกรุงเทพ</button>
+                <button type="button" onclick="addQuickZone('ส่งพัสดุ','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ส่งพัสดุ</button>
+                <button type="button" onclick="addQuickZone('ออนไลน์ / Messenger (เช่น LINE MAN)','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ LINE MAN / Messenger</button>
               </div>
               <div id="selectedAddZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
             </div>
@@ -477,15 +476,26 @@
           </div>
         </div>
         <div><label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label><input id="wishNotes" type="text" placeholder="เช่น ขอฉบับแปลไทย" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
-        <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-ink">โซนที่ต้องการแลกเปลี่ยน (Tag)</label>
-          <div class="flex gap-2">
-            <select id="wishZoneDropdown" class="flex-1 px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl"></select>
-            <button type="button" onclick="addWishZone()" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่ม</button>
+
+        <!-- โซนที่ต้องการแลกเปลี่ยน (เหมือนหน้า ลงประกาศ) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-ink">โซนที่ต้องการแลกเปลี่ยน</label>
+            <span id="wishZoneCountBadge" class="text-[11px] font-bold text-sage-dark">0 โซน</span>
           </div>
-          <div id="wishZonesWrap" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <select id="wishZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
+            <button type="button" onclick="addSelectedZone('wish')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพ','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ทุกโซนในกรุงเทพ</button>
+            <button type="button" onclick="addQuickZone('ส่งพัสดุ','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ส่งพัสดุ</button>
+            <button type="button" onclick="addQuickZone('ออนไลน์ / Messenger (เช่น LINE MAN)','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ LINE MAN / Messenger</button>
+          </div>
+          <div id="wishZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark">บันทึกลงรายการอยากได้</button>
+
+        <button type="submit" id="submitWishBtn" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark">บันทึกลงรายการอยากได้</button>
       </form>
     </div>
   </div>
@@ -704,7 +714,7 @@
       return { id: id || '', email: email || '', display_name: email ? email.split('@')[0] : 'สมาชิก PlianKanAan', zone_location: 'ไม่ระบุโซน', contact_line: '', avatar_url: '', rating_avg: 0, rating_count: 0 };
     }
     function refreshIcons() { if (window.lucide?.createIcons) window.lucide.createIcons(); }
-    function showToast(msg, type = 'info', duration = 3000) {
+    function showToast(msg, type = 'info', duration = 3200) {
       const wrap = document.getElementById('toastWrap');
       const map = { info: 'bg-ink text-white', success: 'bg-sage-dark text-white', error: 'bg-red-700 text-white', warn: 'bg-amber-600 text-white' };
       const el = document.createElement('div');
@@ -833,7 +843,7 @@
       document.getElementById('editZone').innerHTML = zoneHtml;
       document.getElementById('editBookZone').innerHTML = zoneHtml;
       document.getElementById('tagDropdown').innerHTML = TAG_CATALOG.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-      onConditionSliderChange(); renderSelectedTags(); renderSelectedAddZones(); renderConditionCaptures(); renderWishZones(); updateCompleteness();
+      onConditionSliderChange(); renderSelectedTags(); renderSelectedZones('add'); renderSelectedZones('wish'); renderConditionCaptures(); updateCompleteness();
     }
 
     function switchTab(tab) {
@@ -1046,17 +1056,40 @@
       } catch (err) { showToast(`ส่งคำขอไม่สำเร็จ: ${err.message || err}`, 'error'); }
     }
 
+    // Shared Zone helpers (ใช้ร่วมกันทั้งหน้า ลงประกาศ และ โมดอล อยากได้)
+    function getZoneBucket(target) { return target === 'wish' ? wishZones : selectedAddZones; }
+    function addSelectedZone(target = 'add') {
+      const selId = target === 'wish' ? 'wishZoneDropdown' : 'addZoneDropdown';
+      addQuickZone(document.getElementById(selId).value, target);
+    }
+    function addQuickZone(z, target = 'add') {
+      const bucket = getZoneBucket(target);
+      if (!z || bucket.includes(z)) return;
+      bucket.push(z);
+      renderSelectedZones(target);
+      if (target === 'add') updateCompleteness();
+    }
+    function removeZone(i, target = 'add') {
+      const bucket = getZoneBucket(target);
+      bucket.splice(i, 1);
+      renderSelectedZones(target);
+      if (target === 'add') updateCompleteness();
+    }
+    function renderSelectedZones(target = 'add') {
+      const isWish = target === 'wish';
+      const bucket = isWish ? wishZones : selectedAddZones;
+      const badge = document.getElementById(isWish ? 'wishZoneCountBadge' : 'addZoneCountBadge');
+      const wrap = document.getElementById(isWish ? 'wishZonesWrap' : 'selectedAddZonesWrap');
+      if (badge) badge.textContent = `${bucket.length} โซน`;
+      if (wrap) wrap.innerHTML = bucket.map((z, i) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark border border-terra-border">📍${escapeHtml(z)}<button type="button" onclick="removeZone(${i},'${target}')" class="font-bold">×</button></span>`).join('');
+    }
+
     // Add Book helpers + Reset All
     function toggleLanguageOther() { const isOther = document.getElementById('addLanguage').value === 'other'; const inp = document.getElementById('addLanguageOther'); inp.classList.toggle('hidden', !isOther); if (!isOther) inp.value = ''; updateCompleteness(); }
     function onConditionSliderChange() { const pct = Number(document.getElementById('addConditionSlider').value); document.getElementById('conditionPctLabel').textContent = `${pct}%`; document.getElementById('conditionGradeText').textContent = `เกรด: ${gradeCondition(pct)}`; updateCompleteness(); }
     function addSelectedTag() { const t = document.getElementById('tagDropdown').value; if (!t || selectedTags.includes(t)) return; if (selectedTags.length >= 5) return showToast('สูงสุด 5 Tag', 'warn'); selectedTags.push(t); renderSelectedTags(); updateCompleteness(); }
     function removeSelectedTag(i) { selectedTags.splice(i, 1); renderSelectedTags(); updateCompleteness(); }
     function renderSelectedTags() { document.getElementById('tagCountBadge').textContent = `${selectedTags.length}/5 Tag`; document.getElementById('selectedTagsWrap').innerHTML = selectedTags.map((t, i) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-sage-light text-sage-dark border border-sage-border">#${escapeHtml(t)}<button type="button" onclick="removeSelectedTag(${i})" class="font-bold">×</button></span>`).join(''); }
-
-    function addSelectedZone() { addQuickZone(document.getElementById('addZoneDropdown').value); }
-    function addQuickZone(z) { if (!z || selectedAddZones.includes(z)) return; selectedAddZones.push(z); renderSelectedAddZones(); updateCompleteness(); }
-    function removeAddZone(i) { selectedAddZones.splice(i, 1); renderSelectedAddZones(); updateCompleteness(); }
-    function renderSelectedAddZones() { document.getElementById('addZoneCountBadge').textContent = `${selectedAddZones.length} โซน`; document.getElementById('selectedAddZonesWrap').innerHTML = selectedAddZones.map((z, i) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark border border-terra-border">📍${escapeHtml(z)}<button type="button" onclick="removeAddZone(${i})" class="font-bold">×</button></span>`).join(''); }
 
     function triggerNativeCamera(mode) { const input = document.getElementById(mode === 'cover' ? 'nativeCoverCameraInput' : 'nativeConditionCameraInput'); input.value = ''; input.click(); }
     async function compressFileToJpeg(file, maxSide = 1280, quality = 0.85) {
@@ -1096,7 +1129,7 @@
       toggleLanguageOther();
       togglePriceInput();
       renderSelectedTags();
-      renderSelectedAddZones();
+      renderSelectedZones('add');
       renderConditionCaptures();
       updateCompleteness();
       refreshIcons();
@@ -1227,7 +1260,7 @@
       wishZones = [];
       document.getElementById('wishAnyCondition').checked = true;
       toggleWishConditionSlider();
-      renderWishZones();
+      renderSelectedZones('wish');
       refreshIcons();
       if (notify) showToast('ล้างข้อมูลหน้าอยากได้ทั้งหมดแล้ว', 'info', 1800);
     }
@@ -1236,8 +1269,6 @@
     async function onWishCoverPicked(e) { const file = e.target.files?.[0]; if (!file) return; const r = await compressFileToJpeg(file); wishCoverBlob = r.blob; wishCoverDataUrl = r.dataUrl; setWishCoverPreview(r.dataUrl); }
     function toggleWishConditionSlider() { document.getElementById('wishSliderWrap').classList.toggle('hidden', document.getElementById('wishAnyCondition').checked); onWishSliderChange(); }
     function onWishSliderChange() { const p = Number(document.getElementById('wishCondSlider').value); document.getElementById('wishCondPctText').textContent = `${p}%`; document.getElementById('wishCondGradeText').textContent = gradeCondition(p); }
-    function addWishZone() { const z = document.getElementById('wishZoneDropdown').value; if (z && !wishZones.includes(z)) { wishZones.push(z); renderWishZones(); } }
-    function renderWishZones() { document.getElementById('wishZonesWrap').innerHTML = wishZones.map((z, i) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-sage-light text-sage-dark">#${escapeHtml(z)}<button type="button" onclick="wishZones.splice(${i},1);renderWishZones();">×</button></span>`).join(''); }
 
     async function submitAddWishlist(e) {
       e.preventDefault();
@@ -1257,6 +1288,7 @@
         preferred_zones: [...wishZones],
         notes: document.getElementById('wishNotes').value.trim()
       };
+      const btn = document.getElementById('submitWishBtn'); const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
       try {
         if (state.live && state.supabase) {
           let payload = { ...rec };
@@ -1268,12 +1300,18 @@
             const retry = await state.supabase.from('wishlist').insert(payload).select('*').single();
             data = retry.data; error = retry.error;
           }
-          if (error) throw error;
+          if (error) {
+            if (/permission denied/i.test(error.message || '')) {
+              throw new Error('ติดสิทธิ์ RLS ของตาราง wishlist (permission denied) — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบในเมนูตั้งค่า');
+            }
+            throw error;
+          }
           state.wishlist.unshift(data);
         } else { state.wishlist.unshift({ id: `w-${Date.now()}`, ...rec }); saveDemoDb(); }
         resetWishlistForm(false);
         closeModal('wishlistModal'); renderAll(); showToast('เพิ่มเข้า Wishlist แล้ว', 'success');
-      } catch (err) { showToast(err.message, 'error'); }
+      } catch (err) { showToast(err.message || 'บันทึกไม่สำเร็จ', 'error', 4500); }
+      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
     }
     async function deleteWishlist(id) { if (state.live && state.supabase) await state.supabase.from('wishlist').delete().eq('id', id); state.wishlist = state.wishlist.filter(w => w.id !== id); saveDemoDb(); renderAll(); }
     function renderWishlist() {
@@ -1284,7 +1322,8 @@
       document.getElementById('wishlistContainer').innerHTML = myWish.length ? myWish.map(item => {
         const matches = normIsbn(item.isbn_target) ? others.filter(b => normIsbn(b.isbn) === normIsbn(item.isbn_target) && (item.min_condition_percent == null || Number(b.condition_percent || 95) >= Number(item.min_condition_percent))) : [];
         totalMatches += matches.length;
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3 flex gap-3"><div class="w-14 h-20 rounded-xl overflow-hidden shrink-0 bg-cream">${renderCoverHtml(item, 'h-20')}</div><div class="flex-1 min-w-0 space-y-1"><div class="flex justify-between gap-2"><h3 class="text-sm font-bold text-ink truncate">${escapeHtml(item.title_target)}</h3><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-[11px] text-ink-muted">${escapeHtml(item.author || '-')} • ${escapeHtml(item.publisher || '-')}</p><p class="text-[10px] text-sage-dark font-semibold">สภาพ: ${item.min_condition_percent != null ? `≥ ${item.min_condition_percent}%` : 'รับทุกสภาพ'}</p>${matches.length ? matches.map(b => `<button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="w-full bg-sage-light rounded-lg px-2 py-1 text-left text-[11px] font-bold text-sage-dark flex justify-between"><span>จับคู่เจอ: ${escapeHtml(b.title)}</span><span>ดู</span></button>`).join('') : ''}</div></div>`;
+        const zones = Array.isArray(item.preferred_zones) ? item.preferred_zones : [];
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3 flex gap-3"><div class="w-14 h-20 rounded-xl overflow-hidden shrink-0 bg-cream">${renderCoverHtml(item, 'h-20')}</div><div class="flex-1 min-w-0 space-y-1"><div class="flex justify-between gap-2"><h3 class="text-sm font-bold text-ink truncate">${escapeHtml(item.title_target)}</h3><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-[11px] text-ink-muted">${escapeHtml(item.author || '-')} • ${escapeHtml(item.publisher || '-')}</p><p class="text-[10px] text-sage-dark font-semibold">สภาพ: ${item.min_condition_percent != null ? `≥ ${item.min_condition_percent}%` : 'รับทุกสภาพ'}</p>${zones.length ? `<div class="flex flex-wrap gap-1">${zones.map(z => `<span class="px-1.5 py-0.5 rounded-full text-[9px] bg-terra-light text-terra-dark">${escapeHtml(z)}</span>`).join('')}</div>` : ''}${matches.length ? matches.map(b => `<button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="w-full bg-sage-light rounded-lg px-2 py-1 text-left text-[11px] font-bold text-sage-dark flex justify-between"><span>จับคู่เจอ: ${escapeHtml(b.title)}</span><span>ดู</span></button>`).join('') : ''}</div></div>`;
       }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีรายการอยากได้</div>`;
       document.getElementById('wishMatchCount').textContent = `จับคู่เจอ ${totalMatches} เล่ม`; refreshIcons();
     }
