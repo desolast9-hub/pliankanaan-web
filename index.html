@@ -1224,39 +1224,57 @@
     function addWishZone() { const z = document.getElementById('wishZoneDropdown').value; if (z && !wishZones.includes(z)) { wishZones.push(z); renderWishZones(); } }
     function renderWishZones() { document.getElementById('wishZonesWrap').innerHTML = wishZones.map((z, i) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-sage-light text-sage-dark">#${escapeHtml(z)}<button type="button" onclick="wishZones.splice(${i},1);renderWishZones();">×</button></span>`).join(''); }
 
-    async function submitAddWishlist(e) {
-      e.preventDefault();
-      const title = document.getElementById('wishTitle').value.trim();
-      let coverUrl = wishApiCover;
-      if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
-      if (!coverUrl) return showToast('กรุณาระบุรูปปก หรือค้นหา ISBN เพื่อดึงรูปจาก API', 'warn');
-      const anyCond = document.getElementById('wishAnyCondition').checked;
-      const rec = {
-        user_id: state.user.id, isbn_target: normIsbn(document.getElementById('wishIsbn').value),
-        title_target: title, author: document.getElementById('wishAuthor').value.trim(), publisher: document.getElementById('wishPublisher').value.trim(),
-        cover_image: coverUrl, min_condition_percent: anyCond ? null : Number(document.getElementById('wishCondSlider').value),
-        preferred_zones: [...wishZones], notes: document.getElementById('wishNotes').value.trim()
-      };
-      try {
-        if (state.live && state.supabase) { const { data, error } = await state.supabase.from('wishlist').insert(rec).select('*').single(); if (error) throw error; state.wishlist.unshift(data); }
-        else { state.wishlist.unshift({ id: `w-${Date.now()}`, ...rec }); saveDemoDb(); }
-        closeModal('wishlistModal'); renderAll(); showToast('เพิ่มเข้า Wishlist แล้ว', 'success');
-      } catch (err) { showToast(err.message, 'error'); }
-    }
-    async function deleteWishlist(id) { if (state.live && state.supabase) await state.supabase.from('wishlist').delete().eq('id', id); state.wishlist = state.wishlist.filter(w => w.id !== id); saveDemoDb(); renderAll(); }
-    function renderWishlist() {
-      const myWish = state.wishlist.filter(w => w.user_id === state.user?.id);
-      const others = state.books.filter(b => b.status === 'Available' && b.owner_id !== state.user?.id);
-      let totalMatches = 0;
-      document.getElementById('wishTotalCount').textContent = String(myWish.length);
-      document.getElementById('wishlistContainer').innerHTML = myWish.length ? myWish.map(item => {
-        const matches = normIsbn(item.isbn_target) ? others.filter(b => normIsbn(b.isbn) === normIsbn(item.isbn_target) && (item.min_condition_percent == null || Number(b.condition_percent || 95) >= Number(item.min_condition_percent))) : [];
-        totalMatches += matches.length;
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3 flex gap-3"><div class="w-14 h-20 rounded-xl overflow-hidden shrink-0 bg-cream">${renderCoverHtml(item, 'h-20')}</div><div class="flex-1 min-w-0 space-y-1"><div class="flex justify-between gap-2"><h3 class="text-sm font-bold text-ink truncate">${escapeHtml(item.title_target)}</h3><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-[11px] text-ink-muted">${escapeHtml(item.author || '-')} • ${escapeHtml(item.publisher || '-')}</p><p class="text-[10px] text-sage-dark font-semibold">สภาพ: ${item.min_condition_percent != null ? `≥ ${item.min_condition_percent}%` : 'รับทุกสภาพ'}</p>${matches.length ? matches.map(b => `<button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="w-full bg-sage-light rounded-lg px-2 py-1 text-left text-[11px] font-bold text-sage-dark flex justify-between"><span>จับคู่เจอ: ${escapeHtml(b.title)}</span><span>ดู</span></button>`).join('') : ''}</div></div>`;
-      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีรายการอยากได้</div>`;
-      document.getElementById('wishMatchCount').textContent = `จับคู่เจอ ${totalMatches} เล่ม`; refreshIcons();
-    }
+async function submitAddWishlist(e) {
+  e.preventDefault();
+  const title = document.getElementById('wishTitle').value.trim();
+  let coverUrl = wishApiCover;
+  if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
+  if (!coverUrl) return showToast('กรุณาระบุรูปปก หรือค้นหา ISBN เพื่อดึงรูปจาก API', 'warn');
 
+  const anyCond = document.getElementById('wishAnyCondition').checked;
+  const rec = {
+    user_id: state.user.id,
+    isbn_target: normIsbn(document.getElementById('wishIsbn').value),
+    title_target: title,
+    author: document.getElementById('wishAuthor').value.trim(),
+    publisher: document.getElementById('wishPublisher').value.trim(),
+    cover_image: coverUrl,
+    min_condition_percent: anyCond ? null : Number(document.getElementById('wishCondSlider').value),
+    preferred_zones: [...wishZones],
+    notes: document.getElementById('wishNotes').value.trim()
+  };
+
+  try {
+    if (state.live && state.supabase) {
+      let payload = { ...rec };
+      let { data, error } = await state.supabase.from('wishlist').insert(payload).select('*').single();
+
+      // Fallback หาก DB ยังไม่มีคอลัมน์เสริมบางตัว (เช่น author / publisher / preferred_zones)
+      if (error && /schema cache|column/i.test(error.message || '')) {
+        const fallbackKeys = ['author', 'publisher', 'min_condition_percent', 'preferred_zones', 'cover_image'];
+        for (const k of fallbackKeys) {
+          if (new RegExp(`['"]?${k}['"]?`, 'i').test(error.message || '')) {
+            delete payload[k];
+          }
+        }
+        const retry = await state.supabase.from('wishlist').insert(payload).select('*').single();
+        data = retry.data;
+        error = retry.error;
+      }
+
+      if (error) throw error;
+      state.wishlist.unshift(data);
+    } else {
+      state.wishlist.unshift({ id: `w-${Date.now()}`, ...rec });
+      saveDemoDb();
+    }
+    closeModal('wishlistModal');
+    renderAll();
+    showToast('เพิ่มเข้า Wishlist แล้ว', 'success');
+  } catch (err) {
+    showToast(err.message || 'บันทึกไม่สำเร็จ', 'error');
+  }
+}
     // Requests
     function renderRequests() {
       const myEmail = String(state.user?.email || '').toLowerCase();
