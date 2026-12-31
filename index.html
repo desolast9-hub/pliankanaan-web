@@ -794,16 +794,15 @@
       }
     }
 
-    async function fetchSwapRequestsFromLive() {
-      for (const tbl of ['swap_requests', 'swap_request']) {
-        const res = await state.supabase.from(tbl).select('*');
-        if (!res.error) {
-          resolvedSwapTable = tbl;
-          return res.data || [];
-        }
-      }
-      return [];
-    }
+async function fetchSwapRequestsFromLive() {
+  const res = await state.supabase.from('swap_requests').select('*');
+  if (!res.error) {
+    resolvedSwapTable = 'swap_requests';
+    return res.data || [];
+  }
+  console.warn('swap_requests select error:', res.error.message);
+  return [];
+}
 
     async function loadLiveData() {
       if (!state.supabase) return;
