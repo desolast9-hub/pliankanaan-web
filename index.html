@@ -769,18 +769,29 @@
     async function initSupabaseFromConfig(silent = false) {
       const url = cleanSupabaseUrl(state.config.supabaseUrl);
       const anon = String(state.config.supabaseAnonKey || '').trim();
-      if (!url || !anon || state.config.mode !== 'live') { state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); return; }
+      if (!url || !anon || state.config.mode !== 'live') {
+        state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); return;
+      }
       try {
+        if (!window.supabase?.createClient) throw new Error('ไม่พบไลบรารี Supabase JS');
         state.supabase = window.supabase.createClient(url, anon);
         const { data: sessionData } = await state.supabase.auth.getSession();
         const authUser = sessionData?.session?.user;
-        state.user = { id: authUser?.id || state.config.manualUserId || 'u-local-user', email: authUser?.email || state.config.manualUserEmail || 'reader@pliankanaan.local', display_name: (authUser?.email || state.config.manualUserEmail || 'reader').split('@')[0], zone_location: 'เขตบางเขน', contact_line: '', avatar_url: '', rating_avg: 0, rating_count: 0 };
+        state.user = {
+          id: authUser?.id || state.config.manualUserId || 'u-local-user',
+          email: authUser?.email || state.config.manualUserEmail || 'reader@pliankanaan.local',
+          display_name: (authUser?.email || state.config.manualUserEmail || 'reader').split('@')[0],
+          zone_location: 'เขตบางเขน', contact_line: '', avatar_url: '', rating_avg: 0, rating_count: 0
+        };
         state.live = true;
         await loadLiveData();
         subscribeChatRealtime();
         updateStatusPill(); renderAll();
         if (!silent) showToast('เชื่อมต่อ Supabase แล้ว', 'success');
-      } catch (err) { state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); if (!silent) showToast(err.message, 'error'); }
+      } catch (err) {
+        state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll();
+        if (!silent) showToast(`เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ${err.message || err}`, 'error', 4500);
+      }
     }
 
     async function fetchSwapRequestsFromLive() {
@@ -901,12 +912,14 @@
         return `<button type="button" onclick="state.selectedCategory='${escapeHtml(cat)}';renderCategoryChips();renderHome();" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${active ? 'bg-sage text-white border-sage' : 'bg-white text-ink-muted border-cream-line'}">${escapeHtml(cat)}</button>`;
       }).join('');
     }
-    function handleSearchInput(v) { state.searchQuery = v; document.getElementById('clearSearchBtn').classList.toggle('hidden', !v); renderHome(); }
+    function handleSearchInput(v) { state.searchQuery = String(v ?? ''); document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery); renderHome(); }
     function clearSearch() { document.getElementById('searchInput').value = ''; handleSearchInput(''); }
     function getMyWishIsbns() { return new Set(state.wishlist.filter(w => w.user_id === state.user?.id).map(w => normIsbn(w.isbn_target)).filter(Boolean)); }
 
     function renderHome() {
-      const q = state.searchQuery.trim().toLower(), qIsbn = normIsbn(q).toLowerCase(), wishSet = getMyWishIsbns();
+      const q = String(state.searchQuery ?? '').trim().toLowerCase();
+      const qIsbn = normIsbn(q).toLowerCase();
+      const wishSet = getMyWishIsbns();
       const filtered = state.books.filter(b => {
         if (b.status !== 'Available') return false;
         const tags = Array.isArray(b.tags) ? b.tags : [];
@@ -918,7 +931,10 @@
           } else if (!zones.includes(state.selectedZone) && !zones.includes('ทุกโซนในกรุงเทพ')) return false;
         }
         if (q) {
-          const hit = String(b.title || '').toLowerCase().includes(q) || String(b.author || '').toLowerCase().includes(q) || tags.some(t => String(t).toLowerCase().includes(q)) || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
+          const hit = String(b.title || '').toLowerCase().includes(q)
+            || String(b.author || '').toLowerCase().includes(q)
+            || tags.some(t => String(t).toLowerCase().includes(q))
+            || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
           if (!hit) return false;
         }
         return true;
@@ -1125,7 +1141,7 @@
       }
     }
 
-    // Shared Zone helpers (ใช้ร่วมกันทั้งหน้า ลงประกาศ และ โมดอล อยากได้)
+    // Shared Zone helpers
     function getZoneBucket(target) { return target === 'wish' ? wishZones : selectedAddZones; }
     function addSelectedZone(target = 'add') {
       const selId = target === 'wish' ? 'wishZoneDropdown' : 'addZoneDropdown';
