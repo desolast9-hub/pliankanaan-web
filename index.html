@@ -63,6 +63,17 @@
 #chatSendForm {
   padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
 }
+    #chatModal {
+  height: 100dvh;
+  padding-bottom: var(--kb-offset, 0px);
+}
+#chatModal > div {
+  height: 100%;
+  max-height: 100dvh;
+}
+#chatSendForm {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+}
   </style>
 </head>
 <body class="antialiased">
@@ -1544,7 +1555,20 @@ async function fetchSwapRequestsFromLive() {
     function openEditProfileModal() { document.getElementById('editDisplayName').value = state.user?.display_name || ''; document.getElementById('editZone').value = ZONE_OPTIONS.includes(state.user?.zone_location) ? state.user.zone_location : ZONE_OPTIONS[1]; document.getElementById('editLine').value = state.user?.contact_line || ''; openModal('editProfileModal'); }
     async function submitEditProfile(e) { e.preventDefault(); const upd = { display_name: document.getElementById('editDisplayName').value.trim(), zone_location: document.getElementById('editZone').value, contact_line: document.getElementById('editLine').value.trim() }; if (state.live && state.supabase) await state.supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, avatar_url: state.user.avatar_url || '', ...upd, updated_at: new Date().toISOString() }); state.user = { ...state.user, ...upd }; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกโปรไฟล์แล้ว', 'success'); }
 
-     // Chat
+        // Chat (Dual-Path Realtime: Broadcast + Postgres Changes)
+    const seenChatMessageIds = new Set();
+    let activeThreadBroadcastChannel = null;
+
+    function rememberChatMessage(msg) {
+      if (!msg) return false;
+      if (msg.id && seenChatMessageIds.has(msg.id)) return false;
+      if (msg.id) seenChatMessageIds.add(msg.id);
+      if (!state.chatMessages.some(m => m.id === msg.id)) {
+        state.chatMessages.push(msg);
+      }
+      return true;
+    }
+
     function formatChatTime(iso) {
       if (!iso) return '';
       const d = new Date(iso);
@@ -1572,7 +1596,56 @@ async function fetchSwapRequestsFromLive() {
       window.__syncChatKeyboard = syncOffset;
     }
 
-    async function markThreadMessagesRead(threadId) {
+    function ensureThreadBroadcast(threadId) {
+      if (!threadId || !state.live || !state.supabase) return null;
+      const topic = `pka-thread-${threadId}`;
+      if (activeThreadBroadcastChannel?.topic === `realtime:${topic}`) {
+        return activeThreadBroadcastChannel;
+      }
+      if (activeThreadBroadcastChannel) {
+        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
+        activeThreadBroadcastChannel = null;
+      }
+
+      const ch = state.supabase.channel(topic, {
+        config: { broadcast: { self: false } }
+      });
+
+      ch.on('broadcast', { event: 'new_message' }, ({ payload }) => {
+        const msg = payload?.message;
+        if (!msg || msg.thread_id !== activeChatThreadId) return;
+        rememberChatMessage(msg);
+        const th = state.chatThreads.find(t => t.id === msg.thread_id);
+        if (th) {
+          th.last_message = msg.body;
+          th.updated_at = msg.created_at || new Date().toISOString();
+        }
+        updateChatBadge();
+        if (!document.getElementById('chatModal').classList.contains('hidden')) {
+          markThreadMessagesRead(msg.thread_id, false);
+          renderChatModal();
+        }
+      });
+
+      ch.on('broadcast', { event: 'messages_read' }, ({ payload }) => {
+        const { threadId: tid, readAt, readerId } = payload || {};
+        if (!tid || tid !== activeChatThreadId || readerId === state.user?.id) return;
+        state.chatMessages.forEach(m => {
+          if (m.thread_id === tid && m.sender_id === state.user?.id && !m.read_at) {
+            m.read_at = readAt || new Date().toISOString();
+          }
+        });
+        if (!document.getElementById('chatModal').classList.contains('hidden')) {
+          renderChatModal();
+        }
+      });
+
+      ch.subscribe();
+      activeThreadBroadcastChannel = ch;
+      return ch;
+    }
+
+    async function markThreadMessagesRead(threadId, broadcastReceipt = true) {
       if (!threadId || !state.user?.id) return;
       const nowIso = new Date().toISOString();
       const unreadIds = state.chatMessages
@@ -1585,27 +1658,98 @@ async function fetchSwapRequestsFromLive() {
       });
 
       if (state.live && state.supabase) {
-        await state.supabase
+        const { error } = await state.supabase
           .from('chat_messages')
           .update({ read_at: nowIso })
-          .in('id', unreadIds)
-          .catch(() => {});
+          .in('id', unreadIds);
+        if (error) console.warn('markThreadMessagesRead error:', error.message);
+
+        if (broadcastReceipt) {
+          ensureThreadBroadcast(threadId)?.send({
+            type: 'broadcast',
+            event: 'messages_read',
+            payload: { threadId, readAt: nowIso, readerId: state.user.id }
+          });
+        }
       } else {
         saveDemoDb();
       }
     }
 
-    function openChatListModal() { activeChatThreadId = null; openModal('chatModal'); renderChatModal(); }
+    function subscribeChatRealtime() {
+      if (chatChannel) {
+        try { state.supabase.removeChannel(chatChannel); } catch {}
+        chatChannel = null;
+      }
+      if (!state.live || !state.supabase) return;
+
+      chatChannel = state.supabase.channel('pka-chat-rt')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (payload) => {
+          const msg = payload.new;
+          rememberChatMessage(msg);
+          const th = state.chatThreads.find(t => t.id === msg.thread_id);
+          if (th) {
+            th.last_message = msg.body;
+            th.updated_at = msg.created_at || new Date().toISOString();
+          }
+          updateChatBadge();
+          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
+          if (isOpen && activeChatThreadId === msg.thread_id) {
+            if (msg.sender_id !== state.user?.id) {
+              await markThreadMessagesRead(msg.thread_id);
+            }
+            renderChatModal();
+          }
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, (payload) => {
+          const updated = payload.new;
+          const idx = state.chatMessages.findIndex(m => m.id === updated.id);
+          if (idx >= 0) {
+            state.chatMessages[idx] = { ...state.chatMessages[idx], ...updated };
+          }
+          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
+          if (isOpen && activeChatThreadId === updated.thread_id) {
+            renderChatModal();
+          }
+        })
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            showToast('การเชื่อมต่อแชท Real-Time ขัดข้อง กดรีเฟรชเพื่อซิงก์', 'warn', 2500);
+          }
+        });
+
+      if (activeChatThreadId) {
+        ensureThreadBroadcast(activeChatThreadId);
+      }
+    }
+
+    function openChatListModal() {
+      activeChatThreadId = null;
+      document.documentElement.style.setProperty('--kb-offset', '0px');
+      if (activeThreadBroadcastChannel) {
+        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
+        activeThreadBroadcastChannel = null;
+      }
+      openModal('chatModal');
+      renderChatModal();
+    }
+
     async function openChatThread(threadId) {
       activeChatThreadId = threadId;
       openModal('chatModal');
       window.__syncChatKeyboard?.();
+      ensureThreadBroadcast(threadId);
       await markThreadMessagesRead(threadId);
       renderChatModal();
     }
+
     function closeChatModal() {
       activeChatThreadId = null;
       document.documentElement.style.setProperty('--kb-offset', '0px');
+      if (activeThreadBroadcastChannel) {
+        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
+        activeThreadBroadcastChannel = null;
+      }
       closeModal('chatModal');
     }
 
@@ -1673,6 +1817,7 @@ async function fetchSwapRequestsFromLive() {
         created_at: nowIso
       };
 
+      let savedMsg = null;
       if (state.live && state.supabase) {
         const { data, error } = await state.supabase
           .from('chat_messages')
@@ -1686,27 +1831,31 @@ async function fetchSwapRequestsFromLive() {
           return;
         }
 
-        inp.value = '';
-        if (data && !state.chatMessages.some(m => m.id === data.id)) {
-          state.chatMessages.push(data);
-        }
+        savedMsg = data;
+        rememberChatMessage(savedMsg);
 
         const { error: thErr } = await state.supabase
           .from('chat_threads')
           .update({ last_message: txt, updated_at: nowIso })
           .eq('id', activeChatThreadId);
         if (thErr) console.warn('chat_threads update error:', thErr.message);
+
+        ensureThreadBroadcast(activeChatThreadId)?.send({
+          type: 'broadcast',
+          event: 'new_message',
+          payload: { message: savedMsg || { id: `tmp-${Date.now()}`, ...rec } }
+        });
       } else {
-        inp.value = '';
-        state.chatMessages.push({ id: `cm-${Date.now()}`, ...rec });
+        savedMsg = { id: `cm-${Date.now()}`, ...rec };
+        rememberChatMessage(savedMsg);
       }
 
+      inp.value = '';
       const th = state.chatThreads.find(t => t.id === activeChatThreadId);
       if (th) { th.last_message = txt; th.updated_at = nowIso; }
       saveDemoDb();
       renderChatModal();
     }
-
 
     // Settings & Scanner
     function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || ''; document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || ''; document.getElementById('cfgUserId').value = state.config.manualUserId || ''; document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || ''; openModal('settingsModal'); }
