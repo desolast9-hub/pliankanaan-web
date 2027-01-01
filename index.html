@@ -52,6 +52,17 @@
     .animate-fade-in { animation: fadeIn 0.18s ease-out; }
     #scanner-reader video { border-radius: 0.75rem; object-fit: cover; }
     input[type="range"].sage-slider { accent-color: #7A9E7E; }
+    #chatModal {
+  height: 100dvh;
+  padding-bottom: var(--kb-offset, 0px);
+}
+#chatModal > div {
+  height: 100%;
+  max-height: 100dvh;
+}
+#chatSendForm {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+}
   </style>
 </head>
 <body class="antialiased">
@@ -830,17 +841,53 @@ async function fetchSwapRequestsFromLive() {
     }
 
     function subscribeChatRealtime() {
-      if (chatChannel) { try { state.supabase.removeChannel(chatChannel); } catch {} chatChannel = null; }
+      if (chatChannel) {
+        try { state.supabase.removeChannel(chatChannel); } catch {}
+        chatChannel = null;
+      }
       if (!state.live || !state.supabase) return;
+
       chatChannel = state.supabase.channel('pka-chat-rt')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, (payload) => {
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (payload) => {
           const msg = payload.new;
           if (!state.chatMessages.some(m => m.id === msg.id)) {
-            state.chatMessages.push(msg); updateChatBadge();
-            if (!document.getElementById('chatModal').classList.contains('hidden') && activeChatThreadId === msg.thread_id) renderChatModal();
+            state.chatMessages.push(msg);
           }
-        }).subscribe();
+
+          const th = state.chatThreads.find(t => t.id === msg.thread_id);
+          if (th) {
+            th.last_message = msg.body;
+            th.updated_at = msg.created_at || new Date().toISOString();
+          }
+
+          updateChatBadge();
+
+          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
+          if (isOpen && activeChatThreadId === msg.thread_id) {
+            if (msg.sender_id !== state.user?.id) {
+              await markThreadMessagesRead(msg.thread_id);
+            }
+            renderChatModal();
+          }
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, (payload) => {
+          const updated = payload.new;
+          const idx = state.chatMessages.findIndex(m => m.id === updated.id);
+          if (idx >= 0) {
+            state.chatMessages[idx] = { ...state.chatMessages[idx], ...updated };
+          }
+          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
+          if (isOpen && activeChatThreadId === updated.thread_id) {
+            renderChatModal();
+          }
+        })
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            showToast('การเชื่อมต่อแชท Real-Time ขัดข้อง กดรีเฟรชเพื่อซิงก์', 'warn', 2500);
+          }
+        });
     }
+
 
     async function refreshAllData() {
       if (state.live && state.supabase) { try { await loadLiveData(); renderAll(); showToast('อัปเดตแล้ว', 'success'); } catch (e) { showToast(e.message, 'error'); } }
@@ -1497,20 +1544,95 @@ async function fetchSwapRequestsFromLive() {
     function openEditProfileModal() { document.getElementById('editDisplayName').value = state.user?.display_name || ''; document.getElementById('editZone').value = ZONE_OPTIONS.includes(state.user?.zone_location) ? state.user.zone_location : ZONE_OPTIONS[1]; document.getElementById('editLine').value = state.user?.contact_line || ''; openModal('editProfileModal'); }
     async function submitEditProfile(e) { e.preventDefault(); const upd = { display_name: document.getElementById('editDisplayName').value.trim(), zone_location: document.getElementById('editZone').value, contact_line: document.getElementById('editLine').value.trim() }; if (state.live && state.supabase) await state.supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, avatar_url: state.user.avatar_url || '', ...upd, updated_at: new Date().toISOString() }); state.user = { ...state.user, ...upd }; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกโปรไฟล์แล้ว', 'success'); }
 
-    // Chat
+     // Chat
+    function formatChatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function bindKeyboardViewportGuard() {
+      const modal = document.getElementById('chatModal');
+      const syncOffset = () => {
+        if (!modal || modal.classList.contains('hidden')) {
+          document.documentElement.style.setProperty('--kb-offset', '0px');
+          return;
+        }
+        const vv = window.visualViewport;
+        const offset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+        document.documentElement.style.setProperty('--kb-offset', `${offset}px`);
+        const body = document.getElementById('chatBody');
+        if (body) body.scrollTop = body.scrollHeight;
+      };
+      window.visualViewport?.addEventListener('resize', syncOffset);
+      window.visualViewport?.addEventListener('scroll', syncOffset);
+      document.getElementById('chatInput')?.addEventListener('focus', () => setTimeout(syncOffset, 120));
+      document.getElementById('chatInput')?.addEventListener('blur', () => setTimeout(syncOffset, 120));
+      window.__syncChatKeyboard = syncOffset;
+    }
+
+    async function markThreadMessagesRead(threadId) {
+      if (!threadId || !state.user?.id) return;
+      const nowIso = new Date().toISOString();
+      const unreadIds = state.chatMessages
+        .filter(m => m.thread_id === threadId && m.sender_id !== state.user.id && !m.read_at)
+        .map(m => m.id);
+      if (!unreadIds.length) return;
+
+      state.chatMessages.forEach(m => {
+        if (unreadIds.includes(m.id)) m.read_at = nowIso;
+      });
+
+      if (state.live && state.supabase) {
+        await state.supabase
+          .from('chat_messages')
+          .update({ read_at: nowIso })
+          .in('id', unreadIds)
+          .catch(() => {});
+      } else {
+        saveDemoDb();
+      }
+    }
+
     function openChatListModal() { activeChatThreadId = null; openModal('chatModal'); renderChatModal(); }
-    function openChatThread(threadId) { activeChatThreadId = threadId; openModal('chatModal'); renderChatModal(); }
-    function closeChatModal() { activeChatThreadId = null; closeModal('chatModal'); }
+    async function openChatThread(threadId) {
+      activeChatThreadId = threadId;
+      openModal('chatModal');
+      window.__syncChatKeyboard?.();
+      await markThreadMessagesRead(threadId);
+      renderChatModal();
+    }
+    function closeChatModal() {
+      activeChatThreadId = null;
+      document.documentElement.style.setProperty('--kb-offset', '0px');
+      closeModal('chatModal');
+    }
+
     function renderChatModal() {
       const uid = state.user?.id;
       const body = document.getElementById('chatBody'), form = document.getElementById('chatSendForm'), back = document.getElementById('chatBackBtn');
       if (!activeChatThreadId) {
+        document.documentElement.style.setProperty('--kb-offset', '0px');
         back.classList.add('hidden'); form.classList.add('hidden');
         document.getElementById('chatModalTitle').textContent = 'แชทภายในแอป';
         const threads = state.chatThreads.filter(t => t.buyer_id === uid || t.seller_id === uid);
         body.innerHTML = threads.length ? threads.map(t => {
           const book = state.books.find(b => b.id === t.book_id);
-          return `<button type="button" onclick="openChatThread('${escapeHtml(t.id)}')" class="w-full bg-white rounded-2xl border border-cream-line p-3 text-left space-y-1"><div class="flex justify-between text-xs font-bold"><span>${escapeHtml(book?.title || 'หนังสือ')}</span><span class="text-[10px] text-terra">${t.intent === 'buy' ? 'ขอซื้อ' : 'ขอแลก'}</span></div><p class="text-[11px] text-ink-muted truncate">${escapeHtml(t.last_message || 'เริ่มสนทนา')}</p></button>`;
+          const unread = state.chatMessages.filter(m => m.thread_id === t.id && m.sender_id !== uid && !m.read_at).length;
+          return `<button type="button" onclick="openChatThread('${escapeHtml(t.id)}')" class="w-full bg-white rounded-2xl border border-cream-line p-3 text-left space-y-1">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span>${escapeHtml(book?.title || 'หนังสือ')}</span>
+              <div class="flex items-center gap-1.5">
+                ${unread ? `<span class="px-1.5 py-0.5 rounded-full bg-terra text-white text-[9px]">${unread}</span>` : ''}
+                <span class="text-[10px] text-terra">${t.intent === 'buy' ? 'ขอซื้อ' : 'ขอแลก'}</span>
+              </div>
+            </div>
+            <div class="flex justify-between gap-2 text-[11px] text-ink-muted">
+              <span class="truncate">${escapeHtml(t.last_message || 'เริ่มสนทนา')}</span>
+              <span class="text-[10px] text-ink-soft shrink-0">${escapeHtml(formatChatTime(t.updated_at))}</span>
+            </div>
+          </button>`;
         }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-ink-muted">ยังไม่มีห้องแชท — แชทจะเปิดเมื่อมีการขอแลกหรือขอซื้อ</div>`;
         return;
       }
@@ -1521,59 +1643,70 @@ async function fetchSwapRequestsFromLive() {
       const msgs = state.chatMessages.filter(m => m.thread_id === activeChatThreadId);
       body.innerHTML = msgs.map(m => {
         const mine = m.sender_id === uid;
-        return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-sage text-white' : 'bg-white border border-cream-line text-ink'}">${escapeHtml(m.body)}</div></div>`;
+        const statusText = mine ? (m.read_at ? 'อ่านแล้ว' : 'ส่งแล้ว') : '';
+        return `<div class="flex flex-col ${mine ? 'items-end' : 'items-start'} gap-0.5">
+          <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-sage text-white' : 'bg-white border border-cream-line text-ink'}">${escapeHtml(m.body)}</div>
+          <div class="flex items-center gap-1.5 px-1 text-[10px] text-ink-soft">
+            <span>${escapeHtml(formatChatTime(m.created_at))}</span>
+            ${statusText ? `<span class="${m.read_at ? 'text-sage-dark font-semibold' : ''}">${statusText}</span>` : ''}
+          </div>
+        </div>`;
       }).join('');
       body.scrollTop = body.scrollHeight;
+      window.__syncChatKeyboard?.();
     }
-    
+
     async function sendChatMessage(e) {
-  e.preventDefault();
-  const inp = document.getElementById('chatInput');
-  const txt = inp.value.trim();
-  if (!txt || !activeChatThreadId) return;
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const txt = inp.value.trim();
+      if (!txt || !activeChatThreadId) return;
 
-  const rec = {
-    thread_id: activeChatThreadId,
-    sender_id: state.user.id,
-    sender_email: state.user.email,
-    body: txt,
-    message_type: 'text',
-    created_at: new Date().toISOString()
-  };
+      const nowIso = new Date().toISOString();
+      const rec = {
+        thread_id: activeChatThreadId,
+        sender_id: state.user.id,
+        sender_email: state.user.email,
+        body: txt,
+        message_type: 'text',
+        read_at: null,
+        created_at: nowIso
+      };
 
-  if (state.live && state.supabase) {
-    const { data, error } = await state.supabase
-      .from('chat_messages')
-      .insert(rec)
-      .select('*')
-      .single();
+      if (state.live && state.supabase) {
+        const { data, error } = await state.supabase
+          .from('chat_messages')
+          .insert(rec)
+          .select('*')
+          .single();
 
-    if (error) {
-      showToast(`ส่งข้อความไม่สำเร็จ: ${error.message}`, 'error', 4500);
-      console.error('chat_messages insert error:', error);
-      return;
+        if (error) {
+          showToast(`ส่งข้อความไม่สำเร็จ: ${error.message}`, 'error', 4500);
+          console.error('chat_messages insert error:', error);
+          return;
+        }
+
+        inp.value = '';
+        if (data && !state.chatMessages.some(m => m.id === data.id)) {
+          state.chatMessages.push(data);
+        }
+
+        const { error: thErr } = await state.supabase
+          .from('chat_threads')
+          .update({ last_message: txt, updated_at: nowIso })
+          .eq('id', activeChatThreadId);
+        if (thErr) console.warn('chat_threads update error:', thErr.message);
+      } else {
+        inp.value = '';
+        state.chatMessages.push({ id: `cm-${Date.now()}`, ...rec });
+      }
+
+      const th = state.chatThreads.find(t => t.id === activeChatThreadId);
+      if (th) { th.last_message = txt; th.updated_at = nowIso; }
+      saveDemoDb();
+      renderChatModal();
     }
 
-    inp.value = '';
-    if (data && !state.chatMessages.some(m => m.id === data.id)) {
-      state.chatMessages.push(data);
-    }
-
-    const { error: thErr } = await state.supabase
-      .from('chat_threads')
-      .update({ last_message: txt, updated_at: new Date().toISOString() })
-      .eq('id', activeChatThreadId);
-    if (thErr) console.warn('chat_threads update error:', thErr.message);
-  } else {
-    inp.value = '';
-    state.chatMessages.push({ id: `cm-${Date.now()}`, ...rec });
-  }
-
-  const th = state.chatThreads.find(t => t.id === activeChatThreadId);
-  if (th) th.last_message = txt;
-  saveDemoDb();
-  renderChatModal();
-}
 
     // Settings & Scanner
     function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || ''; document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || ''; document.getElementById('cfgUserId').value = state.config.manualUserId || ''; document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || ''; openModal('settingsModal'); }
@@ -1601,7 +1734,13 @@ async function fetchSwapRequestsFromLive() {
     async function closeBarcodeScanner() { closeModal('scannerModal'); await stopScannerSafely(); scannerBusy = false; }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    document.addEventListener('DOMContentLoaded', () => { loadConfig(); populateStaticSelects(); initSupabaseFromConfig(true); switchTab('home'); });
+document.addEventListener('DOMContentLoaded', () => {
+  loadConfig();
+  populateStaticSelects();
+  bindKeyboardViewportGuard();
+  initSupabaseFromConfig(true);
+  switchTab('home');
+});
   </script>
 </body>
 </html>
