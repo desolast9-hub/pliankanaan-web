@@ -1005,7 +1005,20 @@
         const raw = prompt('ระบุราคาที่ต้องการเสนอซื้อ (บาท):', book?.price || ''); if (raw === null) return;
         offerPrice = Number(raw); if (!Number.isFinite(offerPrice) || offerPrice <= 0) return showToast('กรุณาระบุราคาให้ถูกต้อง', 'error', 3000);
       } else if (mode === 'swap' && !offeredBookIds.length) return showToast('กรุณาเลือกหนังสืออย่างน้อย 1 เล่มจากคลังเพื่อเสนอแลก', 'warn', 3500);
-      let reqRec = { book_id: thread.book_id, target_book_id: thread.book_id, requester_id: state.user.id, owner_id: ownerId, target_owner_id: ownerId, intent: mode, offer_price: offerPrice, offered_book_ids: offeredBookIds, status: 'pending', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      let reqRec = {
+      book_id: thread.book_id,
+      target_book_id: thread.book_id,
+      requester_id: state.user.id,
+      owner_id: ownerId,
+      target_owner_id: ownerId,
+      intent: mode,
+      request_type: mode,
+      offer_price: offerPrice,
+      offered_book_ids: offeredBookIds,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+      };
       if (state.live && state.supabase) {
         const { data, error } = await state.supabase.from('swap_requests').insert(reqRec).select('*').single();
         if (error) return showToast(`ส่งข้อเสนอไม่สำเร็จ: ${error.message}`, 'error', 4000);
