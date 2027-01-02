@@ -52,35 +52,13 @@
     .animate-fade-in { animation: fadeIn 0.18s ease-out; }
     #scanner-reader video { border-radius: 0.75rem; object-fit: cover; }
     input[type="range"].sage-slider { accent-color: #7A9E7E; }
-    #chatModal {
-  height: 100dvh;
-  padding-bottom: var(--kb-offset, 0px);
-}
-#chatModal > div {
-  height: 100%;
-  max-height: 100dvh;
-}
-#chatSendForm {
-  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
-}
-    #chatModal {
-  height: 100dvh;
-  padding-bottom: var(--kb-offset, 0px);
-}
-#chatModal > div {
-  height: 100%;
-  max-height: 100dvh;
-}
-#chatSendForm {
-  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
-}
+    #chatModal { height: 100dvh; padding-bottom: var(--kb-offset, 0px); }
+    #chatModal > div { height: 100%; max-height: 100dvh; }
+    #chatSendForm { padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px)); }
   </style>
 </head>
 <body class="antialiased">
-
   <div id="app" class="relative mx-auto min-h-screen max-w-md bg-cream shadow-xl flex flex-col">
-
-    <!-- Sticky Header -->
     <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-cream-line px-4 py-3 pt-safe">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -111,10 +89,7 @@
       </div>
     </header>
 
-    <!-- Main Scrollable Content -->
     <main id="mainContent" class="flex-1 px-4 pt-3 pb-24">
-
-      <!-- TAB 1: HOME / DISCOVERY -->
       <section id="view-home" class="space-y-3">
         <div class="flex gap-2">
           <div class="relative flex-1">
@@ -131,7 +106,6 @@
             <i data-lucide="scan-barcode" class="w-5 h-5"></i>
           </button>
         </div>
-
         <div class="space-y-1">
           <div class="flex items-center justify-between text-[11px] text-ink-muted">
             <span class="font-semibold flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-terra"></i>โซนนัดรับ/แลกเปลี่ยน</span>
@@ -139,16 +113,13 @@
           </div>
           <div id="zoneTagChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
         </div>
-
         <div class="space-y-1">
           <div class="text-[11px] font-semibold text-ink-muted">ประเภทหนังสือ (Tag)</div>
           <div id="categoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
         </div>
-
         <div id="homeGrid" class="grid grid-cols-2 gap-3 pt-1"></div>
       </section>
 
-      <!-- TAB 2: ADD BOOK -->
       <section id="view-add" class="hidden space-y-3">
         <div class="sticky top-[68px] z-20 bg-cream/95 backdrop-blur pt-1 pb-2 -mx-4 px-4 border-b border-cream-line/80">
           <div class="bg-white rounded-2xl border border-cream-line p-3 space-y-1.5 shadow-sm">
@@ -159,9 +130,7 @@
             <div class="w-full h-2.5 rounded-full bg-stone-200 overflow-hidden">
               <div id="completenessBar" class="h-full bg-sage transition-all duration-300" style="width:0%"></div>
             </div>
-            <p id="completenessHint" class="text-[11px] text-ink-muted">
-              กรอกครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!
-            </p>
+            <p id="completenessHint" class="text-[11px] text-ink-muted">กรอกครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!</p>
           </div>
         </div>
 
@@ -175,13 +144,11 @@
               <span class="text-[11px] font-semibold text-red-600">* จำเป็นต้องกรอกข้อมูล</span>
               <button type="button" onclick="resetAddBookForm(true)"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-semibold active:scale-95 transition">
-                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-                <span>ล้างข้อมูลทั้งหมด</span>
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>ล้างข้อมูลทั้งหมด</span>
               </button>
             </div>
           </div>
 
-          <!-- ISBN -->
           <div class="space-y-2">
             <label class="block text-xs font-semibold text-ink">รหัส ISBN (10 หรือ 13 หลัก)</label>
             <div class="flex gap-2">
@@ -202,7 +169,6 @@
           <input id="nativeCoverCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onNativeCoverPicked(event)" />
           <input id="nativeConditionCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onNativeConditionPicked(event)" />
 
-          <!-- รูปหน้าปก -->
           <div class="space-y-3 pt-2 border-t border-cream-line">
             <div id="apiCoverRefBox" class="hidden bg-cream rounded-xl border border-cream-line p-2.5 flex items-center gap-3">
               <img id="apiCoverRefImg" src="" alt="ปกจาก API" class="w-12 h-16 rounded-lg object-cover border border-cream-line shrink-0 bg-white" />
@@ -228,7 +194,6 @@
                   <button id="retakeCoverBtn" type="button" onclick="clearCoverCapture()"
                     class="hidden px-2.5 py-2 rounded-xl bg-cream border border-cream-line text-xs text-ink-muted">ถ่ายใหม่</button>
                 </div>
-                <p class="text-[11px] text-ink-soft">เปิดกล้องเต็มหน้าจอของอุปกรณ์เพื่อถ่ายรูปปกจริง</p>
               </div>
             </div>
           </div>
@@ -251,13 +216,10 @@
             </div>
             <div class="space-y-2">
               <label class="block text-xs font-semibold text-ink">ภาษา <span class="text-red-600">*</span></label>
-              <select id="addLanguage" onchange="toggleLanguageOther()"
-                class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl">
-                <option value="th">ภาษาไทย</option>
-                <option value="en">ภาษาอังกฤษ</option>
-                <option value="other">ภาษาอื่นๆ</option>
+              <select id="addLanguage" onchange="toggleLanguageOther()" class="w-full px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl">
+                <option value="th">ภาษาไทย</option><option value="en">ภาษาอังกฤษ</option><option value="other">ภาษาอื่นๆ</option>
               </select>
-              <input id="addLanguageOther" type="text" placeholder="ระบุภาษาเพิ่มเติม เช่น ญี่ปุ่น, เกาหลี, เยอรมัน" oninput="updateCompleteness()"
+              <input id="addLanguageOther" type="text" placeholder="ระบุภาษาเพิ่มเติม" oninput="updateCompleteness()"
                 class="hidden w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
             </div>
             <div class="space-y-2 pt-1">
@@ -277,7 +239,6 @@
                 <span id="conditionPctLabel" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage text-white">95%</span>
               </div>
               <input id="addConditionSlider" type="range" min="50" max="100" step="5" value="95" oninput="onConditionSliderChange()" class="w-full sage-slider cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-ink-soft"><span>50%</span><span>65%</span><span>80%</span><span>90%</span><span>100%</span></div>
               <div id="conditionGradeText" class="text-xs font-semibold text-sage-dark">เกรด: ดีมาก (เหมือนใหม่)</div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -297,7 +258,6 @@
                 <label class="text-xs font-semibold text-ink">รูปภาพหนังสือจริง (ถ่ายสด) <span class="text-red-600">*</span></label>
                 <span id="conditionPhotosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">0/5 รูป</span>
               </div>
-              <p class="text-[11px] text-ink-soft">4–5 รูป (ปกหน้า, ปกหลัง, สันหนังสือ, มุม/ตำหนิ และด้านใน)</p>
               <div id="conditionPhotosPreview" class="grid grid-cols-5 gap-1.5"></div>
               <button id="conditionCamBtn" type="button" onclick="triggerNativeCamera('condition')"
                 class="w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/70 text-sage-dark text-xs font-bold flex items-center justify-center gap-1.5">
@@ -306,8 +266,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label>
-              <textarea id="addDescription" rows="3" placeholder="เช่น มีรอยพับมุมขวาเล็กน้อย ไม่มีการขีดเขียน..." oninput="updateCompleteness()"
-                class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl resize-none"></textarea>
+              <textarea id="addDescription" rows="3" oninput="updateCompleteness()" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl resize-none"></textarea>
             </div>
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -318,67 +277,44 @@
                 <select id="addZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
                 <button type="button" onclick="addSelectedZone('add')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพ','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ทุกโซนในกรุงเทพ</button>
-                <button type="button" onclick="addQuickZone('ส่งพัสดุ','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ส่งพัสดุ</button>
-                <button type="button" onclick="addQuickZone('ออนไลน์ / Messenger (เช่น LINE MAN)','add')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ LINE MAN / Messenger</button>
-              </div>
               <div id="selectedAddZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-ink mb-1.5">รูปแบบการลงประกาศ <span class="text-red-600">*</span></label>
               <div class="grid grid-cols-3 gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" name="listingType" value="swap" checked onchange="togglePriceInput()" class="peer sr-only" />
-                  <div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-sage peer-checked:text-white peer-checked:border-sage">แลก</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="listingType" value="both" onchange="togglePriceInput()" class="peer sr-only" />
-                  <div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-terra peer-checked:text-white peer-checked:border-terra">แลก / ขาย</div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="listingType" value="sell" onchange="togglePriceInput()" class="peer sr-only" />
-                  <div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600">ขาย</div>
-                </label>
+                <label class="cursor-pointer"><input type="radio" name="listingType" value="swap" checked onchange="togglePriceInput()" class="peer sr-only" /><div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-sage peer-checked:text-white">แลก</div></label>
+                <label class="cursor-pointer"><input type="radio" name="listingType" value="both" onchange="togglePriceInput()" class="peer sr-only" /><div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-terra peer-checked:text-white">แลก / ขาย</div></label>
+                <label class="cursor-pointer"><input type="radio" name="listingType" value="sell" onchange="togglePriceInput()" class="peer sr-only" /><div class="py-2 text-center text-xs font-medium rounded-xl border border-cream-line bg-cream text-ink-muted peer-checked:bg-amber-600 peer-checked:text-white">ขาย</div></label>
               </div>
             </div>
             <div id="priceFieldWrap" class="hidden">
               <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-red-600">*</span></label>
-              <input id="addPrice" type="number" min="1" step="1" placeholder="ระบุราคาขาย เช่น 250" oninput="updateCompleteness()"
-                class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
+              <input id="addPrice" type="number" min="1" step="1" oninput="updateCompleteness()" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
             </div>
-            <button type="submit" id="submitBookBtn"
-              class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold shadow-sm hover:bg-terra-dark flex items-center justify-center gap-2">
+            <button type="submit" id="submitBookBtn" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold shadow-sm hover:bg-terra-dark flex items-center justify-center gap-2">
               <i data-lucide="plus-circle" class="w-4 h-4"></i><span>ลงประกาศหนังสือ</span>
             </button>
           </form>
         </div>
       </section>
 
-      <!-- TAB 3: WISHLIST -->
       <section id="view-wishlist" class="hidden space-y-3">
-        <div class="bg-gradient-to-br from-sage to-sage-dark text-white rounded-2xl p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs text-white/85">หนังสือที่คุณกำลังตามหา</p>
-              <div class="flex items-baseline gap-2 mt-1">
-                <span id="wishTotalCount" class="text-2xl font-bold">0</span>
-                <span class="text-xs text-white/90">เล่ม</span>
-                <span class="text-white/50">•</span>
-                <span id="wishMatchCount" class="text-sm font-semibold">จับคู่เจอ 0 เล่ม</span>
-              </div>
+        <div class="bg-gradient-to-br from-sage to-sage-dark text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-white/85">หนังสือที่คุณกำลังตามหา</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="wishTotalCount" class="text-2xl font-bold">0</span><span class="text-xs">เล่ม</span>
+              <span class="text-white/50">•</span><span id="wishMatchCount" class="text-sm font-semibold">จับคู่เจอ 0 เล่ม</span>
             </div>
-            <button type="button" onclick="openAddWishlistModal()"
-              class="shrink-0 bg-white text-sage-dark font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-4 h-4"></i><span>เพิ่มรายการ</span>
-            </button>
           </div>
+          <button type="button" onclick="openAddWishlistModal()" class="shrink-0 bg-white text-sage-dark font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i><span>เพิ่มรายการ</span>
+          </button>
         </div>
         <div id="twoWayMatchBox" class="hidden bg-terra-light border border-terra-border rounded-2xl p-3.5 space-y-2"></div>
         <div id="wishlistContainer" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 4: SWAP REQUESTS -->
       <section id="view-requests" class="hidden space-y-3">
         <div class="grid grid-cols-2 p-1 bg-white border border-cream-line rounded-2xl">
           <button id="tabIncomingBtn" type="button" onclick="switchReqTab('incoming')" class="py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
@@ -391,7 +327,6 @@
         <div id="requestsContainer" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 5: PROFILE -->
       <section id="view-profile" class="hidden space-y-4">
         <div id="profileCard" class="bg-white rounded-2xl border border-cream-line p-4 space-y-4"></div>
         <div class="bg-white rounded-2xl border border-cream-line p-4 flex items-center justify-between gap-3">
@@ -411,7 +346,6 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-cream-line pb-safe">
       <div class="grid grid-cols-5 h-16">
         <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium"><i data-lucide="compass" class="w-5 h-5"></i><span>หน้าแรก</span></button>
@@ -426,44 +360,32 @@
     </nav>
   </div>
 
-  <!-- Toast -->
   <div id="toastWrap" class="fixed top-16 left-1/2 -translate-x-1/2 w-[92%] max-w-sm z-[90] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- MODAL: Book Detail -->
   <div id="bookDetailModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-end justify-center" onclick="if(event.target===this) closeModal('bookDetailModal')">
     <div id="bookDetailContent" class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-cream rounded-t-3xl p-4 pb-8 animate-slide-up"></div>
   </div>
 
-  <!-- MODAL: Image Lightbox -->
   <div id="lightboxModal" class="hidden fixed inset-0 z-[85] bg-black/95 flex flex-col items-center justify-center p-4" onclick="closeModal('lightboxModal')">
     <button type="button" onclick="closeModal('lightboxModal')" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
     <img id="lightboxImg" src="" alt="ขยายรูป" class="max-w-full max-h-[85vh] object-contain rounded-xl" onclick="event.stopPropagation()" />
   </div>
 
-  <!-- MODAL: Offer Swap / Buy -->
   <div id="offerSwapModal" class="hidden fixed inset-0 z-[55] bg-black/50 flex items-end justify-center" onclick="if(event.target===this) closeModal('offerSwapModal')">
     <div id="offerSwapContent" class="w-full max-w-md max-h-[82vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 animate-slide-up"></div>
   </div>
 
-  <!-- MODAL: Add Wishlist -->
   <div id="wishlistModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('wishlistModal')">
     <div class="w-full max-w-md bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between">
-        <div>
-          <h3 class="text-base font-bold text-ink">เพิ่มหนังสือที่อยากได้</h3>
-          <span class="text-[11px] font-semibold text-red-600">* จำเป็นต้องกรอกข้อมูล</span>
-        </div>
+        <div><h3 class="text-base font-bold text-ink">เพิ่มหนังสือที่อยากได้</h3><span class="text-[11px] font-semibold text-red-600">* จำเป็นต้องกรอกข้อมูล</span></div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="resetWishlistForm(true)"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-semibold">
-            <i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>ล้างข้อมูลทั้งหมด</span>
-          </button>
+          <button type="button" onclick="resetWishlistForm(true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-semibold"><i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>ล้างข้อมูลทั้งหมด</span></button>
           <button type="button" onclick="closeModal('wishlistModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <input id="wishCoverFileInput" type="file" accept="image/*" class="hidden" onchange="onWishCoverPicked(event)" />
       <div class="space-y-2">
-        <label class="block text-xs font-semibold text-ink">ค้นหา ISBN (API / Cache)</label>
         <div class="flex gap-2">
           <input id="wishIsbn" type="text" inputmode="numeric" placeholder="เช่น 9780451524935" class="flex-1 px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
           <button type="button" onclick="openBarcodeScanner('wishlist')" class="px-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center gap-1"><i data-lucide="scan-barcode" class="w-4 h-4"></i><span>สแกน</span></button>
@@ -477,58 +399,40 @@
           <div class="flex-1 space-y-1.5">
             <label class="text-xs font-semibold text-ink">รูปภาพหน้าปก <span class="text-red-600">*</span></label>
             <button type="button" onclick="document.getElementById('wishCoverFileInput').click()" class="w-full py-2 px-2.5 rounded-xl bg-sage text-white text-xs font-bold">ถ่ายรูปหรืออัปโหลดปก</button>
-            <p class="text-[10px] text-ink-soft">หากไม่ถ่าย/อัปโหลด จะใช้รูปจาก API เป็นหลัก</p>
           </div>
         </div>
-        <div><label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ <span class="text-red-600">*</span></label><input id="wishTitle" type="text" required placeholder="กรอกชื่อหนังสือ" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
+        <div><label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ <span class="text-red-600">*</span></label><input id="wishTitle" type="text" required class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="block text-xs font-semibold text-ink mb-1">ผู้แต่ง</label><input id="wishAuthor" type="text" placeholder="ไม่บังคับ" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold text-ink mb-1">สำนักพิมพ์</label><input id="wishPublisher" type="text" placeholder="ไม่บังคับ" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">ผู้แต่ง</label><input id="wishAuthor" type="text" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">สำนักพิมพ์</label><input id="wishPublisher" type="text" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /></div>
         </div>
         <div class="bg-cream rounded-2xl border border-cream-line p-3 space-y-1.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-ink">สภาพขั้นต่ำที่รับได้</label>
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-ink-muted cursor-pointer">
-              <input id="wishAnyCondition" type="checkbox" checked onchange="toggleWishConditionSlider()" class="accent-sage" />รับทุกสภาพ
-            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-ink-muted cursor-pointer"><input id="wishAnyCondition" type="checkbox" checked onchange="toggleWishConditionSlider()" class="accent-sage" />รับทุกสภาพ</label>
           </div>
           <div id="wishSliderWrap" class="hidden space-y-1 pt-1">
             <div class="flex justify-between text-xs font-bold text-sage-dark"><span id="wishCondPctText">80%</span><span id="wishCondGradeText">ดี</span></div>
             <input id="wishCondSlider" type="range" min="50" max="100" step="5" value="80" oninput="onWishSliderChange()" class="w-full sage-slider" />
           </div>
         </div>
-        <div><label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label><input id="wishNotes" type="text" placeholder="เช่น ขอฉบับแปลไทย" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
-
-        <!-- โซนที่ต้องการแลกเปลี่ยน (เหมือนหน้า ลงประกาศ) -->
+        <div><label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label><input id="wishNotes" type="text" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-ink">โซนที่ต้องการแลกเปลี่ยน</label>
-            <span id="wishZoneCountBadge" class="text-[11px] font-bold text-sage-dark">0 โซน</span>
-          </div>
+          <div class="flex items-center justify-between"><label class="text-xs font-semibold text-ink">โซนที่ต้องการแลกเปลี่ยน</label><span id="wishZoneCountBadge" class="text-[11px] font-bold text-sage-dark">0 โซน</span></div>
           <div class="flex gap-2">
             <select id="wishZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
             <button type="button" onclick="addSelectedZone('wish')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพ','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ทุกโซนในกรุงเทพ</button>
-            <button type="button" onclick="addQuickZone('ส่งพัสดุ','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ ส่งพัสดุ</button>
-            <button type="button" onclick="addQuickZone('ออนไลน์ / Messenger (เช่น LINE MAN)','wish')" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-cream border border-cream-line text-ink-muted">+ LINE MAN / Messenger</button>
-          </div>
           <div id="wishZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
         </div>
-
         <button type="submit" id="submitWishBtn" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark">บันทึกลงรายการอยากได้</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Edit Book -->
   <div id="editBookModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('editBookModal')">
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-ink">แก้ไขประกาศหนังสือ</h3>
-        <button type="button" onclick="closeModal('editBookModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-ink">แก้ไขประกาศหนังสือ</h3><button type="button" onclick="closeModal('editBookModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <form onsubmit="submitEditBook(event)" class="space-y-3">
         <input id="editBookId" type="hidden" />
         <div><label class="block text-xs font-semibold mb-1">ชื่อหนังสือ</label><input id="editBookTitle" type="text" required class="w-full px-3 py-2 text-sm bg-cream border border-cream-line rounded-xl" /></div>
@@ -543,44 +447,38 @@
     </div>
   </div>
 
-  <!-- MODAL: Edit Profile -->
   <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('editProfileModal')">
     <div class="w-full max-w-md bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up">
       <div class="flex items-center justify-between"><h3 class="text-base font-bold text-ink">แก้ไขโปรไฟล์</h3><button type="button" onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <form onsubmit="submitEditProfile(event)" class="space-y-3">
         <div><label class="block text-xs font-semibold text-ink mb-1">ชื่อที่แสดง</label><input id="editDisplayName" type="text" required class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
         <div><label class="block text-xs font-semibold text-ink mb-1">โซนนัดรับ</label><select id="editZone" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl"></select></div>
-        <div><label class="block text-xs font-semibold text-ink mb-1">ช่องทางติดต่อ LINE</label><input id="editLine" type="text" placeholder="@line_id" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
+        <div><label class="block text-xs font-semibold text-ink mb-1">ช่องทางติดต่อ LINE</label><input id="editLine" type="text" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
         <button type="submit" class="w-full py-3 rounded-xl bg-sage text-white text-sm font-bold">บันทึกโปรไฟล์</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Chat List & Room -->
   <div id="chatModal" class="hidden fixed inset-0 z-[65] bg-black/50 flex items-end justify-center" onclick="if(event.target===this) closeChatModal()">
-    <div class="w-full max-w-md h-[84vh] bg-cream rounded-t-3xl flex flex-col overflow-hidden animate-slide-up">
-      <div class="bg-white border-b border-cream-line px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <button id="chatBackBtn" type="button" onclick="activeChatThreadId=null;renderChatModal();" class="hidden w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <div><h3 id="chatModalTitle" class="text-sm font-bold text-ink">แชทภายในแอป</h3><p id="chatModalSub" class="text-[10px] text-ink-soft">เปิดอัตโนมัติเมื่อมีการขอแลก/ขอซื้อ</p></div>
+    <div class="w-full max-w-md bg-cream rounded-t-3xl flex flex-col overflow-hidden animate-slide-up">
+      <div class="bg-white border-b border-cream-line px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="chatBackBtn" type="button" onclick="openChatListModal()" class="hidden w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <div class="min-w-0"><h3 id="chatModalTitle" class="text-sm font-bold text-ink truncate">แชทภายในแอป</h3><p id="chatModalSub" class="text-[10px] text-ink-soft truncate">การซื้อขาย/แลกเปลี่ยนต้องผ่านห้องแชทเท่านั้น</p></div>
         </div>
         <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="chatBody" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
-      <form id="chatSendForm" onsubmit="sendChatMessage(event)" class="hidden bg-white border-t border-cream-line p-2.5 flex gap-2">
-        <input id="chatInput" type="text" placeholder="พิมพ์ข้อความนัดรับ/ต่อรอง..." class="flex-1 px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">ส่ง</button>
+      <form id="chatSendForm" onsubmit="sendChatMessage(event)" class="hidden bg-white border-t border-cream-line p-2.5 flex items-center gap-2 shrink-0">
+        <input id="chatInput" type="text" placeholder="พิมพ์ข้อความนัดรับ/สอบถาม..." class="flex-1 px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold shrink-0">ส่ง</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Connection Settings -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('settingsModal')">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 space-y-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <div><h3 class="text-base font-bold text-ink">ตั้งค่า Supabase &amp; Render API</h3><p class="text-[11px] text-ink-soft">localStorage</p></div>
-        <button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-ink">ตั้งค่า Supabase & Render API</h3><button type="button" onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <div class="bg-cream rounded-xl p-3 border border-cream-line flex items-center justify-between gap-2">
         <div class="min-w-0"><p class="text-[11px] font-semibold text-ink">Render FastAPI</p><p class="text-[10px] text-ink-soft truncate">https://pliankanaan-api.onrender.com</p></div>
         <button type="button" onclick="testRenderHealth()" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-cream-line text-xs font-semibold text-sage-dark">ทดสอบ /health</button>
@@ -594,21 +492,17 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="saveAndConnectSupabase()" class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold">บันทึก &amp; เชื่อมต่อ</button>
+        <button type="button" onclick="saveAndConnectSupabase()" class="py-2.5 rounded-xl bg-sage text-white text-xs font-bold">บันทึก & เชื่อมต่อ</button>
         <button type="button" onclick="disconnectToDemo()" class="py-2.5 rounded-xl bg-cream border border-cream-line text-ink-muted text-xs font-semibold">ใช้โหมดทดสอบ</button>
       </div>
       <div id="supabaseAuthBox" class="hidden pt-3 border-t border-cream-line space-y-2.5">
         <div class="grid grid-cols-2 gap-2"><input id="authEmail" type="email" placeholder="อีเมล" class="px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /><input id="authPassword" type="password" placeholder="รหัสผ่าน" class="px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl" /></div>
         <div class="grid grid-cols-3 gap-2"><button type="button" onclick="authSignIn()" class="py-2 rounded-lg bg-sage text-white text-xs font-semibold">เข้าสู่ระบบ</button><button type="button" onclick="authSignUp()" class="py-2 rounded-lg bg-terra text-white text-xs font-semibold">สมัครสมาชิก</button><button type="button" onclick="authSignOut()" class="py-2 rounded-lg bg-stone-200 text-ink text-xs font-semibold">ออกจากระบบ</button></div>
       </div>
-      <div class="pt-2 border-t border-cream-line flex justify-between items-center">
-        <span class="text-[11px] text-ink-soft">รีเซ็ตข้อมูลทดสอบ?</span>
-        <button type="button" onclick="resetDemoData()" class="text-[11px] font-semibold text-terra underline">รีเซ็ต</button>
-      </div>
+      <div class="pt-2 border-t border-cream-line flex justify-between items-center"><span class="text-[11px] text-ink-soft">รีเซ็ตข้อมูลทดสอบ?</span><button type="button" onclick="resetDemoData()" class="text-[11px] font-semibold text-terra underline">รีเซ็ต</button></div>
     </div>
   </div>
 
-  <!-- MODAL: Barcode Scanner -->
   <div id="scannerModal" class="hidden fixed inset-0 z-[70] bg-black/85 flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cream-line">
@@ -616,125 +510,68 @@
         <button type="button" onclick="closeBarcodeScanner()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-3 bg-black"><div id="scanner-reader" class="w-full min-h-[240px] rounded-xl overflow-hidden"></div></div>
-      <div class="p-3.5 text-center space-y-2">
-        <p class="text-xs text-ink-muted">เล็งกล้องให้บาร์โค้ด EAN-13 อยู่กลางกรอบ</p>
-        <button type="button" onclick="closeBarcodeScanner()" class="w-full py-2.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold">ยกเลิก</button>
-      </div>
+      <div class="p-3.5"><button type="button" onclick="closeBarcodeScanner()" class="w-full py-2.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold">ยกเลิก</button></div>
     </div>
   </div>
 
   <script>
     const RENDER_API_BASE = 'https://pliankanaan-api.onrender.com';
-    const TAG_CATALOG = [
-      'นิยายแปล', 'นิยายไทย', 'วรรณกรรมคลาสสิก', 'แฟนตาซี', 'ไซไฟ/ดิสโทเปีย',
-      'สืบสวนสอบสวน', 'ระทึกขวัญ', 'โรแมนติก', 'เรื่องสั้น', 'มังงะ/การ์ตูน',
-      'ธุรกิจ/การบริหาร', 'การตลาด', 'การลงทุน/การเงินส่วนบุคคล', 'เศรษฐศาสตร์',
-      'จิตวิทยา', 'ปรัชญา', 'พัฒนาตนเอง', 'สื่อสาร/การทำงาน',
-      'ประวัติศาสตร์', 'ชีวประวัติ/บันทึกความทรงจำ', 'การเมือง/สังคม',
-      'วิทยาศาสตร์', 'เทคโนโลยี/โปรแกรมมิ่ง', 'ภาษา/การศึกษา',
-      'ศิลปะ/ออกแบบ', 'สุขภาพ/อาหาร', 'ท่องเที่ยว', 'หนังสือเด็ก/เยาวชน', 'ทั่วไป'
-    ];
-    const BKK_50_DISTRICTS = [
-      'คลองสาน', 'คลองสามวา', 'คลองเตย', 'คันนายาว', 'จตุจักร', 'จอมทอง',
-      'ดอนเมือง', 'ดินแดง', 'ดุสิต', 'ตลิ่งชัน', 'ทวีวัฒนา', 'ทุ่งครุ',
-      'ธนบุรี', 'บางกอกน้อย', 'บางกอกใหญ่', 'บางกะปิ', 'บางขุนเทียน', 'บางเขน',
-      'บางคอแหลม', 'บางแค', 'บางซื่อ', 'บางนา', 'บางบอน', 'บางพลัด',
-      'บางรัก', 'บึงกุ่ม', 'ปทุมวัน', 'ประเวศ', 'ป้อมปราบศัตรูพ่าย',
-      'พญาไท', 'พระโขนง', 'พระนคร', 'มีนบุรี', 'ยานนาวา', 'ราชเทวี',
-      'ราษฎร์บูรณะ', 'ลาดกระบัง', 'ลาดพร้าว', 'วังทองหลาง', 'วัฒนา', 'สวนหลวง',
-      'สะพานสูง', 'สัมพันธวงศ์', 'สาทร', 'สายไหม', 'หนองจอก', 'หนองแขม',
-      'หลักสี่', 'ห้วยขวาง'
-    ].map(d => `เขต${d}`);
+    const CHAT_MEDIA_BUCKET = 'chat-media';
+    const MAX_CHAT_VIDEO_SEC = 10;
+    const TAG_CATALOG = ['นิยายแปล','นิยายไทย','วรรณกรรมคลาสสิก','แฟนตาซี','ไซไฟ/ดิสโทเปีย','สืบสวนสอบสวน','ระทึกขวัญ','โรแมนติก','เรื่องสั้น','มังงะ/การ์ตูน','ธุรกิจ/การบริหาร','การตลาด','การลงทุน/การเงินส่วนบุคคล','เศรษฐศาสตร์','จิตวิทยา','ปรัชญา','พัฒนาตนเอง','สื่อสาร/การทำงาน','ประวัติศาสตร์','ชีวประวัติ/บันทึกความทรงจำ','การเมือง/สังคม','วิทยาศาสตร์','เทคโนโลยี/โปรแกรมมิ่ง','ภาษา/การศึกษา','ศิลปะ/ออกแบบ','สุขภาพ/อาหาร','ท่องเที่ยว','หนังสือเด็ก/เยาวชน','ทั่วไป'];
+    const BKK_50_DISTRICTS = ['คลองสาน','คลองสามวา','คลองเตย','คันนายาว','จตุจักร','จอมทอง','ดอนเมือง','ดินแดง','ดุสิต','ตลิ่งชัน','ทวีวัฒนา','ทุ่งครุ','ธนบุรี','บางกอกน้อย','บางกอกใหญ่','บางกะปิ','บางขุนเทียน','บางเขน','บางคอแหลม','บางแค','บางซื่อ','บางนา','บางบอน','บางพลัด','บางรัก','บึงกุ่ม','ปทุมวัน','ประเวศ','ป้อมปราบศัตรูพ่าย','พญาไท','พระโขนง','พระนคร','มีนบุรี','ยานนาวา','ราชเทวี','ราษฎร์บูรณะ','ลาดกระบัง','ลาดพร้าว','วังทองหลาง','วัฒนา','สวนหลวง','สะพานสูง','สัมพันธวงศ์','สาทร','สายไหม','หนองจอก','หนองแขม','หลักสี่','ห้วยขวาง'].map(d => `เขต${d}`);
     const ZONE_OPTIONS = ['ทุกโซนในกรุงเทพ', ...BKK_50_DISTRICTS, 'ส่งพัสดุ', 'ออนไลน์ / Messenger (เช่น LINE MAN)'];
+    const BOOK_STATUS_META = {
+      available:  { label: 'ว่าง / พร้อมแลก-ขาย', badge: 'bg-sage/15 text-sage-dark' },
+      has_offers: { label: 'มีข้อเสนอแล้ว',        badge: 'bg-amber-100 text-amber-800' },
+      reserved:   { label: 'ตกลงแล้ว / รอส่งมอบ',  badge: 'bg-terra/15 text-terra' },
+      completed:  { label: 'ดำเนินการเรียบร้อย',    badge: 'bg-slate-200 text-slate-700' },
+      paused:     { label: 'พักประกาศ',            badge: 'bg-stone-200 text-stone-600' }
+    };
     const STORAGE_CFG = 'pka_config_v1';
     const STORAGE_DEMO = 'pka_demo_db_v2';
 
-    let apiCoverRefUrl = '';
-    let capturedCoverBlob = null, capturedCoverDataUrl = '';
-    let conditionCaptures = [];
-    let selectedTags = [];
-    let selectedAddZones = [];
-    let wishCoverDataUrl = '', wishCoverBlob = null, wishApiCover = '';
-    let wishZones = [];
-    let activeChatThreadId = null;
-    let chatChannel = null;
-    let scannerBusy = false;
-    let resolvedSwapTable = 'swap_requests';
-    const viewedBooksSession = new Set();
-
-    function gradeCondition(pct) {
-      const p = Number(pct) || 50;
-      if (p >= 100) return 'สภาพใหม่ห่อปก';
-      if (p >= 90) return 'ดีมาก (เหมือนใหม่)';
-      if (p >= 80) return 'ดี (มีร่องรอยการใช้งานเล็กน้อย)';
-      if (p >= 65) return 'พอใช้ (มีรอยพับ/เหลืองตามเวลา)';
-      return 'อ่านได้ (มีตำหนิชัดเจน)';
-    }
-    function toDbConditionGrade(pct) {
-      const p = Number(pct) || 95;
-      if (p >= 100) return 'สภาพ 98% (เหมือนใหม่)';
-      if (p >= 90) return 'สภาพ 95% (ดีมาก)';
-      if (p >= 80) return 'สภาพ 85% (ดี)';
-      return 'สภาพ 70% (พอใช้)';
-    }
-    function formatConditionText(book) {
-      const p = book?.condition_percent;
-      if (p != null) return `${p}% (${gradeCondition(p)})`;
-      return book?.condition_grade || 'ไม่ระบุ';
-    }
-    function shortCondition(book) {
-      const p = book?.condition_percent;
-      if (p != null) return `${p}%`;
-      const m = String(book?.condition_grade || '').match(/\d+%/);
-      return m ? m[0] : 'ไม่ระบุ';
-    }
-    function getBookZones(book) {
-      if (Array.isArray(book?.zones) && book.zones.length) return book.zones;
-      return book?.zone_location ? [book.zone_location] : [];
-    }
-
-    function buildDemoSeed() {
-      const me = { id: 'u-demo-me', email: 'reader@pliankanaan.local', display_name: 'นักอ่านบางเขน', zone_location: 'เขตบางเขน', contact_line: '@demo_reader', avatar_url: '', rating_avg: 4.8, rating_count: 12 };
-      const profiles = [
-        me,
-        { id: 'u-nida', email: 'nida@pliankanaan.local', display_name: 'นิดา', zone_location: 'เขตลาดพร้าว', contact_line: '@nida_books', avatar_url: '', rating_avg: 4.9, rating_count: 18 },
-        { id: 'u-ton', email: 'ton@pliankanaan.local', display_name: 'ต้น', zone_location: 'เขตบางเขน', contact_line: '@ton_read', avatar_url: '', rating_avg: 4.7, rating_count: 9 }
-      ];
-      const books = [
-        { id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935', title: '1984', author: 'George Orwell', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg', condition_images: [], description: 'สภาพดีมาก', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'], language: 'en', condition_percent: 95, condition_grade: 'สภาพ 95% (ดีมาก)', cover_type: 'ปกอ่อน', page_count: 328, publisher: 'Signet Classics', listing_type: 'swap', price: null, zone_location: 'เขตลาดพร้าว', zones: ['เขตลาดพร้าว', 'เขตบางเขน'], status: 'Available', view_count: 14 },
-        { id: 'b-2', owner_id: 'u-ton', owner_email: 'ton@pliankanaan.local', isbn: '9780735211292', title: 'Atomic Habits', author: 'James Clear', cover_image: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg', condition_images: [], description: 'สภาพเหมือนใหม่', tags: ['พัฒนาตนเอง', 'จิตวิทยา'], language: 'en', condition_percent: 100, condition_grade: 'สภาพ 98% (เหมือนใหม่)', cover_type: 'ปกแข็ง', page_count: 320, publisher: 'Avery', listing_type: 'both', price: 290, zone_location: 'เขตบางเขน', zones: ['เขตบางเขน', 'ออนไลน์ / Messenger (เช่น LINE MAN)'], status: 'Available', view_count: 27 },
-        { id: 'b-3', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319', title: 'Fahrenheit 451', author: 'Ray Bradbury', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg', condition_images: [], description: '', tags: ['นิยายแปล', 'ไซไฟ/ดิสโทเปีย'], language: 'en', condition_percent: 95, condition_grade: 'สภาพ 95% (ดีมาก)', cover_type: 'ปกอ่อน', page_count: 249, publisher: 'Simon & Schuster', listing_type: 'swap', price: null, zone_location: 'เขตบางเขน', zones: ['เขตบางเขน'], status: 'Available', view_count: 9 }
-      ];
-      const wishlist = [
-        { id: 'w-1', user_id: 'u-demo-me', isbn_target: '9780451524935', title_target: '1984', author: 'George Orwell', publisher: 'Signet Classics', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg', min_condition_percent: 80, preferred_zones: ['เขตบางเขน', 'เขตลาดพร้าว'], notes: 'อยากอ่านฉบับภาษาอังกฤษ' }
-      ];
-      const swapRequests = [
-        { id: 'sr-1', requester_id: 'u-nida', requester_email: 'nida@pliankanaan.local', target_owner_id: 'u-demo-me', target_owner_email: 'reader@pliankanaan.local', target_book_id: 'b-3', offered_book_id: 'b-1', intent: 'swap', offer_price: null, deal_status: 'Pending', created_at: new Date().toISOString() }
-      ];
-      return { user: me, profiles, books, wishlist, swapRequests, chatThreads: [], chatMessages: [] };
-    }
+    let apiCoverRefUrl = '', capturedCoverBlob = null, capturedCoverDataUrl = '';
+    let conditionCaptures = [], selectedTags = [], selectedAddZones = [];
+    let wishCoverDataUrl = '', wishCoverBlob = null, wishApiCover = '', wishZones = [];
+    let activeChatThreadId = null, chatChannel = null, activeThreadBroadcastChannel = null, booksRealtimeChannel = null;
+    let audioCtx = null, pendingChatMedia = null, tradeOfferMode = null, selectedSwapBookIds = new Set();
+    let scannerBusy = false, resolvedSwapTable = 'swap_requests';
+    const seenChatMessageIds = new Set(), viewedBooksSession = new Set();
 
     const state = {
-      tab: 'home', reqSubTab: 'incoming', searchQuery: '',
-      selectedCategory: 'ทั้งหมด', selectedZone: 'ทั้งหมด',
+      tab: 'home', reqSubTab: 'incoming', searchQuery: '', selectedCategory: 'ทั้งหมด', selectedZone: 'ทั้งหมด',
       config: { supabaseUrl: '', supabaseAnonKey: '', manualUserId: '', manualUserEmail: '', mode: 'demo' },
       supabase: null, live: false, user: null, profiles: [], books: [], wishlist: [], swapRequests: [], chatThreads: [], chatMessages: [],
       scannerInstance: null, scannerTarget: null
     };
 
-    function escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function normalizeBookStatus(st) {
+      const s = String(st || 'available').toLowerCase();
+      if (s === 'reserved') return 'reserved';
+      if (s === 'completed' || s === 'cancelled') return 'completed';
+      if (s === 'has_offers') return 'has_offers';
+      if (s === 'paused') return 'paused';
+      return 'available';
+    }
+    function isBookOpenForTrade(book) {
+      const s = normalizeBookStatus(book?.status);
+      return s === 'available' || s === 'has_offers';
+    }
+    function isSafeMediaUrl(url) { return typeof url === 'string' && /^(https?:\/\/|blob:)/i.test(url.trim()); }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
     function safeImgUrl(u) { const s = String(u || '').trim(); if (/^data:image\//i.test(s)) return s; return /^https?:\/\//i.test(s) ? s.replace(/^http:\/\//i, 'https://') : ''; }
     function normIsbn(isbn) { return String(isbn || '').replace(/[-\s]/g, '').trim(); }
-    function getLangLabel(book) {
-      if (book?.language === 'th') return 'ภาษาไทย';
-      if (book?.language === 'en') return 'ภาษาอังกฤษ';
-      if (book?.language === 'other') return book.language_other ? `ภาษาอื่นๆ (${book.language_other})` : 'ภาษาอื่นๆ';
-      return book?.language || 'ไม่ระบุ';
-    }
+    function gradeCondition(pct) { const p = Number(pct) || 50; return p >= 100 ? 'สภาพใหม่ห่อปก' : p >= 90 ? 'ดีมาก (เหมือนใหม่)' : p >= 80 ? 'ดี' : p >= 65 ? 'พอใช้' : 'อ่านได้'; }
+    function toDbConditionGrade(pct) { const p = Number(pct) || 95; return p >= 100 ? 'สภาพ 98% (เหมือนใหม่)' : p >= 90 ? 'สภาพ 95% (ดีมาก)' : p >= 80 ? 'สภาพ 85% (ดี)' : 'สภาพ 70% (พอใช้)'; }
+    function formatConditionText(book) { return book?.condition_percent != null ? `${book.condition_percent}% (${gradeCondition(book.condition_percent)})` : (book?.condition_grade || 'ไม่ระบุ'); }
+    function shortCondition(book) { if (book?.condition_percent != null) return `${book.condition_percent}%`; const m = String(book?.condition_grade || '').match(/\d+%/); return m ? m[0] : 'ไม่ระบุ'; }
+    function getBookZones(book) { return Array.isArray(book?.zones) && book.zones.length ? book.zones : (book?.zone_location ? [book.zone_location] : []); }
+    function getLangLabel(book) { return book?.language === 'th' ? 'ภาษาไทย' : book?.language === 'en' ? 'ภาษาอังกฤษ' : (book?.language_other || book?.language || 'ไม่ระบุ'); }
     function getProfile(id, email) {
       if (id) { const p = state.profiles.find(x => x.id === id); if (p) return p; }
       if (email) { const p = state.profiles.find(x => String(x.email).toLowerCase() === String(email).toLowerCase()); if (p) return p; }
-      return { id: id || '', email: email || '', display_name: email ? email.split('@')[0] : 'สมาชิก PlianKanAan', zone_location: 'ไม่ระบุโซน', contact_line: '', avatar_url: '', rating_avg: 0, rating_count: 0 };
+      return { id: id || '', email: email || '', display_name: email ? email.split('@')[0] : 'สมาชิก PlianKanAan', zone_location: 'ไม่ระบุโซน', contact_line: '', avatar_url: '' };
     }
     function refreshIcons() { if (window.lucide?.createIcons) window.lucide.createIcons(); }
     function showToast(msg, type = 'info', duration = 3200) {
@@ -746,14 +583,12 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, duration);
     }
     function openLightbox(url) { const s = safeImgUrl(url); if (!s) return; document.getElementById('lightboxImg').src = s; openModal('lightboxModal'); }
-
     async function apiFetch(path, options = {}, timeoutMs = 45000) {
       const controller = new AbortController();
       const t1 = setTimeout(() => controller.abort(), timeoutMs);
       try { return await fetch(`${RENDER_API_BASE}${path}`, { ...options, signal: controller.signal }); }
       finally { clearTimeout(t1); }
     }
-
     function renderCoverHtml(book, heightClass = 'h-44') {
       const url = safeImgUrl(book?.cover_image);
       const title = escapeHtml(book?.title || 'Book');
@@ -762,7 +597,6 @@
       if (!url) return `<div class="${heightClass} w-full overflow-hidden bg-cream-line">${fallback}</div>`;
       return `<div class="${heightClass} w-full overflow-hidden bg-cream-line relative"><img src="${escapeHtml(url)}" alt="${title}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div style="display:none;" class="w-full h-full bg-gradient-to-br from-sage/85 to-sage-dark text-white flex-col items-center justify-center p-3 text-center"><span class="text-2xl font-bold">${initials}</span></div></div>`;
     }
-
     function renderListingBadge(book, large = false) {
       const type = book.listing_type || 'swap';
       const price = book.price != null && book.price !== '' ? Number(book.price) : null;
@@ -772,19 +606,25 @@
       return `<span class="inline-flex items-center ${cls} bg-sage text-white">แลก</span>`;
     }
 
+    function buildDemoSeed() {
+      const me = { id: 'u-demo-me', email: 'reader@pliankanaan.local', display_name: 'นักอ่านบางเขน', zone_location: 'เขตบางเขน', contact_line: '@demo_reader', avatar_url: '' };
+      return {
+        user: me,
+        profiles: [me, { id: 'u-nida', email: 'nida@pliankanaan.local', display_name: 'นิดา', zone_location: 'เขตลาดพร้าว', contact_line: '@nida_books', avatar_url: '' }],
+        books: [
+          { id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935', title: '1984', author: 'George Orwell', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg', condition_images: [], tags: ['นิยายแปล','ไซไฟ/ดิสโทเปีย'], language: 'en', condition_percent: 95, listing_type: 'swap', price: null, zone_location: 'เขตลาดพร้าว', zones: ['เขตลาดพร้าว'], status: 'available', view_count: 14 },
+          { id: 'b-2', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319', title: 'Fahrenheit 451', author: 'Ray Bradbury', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg', condition_images: [], tags: ['นิยายแปล'], language: 'en', condition_percent: 95, listing_type: 'both', price: 250, zone_location: 'เขตบางเขน', zones: ['เขตบางเขน'], status: 'available', view_count: 9 }
+        ],
+        wishlist: [], swapRequests: [], chatThreads: [], chatMessages: []
+      };
+    }
     function loadConfig() { try { const r = localStorage.getItem(STORAGE_CFG); if (r) state.config = { ...state.config, ...JSON.parse(r) }; } catch {} }
     function saveConfig() { localStorage.setItem(STORAGE_CFG, JSON.stringify(state.config)); }
     function loadDemoDb() {
-      try {
-        const r = localStorage.getItem(STORAGE_DEMO);
-        if (r) { const p = JSON.parse(r); Object.assign(state, { user: p.user, profiles: p.profiles || [], books: p.books || [], wishlist: p.wishlist || [], swapRequests: p.swapRequests || [], chatThreads: p.chatThreads || [], chatMessages: p.chatMessages || [] }); return; }
-      } catch {}
+      try { const r = localStorage.getItem(STORAGE_DEMO); if (r) { const p = JSON.parse(r); Object.assign(state, { user: p.user, profiles: p.profiles||[], books: p.books||[], wishlist: p.wishlist||[], swapRequests: p.swapRequests||[], chatThreads: p.chatThreads||[], chatMessages: p.chatMessages||[] }); return; } } catch {}
       const s = buildDemoSeed(); Object.assign(state, s); saveDemoDb();
     }
-    function saveDemoDb() {
-      if (state.live) return;
-      try { localStorage.setItem(STORAGE_DEMO, JSON.stringify({ user: state.user, profiles: state.profiles, books: state.books, wishlist: state.wishlist, swapRequests: state.swapRequests, chatThreads: state.chatThreads, chatMessages: state.chatMessages })); } catch {}
-    }
+    function saveDemoDb() { if (state.live) return; try { localStorage.setItem(STORAGE_DEMO, JSON.stringify({ user: state.user, profiles: state.profiles, books: state.books, wishlist: state.wishlist, swapRequests: state.swapRequests, chatThreads: state.chatThreads, chatMessages: state.chatMessages })); } catch {} }
     function resetDemoData() { localStorage.removeItem(STORAGE_DEMO); if (!state.live) { loadDemoDb(); renderAll(); } showToast('รีเซ็ตข้อมูลตัวอย่างแล้ว', 'success'); closeModal('settingsModal'); }
     function cleanSupabaseUrl(u) { let s = String(u || '').trim().replace(/\/+$/, ''); if (s.endsWith('/rest/v1')) s = s.slice(0, -'/rest/v1'.length); return s; }
 
@@ -795,7 +635,6 @@
         state.live = false; state.supabase = null; loadDemoDb(); updateStatusPill(); renderAll(); return;
       }
       try {
-        if (!window.supabase?.createClient) throw new Error('ไม่พบไลบรารี Supabase JS');
         state.supabase = window.supabase.createClient(url, anon);
         const { data: sessionData } = await state.supabase.auth.getSession();
         const authUser = sessionData?.session?.user;
@@ -803,11 +642,12 @@
           id: authUser?.id || state.config.manualUserId || 'u-local-user',
           email: authUser?.email || state.config.manualUserEmail || 'reader@pliankanaan.local',
           display_name: (authUser?.email || state.config.manualUserEmail || 'reader').split('@')[0],
-          zone_location: 'เขตบางเขน', contact_line: '', avatar_url: '', rating_avg: 0, rating_count: 0
+          zone_location: 'เขตบางเขน', contact_line: '', avatar_url: ''
         };
         state.live = true;
         await loadLiveData();
         subscribeChatRealtime();
+        subscribeBooksCatalogRealtime();
         updateStatusPill(); renderAll();
         if (!silent) showToast('เชื่อมต่อ Supabase แล้ว', 'success');
       } catch (err) {
@@ -816,95 +656,30 @@
       }
     }
 
-async function fetchSwapRequestsFromLive() {
-  const res = await state.supabase.from('swap_requests').select('*');
-  if (!res.error) {
-    resolvedSwapTable = 'swap_requests';
-    return res.data || [];
-  }
-  console.warn('swap_requests select error:', res.error.message);
-  return [];
-}
-
     async function loadLiveData() {
       if (!state.supabase) return;
-      const [booksRes, wishRes, reqRows, profRes, threadsRes, msgsRes] = await Promise.all([
+      const [booksRes, wishRes, reqRes, profRes, threadsRes, msgsRes] = await Promise.all([
         state.supabase.from('books').select('*'),
         state.supabase.from('wishlist').select('*'),
-        fetchSwapRequestsFromLive(),
+        state.supabase.from('swap_requests').select('*'),
         state.supabase.from('profiles').select('*'),
         state.supabase.from('chat_threads').select('*').order('updated_at', { ascending: false }),
         state.supabase.from('chat_messages').select('*').order('created_at', { ascending: true })
       ]);
       if (booksRes.error) throw booksRes.error;
       state.books = booksRes.data || [];
-      state.wishlist = wishRes.error ? [] : (wishRes.data || []);
-      state.swapRequests = (reqRows || []).map(r => ({
-        ...r,
-        intent: r.intent || r.request_type || r.reqeust_type || 'swap',
-        deal_status: r.deal_status || 'Pending'
-      }));
-      state.profiles = profRes.error ? [] : (profRes.data || []);
-      state.chatThreads = threadsRes.error ? [] : (threadsRes.data || []);
-      state.chatMessages = msgsRes.error ? [] : (msgsRes.data || []);
-      const existing = state.profiles.find(p => p.id === state.user.id || (p.email && p.email === state.user.email));
-      if (existing) state.user = { ...state.user, ...existing };
+      state.wishlist = wishRes.data || [];
+      state.swapRequests = reqRes.data || [];
+      state.profiles = profRes.data || [];
+      state.chatThreads = threadsRes.data || [];
+      state.chatMessages = msgsRes.data || [];
+      state.chatMessages.forEach(m => { if (m?.id) seenChatMessageIds.add(m.id); });
     }
-
-    function subscribeChatRealtime() {
-      if (chatChannel) {
-        try { state.supabase.removeChannel(chatChannel); } catch {}
-        chatChannel = null;
-      }
-      if (!state.live || !state.supabase) return;
-
-      chatChannel = state.supabase.channel('pka-chat-rt')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (payload) => {
-          const msg = payload.new;
-          if (!state.chatMessages.some(m => m.id === msg.id)) {
-            state.chatMessages.push(msg);
-          }
-
-          const th = state.chatThreads.find(t => t.id === msg.thread_id);
-          if (th) {
-            th.last_message = msg.body;
-            th.updated_at = msg.created_at || new Date().toISOString();
-          }
-
-          updateChatBadge();
-
-          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
-          if (isOpen && activeChatThreadId === msg.thread_id) {
-            if (msg.sender_id !== state.user?.id) {
-              await markThreadMessagesRead(msg.thread_id);
-            }
-            renderChatModal();
-          }
-        })
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, (payload) => {
-          const updated = payload.new;
-          const idx = state.chatMessages.findIndex(m => m.id === updated.id);
-          if (idx >= 0) {
-            state.chatMessages[idx] = { ...state.chatMessages[idx], ...updated };
-          }
-          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
-          if (isOpen && activeChatThreadId === updated.thread_id) {
-            renderChatModal();
-          }
-        })
-        .subscribe((status) => {
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            showToast('การเชื่อมต่อแชท Real-Time ขัดข้อง กดรีเฟรชเพื่อซิงก์', 'warn', 2500);
-          }
-        });
-    }
-
 
     async function refreshAllData() {
       if (state.live && state.supabase) { try { await loadLiveData(); renderAll(); showToast('อัปเดตแล้ว', 'success'); } catch (e) { showToast(e.message, 'error'); } }
       else { loadDemoDb(); renderAll(); showToast('รีเฟรชข้อมูลทดสอบแล้ว', 'info', 1500); }
     }
-
     function updateStatusPill() {
       const pill = document.getElementById('statusPill'), dot = document.getElementById('statusDot'), text = document.getElementById('statusText');
       if (state.live) {
@@ -919,7 +694,6 @@ async function fetchSwapRequestsFromLive() {
         document.getElementById('supabaseAuthBox').classList.add('hidden');
       }
     }
-
     function populateStaticSelects() {
       const zoneHtml = ZONE_OPTIONS.filter(z => z !== 'ทุกโซนในกรุงเทพ').map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
       document.getElementById('addZoneDropdown').innerHTML = zoneHtml;
@@ -929,10 +703,9 @@ async function fetchSwapRequestsFromLive() {
       document.getElementById('tagDropdown').innerHTML = TAG_CATALOG.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       onConditionSliderChange(); renderSelectedTags(); renderSelectedZones('add'); renderSelectedZones('wish'); renderConditionCaptures(); updateCompleteness();
     }
-
     function switchTab(tab) {
       state.tab = tab;
-      ['home', 'add', 'wishlist', 'requests', 'profile'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+      ['home','add','wishlist','requests','profile'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
         btn.classList.toggle('text-terra', active); btn.classList.toggle('font-bold', active); btn.classList.toggle('text-ink-soft', !active);
@@ -942,19 +715,18 @@ async function fetchSwapRequestsFromLive() {
     function switchReqTab(sub) { state.reqSubTab = sub; renderRequests(); }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); refreshIcons(); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
     function renderAll() { renderNavBadges(); updateChatBadge(); renderZoneChips(); renderCategoryChips(); renderHome(); renderWishlist(); renderRequests(); renderProfile(); refreshIcons(); }
     function renderNavBadges() {
-      const n = state.swapRequests.filter(r => String(r.target_owner_email || '').toLowerCase() === String(state.user?.email || '').toLowerCase() && r.deal_status === 'Pending').length;
+      const uid = state.user?.id;
+      const n = (state.swapRequests || []).filter(r => (r.owner_id === uid || r.target_owner_id === uid) && (r.status === 'pending' || r.deal_status === 'Pending')).length;
       const dot = document.getElementById('navReqDot'); dot.textContent = String(n); dot.classList.toggle('hidden', n === 0); dot.classList.toggle('flex', n > 0);
     }
     function updateChatBadge() {
       const uid = state.user?.id;
-      const cnt = state.chatThreads.filter(t => t.buyer_id === uid || t.seller_id === uid).length;
+      const cnt = (state.chatThreads || []).filter(t => t.buyer_id === uid || t.seller_id === uid).length;
       const el = document.getElementById('chatThreadBadge'); el.textContent = String(cnt); el.classList.toggle('hidden', cnt === 0); el.classList.toggle('flex', cnt > 0);
     }
 
-    // Home
     function renderZoneChips() {
       const list = ['ทั้งหมด', ...ZONE_OPTIONS];
       document.getElementById('zoneTagChips').innerHTML = list.map(z => {
@@ -971,27 +743,20 @@ async function fetchSwapRequestsFromLive() {
     }
     function handleSearchInput(v) { state.searchQuery = String(v ?? ''); document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery); renderHome(); }
     function clearSearch() { document.getElementById('searchInput').value = ''; handleSearchInput(''); }
-    function getMyWishIsbns() { return new Set(state.wishlist.filter(w => w.user_id === state.user?.id).map(w => normIsbn(w.isbn_target)).filter(Boolean)); }
+    function getMyWishIsbns() { return new Set((state.wishlist || []).filter(w => w.user_id === state.user?.id).map(w => normIsbn(w.isbn_target)).filter(Boolean)); }
 
     function renderHome() {
-      const q = String(state.searchQuery ?? '').trim().toLowerCase();
+      const q = state.searchQuery.trim().toLowerCase();
       const qIsbn = normIsbn(q).toLowerCase();
       const wishSet = getMyWishIsbns();
       const filtered = state.books.filter(b => {
-        if (b.status !== 'Available') return false;
+        if (normalizeBookStatus(b.status) === 'completed' || normalizeBookStatus(b.status) === 'paused') return false;
         const tags = Array.isArray(b.tags) ? b.tags : [];
         const zones = getBookZones(b);
         if (state.selectedCategory !== 'ทั้งหมด' && !tags.includes(state.selectedCategory)) return false;
-        if (state.selectedZone !== 'ทั้งหมด') {
-          if (state.selectedZone === 'ทุกโซนในกรุงเทพ') {
-            if (!zones.some(z => z === 'ทุกโซนในกรุงเทพ' || z.startsWith('เขต'))) return false;
-          } else if (!zones.includes(state.selectedZone) && !zones.includes('ทุกโซนในกรุงเทพ')) return false;
-        }
+        if (state.selectedZone !== 'ทั้งหมด' && !zones.includes(state.selectedZone) && !zones.includes('ทุกโซนในกรุงเทพ')) return false;
         if (q) {
-          const hit = String(b.title || '').toLowerCase().includes(q)
-            || String(b.author || '').toLowerCase().includes(q)
-            || tags.some(t => String(t).toLowerCase().includes(q))
-            || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
+          const hit = String(b.title || '').toLowerCase().includes(q) || String(b.author || '').toLowerCase().includes(q) || tags.some(t => String(t).toLowerCase().includes(q)) || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
           if (!hit) return false;
         }
         return true;
@@ -1000,19 +765,19 @@ async function fetchSwapRequestsFromLive() {
       const grid = document.getElementById('homeGrid');
       if (!filtered.length) { grid.innerHTML = `<div class="col-span-2 bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ไม่พบหนังสือที่ตรงเงื่อนไข</div>`; return; }
       grid.innerHTML = filtered.map(book => {
-        const isMatch = wishSet.has(normIsbn(book.isbn)) && book.owner_id !== state.user?.id;
+        const stMeta = BOOK_STATUS_META[normalizeBookStatus(book.status)] || BOOK_STATUS_META.available;
+        const isMatch = wishSet.has(normIsbn(book.isbn)) && (book.owner_id || book.seller_id) !== state.user?.id;
         const zones = getBookZones(book);
         return `<article onclick="openBookDetail('${escapeHtml(book.id)}')" class="bg-white rounded-2xl border border-cream-line overflow-hidden shadow-sm active:scale-[0.98] transition cursor-pointer flex flex-col">
           <div class="relative">${renderCoverHtml(book, 'h-40')}
-            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-ink">${escapeHtml(shortCondition(book))}</span>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span>
             ${isMatch ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-terra text-white flex items-center justify-center"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
             <div class="absolute bottom-2 left-2">${renderListingBadge(book)}</div>
           </div>
           <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
             <div><h3 class="text-xs font-bold text-ink line-clamp-2">${escapeHtml(book.title)}</h3><p class="text-[11px] text-ink-muted truncate mt-0.5">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p></div>
             <div class="flex items-center justify-between text-[10px] text-ink-soft pt-1 border-t border-cream-line/70">
-              <span class="truncate">${escapeHtml(zones[0] || 'ไม่ระบุ')}</span>
-              <span>👁 ${Number(book.view_count || 0)}</span>
+              <span class="truncate">${escapeHtml(zones[0] || 'ไม่ระบุ')}</span><span>👁 ${Number(book.view_count || 0)}</span>
             </div>
           </div>
         </article>`;
@@ -1020,574 +785,89 @@ async function fetchSwapRequestsFromLive() {
       refreshIcons();
     }
 
-    async function trackBookView(book) {
-      if (!book || viewedBooksSession.has(book.id)) return;
-      viewedBooksSession.add(book.id);
-      book.view_count = Number(book.view_count || 0) + 1;
-      if (state.live && state.supabase) await state.supabase.rpc('increment_book_view', { p_book_id: String(book.id) }).catch(() => {});
-      else saveDemoDb();
-    }
-
     async function openBookDetail(bookId) {
       const book = state.books.find(b => b.id === bookId); if (!book) return;
-      await trackBookView(book);
-      const owner = getProfile(book.owner_id, book.owner_email);
-      const isMine = book.owner_id === state.user?.id || (book.owner_email && book.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase());
-      const tags = Array.isArray(book.tags) ? book.tags : [], zones = getBookZones(book);
-      const condImages = Array.isArray(book.condition_images) ? book.condition_images.map(safeImgUrl).filter(Boolean) : [];
-      const canSwap = book.listing_type === 'swap' || book.listing_type === 'both';
-      const canBuy = book.listing_type === 'sell' || book.listing_type === 'both';
-      const existingThread = state.chatThreads.find(t => t.book_id === book.id && (t.buyer_id === state.user?.id || t.seller_id === state.user?.id));
+      const ownerId = book.owner_id || book.seller_id || book.user_id;
+      const owner = getProfile(ownerId, book.owner_email);
+      const isMine = ownerId === state.user?.id;
+      const stMeta = BOOK_STATUS_META[normalizeBookStatus(book.status)] || BOOK_STATUS_META.available;
+      const zones = getBookZones(book);
+      const tags = Array.isArray(book.tags) ? book.tags : [];
       document.getElementById('bookDetailContent').innerHTML = `
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
         <div class="flex justify-between items-start gap-2 mb-3">
-          <div class="flex flex-wrap items-center gap-1.5">${renderListingBadge(book, true)}<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-cream-line">${escapeHtml(formatConditionText(book))}</span></div>
+          <div class="flex flex-wrap items-center gap-1.5">${renderListingBadge(book,true)}<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span></div>
           <button type="button" onclick="closeModal('bookDetailModal')" class="w-8 h-8 rounded-full bg-white border border-cream-line flex items-center justify-center shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <div class="flex gap-3.5 bg-white rounded-2xl border border-cream-line p-3">
-          <div class="w-28 shrink-0 rounded-xl overflow-hidden border border-cream-line cursor-pointer" onclick="openLightbox('${escapeHtml(safeImgUrl(book.cover_image))}')">${renderCoverHtml(book, 'h-40')}</div>
+          <div class="w-28 shrink-0 rounded-xl overflow-hidden border border-cream-line cursor-pointer" onclick="openLightbox('${escapeHtml(safeImgUrl(book.cover_image))}')">${renderCoverHtml(book,'h-40')}</div>
           <div class="flex-1 min-w-0 space-y-1">
-            <h2 class="text-base font-bold text-ink leading-snug">${escapeHtml(book.title)}</h2>
+            <h2 class="text-base font-bold text-ink">${escapeHtml(book.title)}</h2>
             <p class="text-xs text-ink-muted">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p>
-            <div class="pt-1 space-y-1 text-[11px] text-ink-muted">
+            <div class="text-[11px] text-ink-muted space-y-0.5 pt-1">
               <div>ISBN: <strong class="text-ink">${escapeHtml(book.isbn || '-')}</strong></div>
+              <div>สภาพ: ${escapeHtml(formatConditionText(book))}</div>
               <div>ภาษา: ${escapeHtml(getLangLabel(book))}</div>
-              <div>ปก: ${escapeHtml(book.cover_type || '-')} • ${book.page_count ? `${escapeHtml(book.page_count)} หน้า` : '-'}</div>
-              <div>สำนักพิมพ์: ${escapeHtml(book.publisher || '-')}</div>
-              <div>ยอดเข้าชม: <strong>${Number(book.view_count || 0)}</strong> ครั้ง</div>
+              <div>เจ้าของ: ${escapeHtml(owner.display_name || '-')}</div>
             </div>
           </div>
         </div>
-        ${zones.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${zones.map(z => `<span class="px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark border border-terra-border">📍 ${escapeHtml(z)}</span>`).join('')}</div>` : ''}
-        ${tags.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${tags.map(t => `<span class="px-2.5 py-1 rounded-full text-[11px] bg-sage-light text-sage-dark border border-sage-border">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-        ${condImages.length ? `<div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-2"><p class="text-xs font-bold text-ink">รูปสภาพหนังสือจริง (แตะเพื่อขยาย)</p><div class="flex gap-2 overflow-x-auto no-scrollbar">${condImages.map((u, i) => `<img src="${escapeHtml(u)}" alt="สภาพ ${i + 1}" onclick="openLightbox('${escapeHtml(u)}')" class="w-24 h-24 rounded-xl object-cover border border-cream-line shrink-0 cursor-pointer" />`).join('')}</div></div>` : ''}
-        ${book.description ? `<div class="mt-3 bg-white rounded-2xl border border-cream-line p-3"><p class="text-xs font-bold text-ink mb-1">รายละเอียดเพิ่มเติม</p><p class="text-xs text-ink-muted whitespace-pre-line">${escapeHtml(book.description)}</p></div>` : ''}
-        <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${owner.avatar_url ? `<img src="${escapeHtml(safeImgUrl(owner.avatar_url))}" class="w-10 h-10 rounded-full object-cover" />` : `<div class="w-10 h-10 rounded-full bg-sage-light text-sage-dark font-bold flex items-center justify-center">${escapeHtml((owner.display_name || 'U').slice(0, 1))}</div>`}
-            <div class="min-w-0"><p class="text-xs font-bold text-ink truncate">${escapeHtml(owner.display_name)}</p><p class="text-[11px] text-ink-muted truncate">${escapeHtml(owner.zone_location || '')}</p></div>
-          </div>
-          ${!isMine && existingThread ? `<button type="button" onclick="closeModal('bookDetailModal');openChatThread('${escapeHtml(existingThread.id)}');" class="px-3 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">แชท</button>` : ''}
-        </div>
+        ${zones.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${zones.map(z=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">📍 ${escapeHtml(z)}</span>`).join('')}</div>` : ''}
+        ${tags.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${tags.map(t=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-sage-light text-sage-dark">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
         <div class="mt-4 space-y-2">
-          ${isMine ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">หนังสือของคุณ (จัดการได้ที่หน้าโปรไฟล์)</div>`
-            : book.status !== 'Available' ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">ไม่ว่าง (${escapeHtml(book.status)})</div>`
-            : `<div class="grid ${canSwap && canBuy ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                ${canSwap ? `<button type="button" onclick="openOfferSwapModal('${escapeHtml(book.id)}','swap')" class="py-3.5 rounded-2xl bg-sage text-white text-sm font-bold flex items-center justify-center gap-1.5"><i data-lucide="repeat" class="w-4 h-4"></i><span>ขอแลกเล่มนี้</span></button>` : ''}
-                ${canBuy ? `<button type="button" onclick="openOfferSwapModal('${escapeHtml(book.id)}','buy')" class="py-3.5 rounded-2xl bg-terra text-white text-sm font-bold flex items-center justify-center gap-1.5"><i data-lucide="tag" class="w-4 h-4"></i><span>ขอซื้อเล่มนี้</span></button>` : ''}
-              </div>`}
+          ${isMine
+            ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">หนังสือของคุณ (จัดการได้ที่หน้าโปรไฟล์)</div>`
+            : normalizeBookStatus(book.status) === 'completed'
+              ? `<div class="w-full py-3 rounded-xl bg-stone-100 text-ink-muted text-sm font-semibold text-center">ดำเนินการเรียบร้อยแล้ว</div>`
+              : `<button type="button" onclick="closeModal('bookDetailModal');openBookInquiryChat('${escapeHtml(book.id)}','inquiry');" class="w-full py-3.5 rounded-2xl bg-sage text-white text-sm font-bold flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i><span>เปิดแชทสอบถาม / เจรจาแลก-ซื้อ</span></button>`}
         </div>`;
       openModal('bookDetailModal');
     }
 
-    function openOfferSwapModal(targetBookId, mode = 'swap') {
-      const targetBook = state.books.find(b => b.id === targetBookId); if (!targetBook) return;
-      if (mode === 'buy') {
-        const defaultPrice = targetBook.price || 100;
-        document.getElementById('offerSwapContent').innerHTML = `
-          <div class="flex items-center justify-between mb-3"><div><h3 class="text-base font-bold text-ink">เสนอราคาขอซื้อ</h3><p class="text-xs text-ink-muted">"${escapeHtml(targetBook.title)}" (ราคาตั้ง ฿${Number(defaultPrice).toLocaleString()})</p></div><button type="button" onclick="closeModal('offerSwapModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-          <form onsubmit="submitBuyOffer(event,'${escapeHtml(targetBook.id)}')" class="space-y-3">
-            <div><label class="block text-xs font-semibold mb-1">ราคาที่เสนอ (บาท) <span class="text-red-600">*</span></label><input id="offerPriceInput" type="number" min="1" required value="${defaultPrice}" class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold">ยืนยันขอซื้อ &amp; เปิดแชท</button>
-          </form>`;
-        openModal('offerSwapModal'); return;
-      }
-      const myAvail = state.books.filter(b => b.status === 'Available' && (b.owner_id === state.user?.id || (b.owner_email && b.owner_email.toLowerCase() === String(state.user?.email || '').toLowerCase())));
-      document.getElementById('offerSwapContent').innerHTML = `
-        <div class="flex items-center justify-between mb-3"><div><h3 class="text-base font-bold text-ink">เลือกหนังสือเสนอแลก</h3><p class="text-xs text-ink-muted">ขอแลก "${escapeHtml(targetBook.title)}"</p></div><button type="button" onclick="closeModal('offerSwapModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-        <div class="space-y-2 mb-3">${myAvail.length ? myAvail.map(b => `<button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}','${escapeHtml(b.id)}','swap',null)" class="w-full p-2.5 rounded-2xl border border-cream-line bg-cream flex items-center gap-3 text-left"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b, 'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><p class="text-[10px] text-ink-muted">${escapeHtml(shortCondition(b))}</p></div><span class="text-xs font-bold text-sage-dark">เสนอแลก</span></button>`).join('') : `<div class="p-4 rounded-2xl bg-cream text-center text-xs text-ink-muted">ไม่มีหนังสือ Available</div>`}</div>
-        <button type="button" onclick="createSwapRequest('${escapeHtml(targetBook.id)}','','swap',null)" class="w-full py-2.5 rounded-xl bg-white border border-sage-border text-sage-dark text-xs font-semibold">ส่งคำขอแลก &amp; เปิดแชทคุยเล่ม</button>`;
-      openModal('offerSwapModal');
+    // Chat + Trade + Media (<=10s) + Sound/Notifications + 4-Stage Status
+    function unlockChatAudio() {
+      try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {}
     }
-
-    async function submitBuyOffer(e, targetBookId) {
-      e.preventDefault();
-      const price = Math.round(Number(document.getElementById('offerPriceInput').value));
-      if (!price || price <= 0) return showToast('กรุณาระบุราคาที่เสนอ', 'warn');
-      await createSwapRequest(targetBookId, '', 'buy', price);
-    }
-
-    async function ensureChatThread(targetBook, intent, offerPrice, offeredBookId) {
-      let thread = state.chatThreads.find(t => t.book_id === targetBook.id && t.buyer_id === state.user.id && t.seller_id === targetBook.owner_id);
-      if (!thread) {
-        const rec = { book_id: targetBook.id, buyer_id: state.user.id, buyer_email: state.user.email, seller_id: targetBook.owner_id, seller_email: targetBook.owner_email || '', intent, offer_price: offerPrice, offered_book_id: offeredBookId || null, status: 'active', last_message: '', updated_at: new Date().toISOString() };
-        if (state.live && state.supabase) {
-          const { data, error } = await state.supabase.from('chat_threads').insert(rec).select('*').single();
-          if (!error && data) { thread = data; state.chatThreads.unshift(thread); }
-        }
-        if (!thread) { thread = { id: `ct-${Date.now()}`, ...rec }; state.chatThreads.unshift(thread); saveDemoDb(); }
-      }
-      const sysBody = intent === 'buy'
-        ? `เสนอขอซื้อ "${targetBook.title}" ในราคา ฿${Number(offerPrice).toLocaleString()}`
-        : `ส่งคำขอแลก "${targetBook.title}"${offeredBookId ? ` (เสนอเล่ม ${state.books.find(b => b.id === offeredBookId)?.title || ''})` : ''}`;
-      const msgRec = { thread_id: thread.id, sender_id: state.user.id, sender_email: state.user.email, body: sysBody, message_type: intent === 'buy' ? 'offer_price' : 'offer_book', created_at: new Date().toISOString() };
-      if (state.live && state.supabase) {
-        const { data } = await state.supabase.from('chat_messages').insert(msgRec).select('*').single();
-        if (data) state.chatMessages.push(data);
-        await state.supabase.from('chat_threads').update({ last_message: sysBody, updated_at: new Date().toISOString() }).eq('id', thread.id);
-      } else { state.chatMessages.push({ id: `cm-${Date.now()}`, ...msgRec }); }
-      thread.last_message = sysBody; saveDemoDb();
-      return thread;
-    }
-
-    async function insertSwapRequestLive(payload) {
-      const candidates = [resolvedSwapTable, 'swap_requests', 'swap_request'].filter((v, i, a) => a.indexOf(v) === i);
-      let lastError = null;
-      for (const tbl of candidates) {
-        let row = { ...payload };
-        for (let attempt = 0; attempt < 6; attempt++) {
-          const { data, error } = await state.supabase.from(tbl).insert(row).select('*').single();
-          if (!error) {
-            resolvedSwapTable = tbl;
-            return data;
-          }
-          lastError = error;
-          const msg = error.message || '';
-          if (/could not find the table|relation .* does not exist/i.test(msg)) break;
-          if (/not-null constraint/i.test(msg) && /reqeust_type/i.test(msg) && !('reqeust_type' in row)) {
-            row.reqeust_type = payload.intent || 'swap';
-            continue;
-          }
-          const colMatch = msg.match(/column ['"]?([a-zA-Z0-9_]+)['"]?/i);
-          if (colMatch && colMatch[1] in row) {
-            delete row[colMatch[1]];
-            continue;
-          }
-          break;
-        }
-      }
-      throw lastError || new Error('ไม่พบตารางคำขอแลก/ซื้อใน Supabase');
-    }
-
-    async function createSwapRequest(targetBookId, offeredBookId, intent = 'swap', offerPrice = null) {
-      const target = state.books.find(b => b.id === targetBookId); if (!target) return;
-      const payload = {
-        requester_id: state.user.id,
-        requester_email: state.user.email,
-        target_owner_id: target.owner_id,
-        target_owner_email: target.owner_email || '',
-        target_book_id: target.id,
-        offered_book_id: offeredBookId || null,
-        request_type: intent,
-        intent,
-        offer_price: offerPrice,
-        deal_status: 'Pending'
-      };
+    function playChatNotificationSound() {
       try {
-        if (state.live && state.supabase) {
-          const data = await insertSwapRequestLive(payload);
-          state.swapRequests.unshift({
-            ...data,
-            intent: data.intent || data.request_type || data.reqeust_type || intent,
-            deal_status: data.deal_status || 'Pending'
-          });
-        } else {
-          state.swapRequests.unshift({ id: `sr-${Date.now()}`, ...payload, created_at: new Date().toISOString() });
-        }
-        const thread = await ensureChatThread(target, intent, offerPrice, offeredBookId);
-        closeModal('offerSwapModal'); closeModal('bookDetailModal'); renderAll();
-        showToast(intent === 'buy' ? 'ส่งคำขอซื้อและเปิดแชทแล้ว!' : 'ส่งคำขอแลกและเปิดแชทแล้ว!', 'success');
-        openChatThread(thread.id);
-      } catch (err) {
-        const msg = err?.message || String(err);
-        if (/permission denied/i.test(msg)) {
-          showToast('ส่งคำขอไม่สำเร็จ: ติดสิทธิ์ RLS ของตารางคำขอ — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบ', 'error', 4500);
-        } else {
-          showToast(`ส่งคำขอไม่สำเร็จ: ${msg}`, 'error', 4500);
-        }
+        unlockChatAudio(); if (!audioCtx) return;
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(784, now); osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.11);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.3);
+      } catch {}
+    }
+    async function notifyIncomingChatMessage(msg) {
+      if (!msg || msg.sender_id === state.user?.id) return;
+      const isChatOpen = !document.getElementById('chatModal')?.classList.contains('hidden');
+      if (isChatOpen && activeChatThreadId === msg.thread_id) return;
+      playChatNotificationSound();
+      const th = state.chatThreads.find(t => t.id === msg.thread_id);
+      const book = state.books.find(b => b.id === th?.book_id);
+      const title = `ข้อความใหม่: ${book?.title || 'ห้องแชท'}`;
+      const bodyText = msg.media_type === 'video' ? 'ส่งวิดีโอสั้น (<=10s)' : (msg.media_type === 'image' ? 'ส่งรูปภาพสภาพหนังสือ' : (msg.body || 'ข้อความใหม่'));
+      showToast(`${title} — ${bodyText}`, 'info', 4500);
+      if ('Notification' in window && document.hidden) {
+        if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+        if (Notification.permission === 'granted') { try { new Notification(title, { body: bodyText }); } catch {} }
       }
     }
-
-    // Shared Zone helpers
-    function getZoneBucket(target) { return target === 'wish' ? wishZones : selectedAddZones; }
-    function addSelectedZone(target = 'add') {
-      const selId = target === 'wish' ? 'wishZoneDropdown' : 'addZoneDropdown';
-      addQuickZone(document.getElementById(selId).value, target);
-    }
-    function addQuickZone(z, target = 'add') {
-      const bucket = getZoneBucket(target);
-      if (!z || bucket.includes(z)) return;
-      bucket.push(z);
-      renderSelectedZones(target);
-      if (target === 'add') updateCompleteness();
-    }
-    function removeZone(i, target = 'add') {
-      const bucket = getZoneBucket(target);
-      bucket.splice(i, 1);
-      renderSelectedZones(target);
-      if (target === 'add') updateCompleteness();
-    }
-    function renderSelectedZones(target = 'add') {
-      const isWish = target === 'wish';
-      const bucket = isWish ? wishZones : selectedAddZones;
-      const badge = document.getElementById(isWish ? 'wishZoneCountBadge' : 'addZoneCountBadge');
-      const wrap = document.getElementById(isWish ? 'wishZonesWrap' : 'selectedAddZonesWrap');
-      if (badge) badge.textContent = `${bucket.length} โซน`;
-      if (wrap) wrap.innerHTML = bucket.map((z, i) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark border border-terra-border">📍${escapeHtml(z)}<button type="button" onclick="removeZone(${i},'${target}')" class="font-bold">×</button></span>`).join('');
-    }
-
-    // Add Book helpers + Reset All
-    function toggleLanguageOther() { const isOther = document.getElementById('addLanguage').value === 'other'; const inp = document.getElementById('addLanguageOther'); inp.classList.toggle('hidden', !isOther); if (!isOther) inp.value = ''; updateCompleteness(); }
-    function onConditionSliderChange() { const pct = Number(document.getElementById('addConditionSlider').value); document.getElementById('conditionPctLabel').textContent = `${pct}%`; document.getElementById('conditionGradeText').textContent = `เกรด: ${gradeCondition(pct)}`; updateCompleteness(); }
-    function addSelectedTag() { const t = document.getElementById('tagDropdown').value; if (!t || selectedTags.includes(t)) return; if (selectedTags.length >= 5) return showToast('สูงสุด 5 Tag', 'warn'); selectedTags.push(t); renderSelectedTags(); updateCompleteness(); }
-    function removeSelectedTag(i) { selectedTags.splice(i, 1); renderSelectedTags(); updateCompleteness(); }
-    function renderSelectedTags() { document.getElementById('tagCountBadge').textContent = `${selectedTags.length}/5 Tag`; document.getElementById('selectedTagsWrap').innerHTML = selectedTags.map((t, i) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-sage-light text-sage-dark border border-sage-border">#${escapeHtml(t)}<button type="button" onclick="removeSelectedTag(${i})" class="font-bold">×</button></span>`).join(''); }
-
-    function triggerNativeCamera(mode) { const input = document.getElementById(mode === 'cover' ? 'nativeCoverCameraInput' : 'nativeConditionCameraInput'); input.value = ''; input.click(); }
-    async function compressFileToJpeg(file, maxSide = 1280, quality = 0.85) {
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(blob => blob ? resolve({ blob, dataUrl: canvas.toDataURL('image/jpeg', quality) }) : reject(new Error('แปลงรูปไม่สำเร็จ')), 'image/jpeg', quality);
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    async function onNativeCoverPicked(e) { const file = e.target.files?.[0]; if (!file) return; const r = await compressFileToJpeg(file); capturedCoverBlob = r.blob; capturedCoverDataUrl = r.dataUrl; document.getElementById('retakeCoverBtn').classList.remove('hidden'); document.getElementById('coverCapturedBadge').textContent = 'ถ่ายแล้ว'; document.getElementById('coverCapturedBadge').className = 'text-[10px] font-bold text-sage-dark'; document.getElementById('capturedCoverBox').innerHTML = `<img src="${r.dataUrl}" class="w-full h-full object-cover" />`; updateCompleteness(); }
-    async function onNativeConditionPicked(e) { const file = e.target.files?.[0]; if (!file || conditionCaptures.length >= 5) return; conditionCaptures.push(await compressFileToJpeg(file)); renderConditionCaptures(); }
-    function clearCoverCapture() { capturedCoverBlob = null; capturedCoverDataUrl = ''; document.getElementById('retakeCoverBtn').classList.add('hidden'); document.getElementById('coverCapturedBadge').textContent = 'รอถ่ายสด'; document.getElementById('capturedCoverBox').innerHTML = `<i data-lucide="camera" class="w-6 h-6 text-ink-soft"></i><span class="text-[9px] mt-1 text-ink-soft">ยังไม่ถ่าย</span>`; refreshIcons(); updateCompleteness(); }
-    function renderConditionCaptures() { const n = conditionCaptures.length; const b = document.getElementById('conditionPhotosCount'); b.textContent = `${n}/5 รูป`; b.className = n >= 4 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-light text-sage-dark' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800'; document.getElementById('conditionCamBtn').classList.toggle('hidden', n >= 5); document.getElementById('conditionPhotosPreview').innerHTML = conditionCaptures.map((item, i) => `<div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line"><img src="${item.dataUrl}" class="w-full h-full object-cover" /><button type="button" onclick="conditionCaptures.splice(${i},1);renderConditionCaptures();" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white text-[10px]">×</button></div>`).join(''); updateCompleteness(); }
-
-    function resetAddBookForm(notify = false) {
-      document.getElementById('addBookForm').reset();
-      document.getElementById('addIsbn').value = '';
-      document.getElementById('addLookupStatus').classList.add('hidden');
-      document.getElementById('addLookupStatus').textContent = '';
-      document.getElementById('apiCoverRefBox').classList.add('hidden');
-      document.getElementById('apiCoverRefImg').src = '';
-      apiCoverRefUrl = '';
-      selectedTags = [];
-      selectedAddZones = [];
-      conditionCaptures = [];
-      document.getElementById('addConditionSlider').value = 95;
-      clearCoverCapture();
-      toggleLanguageOther();
-      togglePriceInput();
-      renderSelectedTags();
-      renderSelectedZones('add');
-      renderConditionCaptures();
-      updateCompleteness();
-      refreshIcons();
-      if (notify) showToast('ล้างข้อมูลหน้าลงประกาศทั้งหมดแล้ว', 'info', 1800);
-    }
-
-    function updateCompleteness() {
-      const titleOk = !!document.getElementById('addTitle').value.trim();
-      const tagsOk = selectedTags.length >= 1;
-      const langCode = document.getElementById('addLanguage').value;
-      const langOk = langCode !== 'other' || !!document.getElementById('addLanguageOther').value.trim();
-      const zonesOk = selectedAddZones.length >= 1;
-      const coverOk = !!capturedCoverBlob;
-      const condOk = conditionCaptures.length >= 4 && conditionCaptures.length <= 5;
-      const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
-      const priceOk = listingType === 'swap' || Number(document.getElementById('addPrice').value) > 0;
-      const reqScore = ([titleOk, tagsOk, langOk, true, zonesOk, coverOk, condOk, priceOk].filter(Boolean).length / 8) * 70;
-      const optScore = ([!!normIsbn(document.getElementById('addIsbn').value), !!document.getElementById('addAuthor').value.trim(), !!document.getElementById('addCoverType').value, Number(document.getElementById('addPageCount').value) > 0, !!document.getElementById('addPublisher').value.trim(), !!document.getElementById('addDescription').value.trim()].filter(Boolean).length / 6) * 30;
-      const total = Math.round(reqScore + optScore);
-      document.getElementById('completenessScoreText').textContent = `${total}%`;
-      document.getElementById('completenessBar').style.width = `${total}%`;
-      document.getElementById('completenessHint').textContent = total === 100 ? 'สมบูรณ์ 100%! พร้อมรับโอกาส Matching สูงสุด' : 'กรอกครบทุกช่องรับคะแนน 100% และเพิ่มโอกาสการ Matching!';
-    }
-    function togglePriceInput() { const c = document.querySelector('input[name="listingType"]:checked')?.value || 'swap'; const need = c === 'both' || c === 'sell'; document.getElementById('priceFieldWrap').classList.toggle('hidden', !need); document.getElementById('addPrice').required = need; if (!need) document.getElementById('addPrice').value = ''; updateCompleteness(); }
-
-    async function lookupIsbnFor(target) {
-      const inputId = target === 'addBook' ? 'addIsbn' : 'wishIsbn';
-      const isbn = normIsbn(document.getElementById(inputId).value);
-      if (!isbn) return showToast('กรอกหรือสแกน ISBN ก่อนครับ', 'warn');
-      const btn = document.getElementById(target === 'addBook' ? 'lookupAddBtn' : 'lookupWishBtn');
-      const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังค้นหา...';
-      try {
-        const res = await apiFetch(`/api/book/${encodeURIComponent(isbn)}`);
-        const data = await res.json();
-        if (target === 'addBook') {
-          const st = document.getElementById('addLookupStatus'); st.classList.remove('hidden');
-          if (data.found) {
-            if (data.title) document.getElementById('addTitle').value = data.title;
-            if (data.author) document.getElementById('addAuthor').value = data.author;
-            if (data.publisher) document.getElementById('addPublisher').value = data.publisher;
-            if (data.cover_type && ['ปกอ่อน', 'ปกแข็ง'].includes(data.cover_type)) document.getElementById('addCoverType').value = data.cover_type;
-            if (data.page_count) document.getElementById('addPageCount').value = data.page_count;
-            if (data.language === 'th' || data.language === 'en') document.getElementById('addLanguage').value = data.language;
-            else if (data.language && data.language !== 'und') { document.getElementById('addLanguage').value = 'other'; document.getElementById('addLanguageOther').value = data.language_label || data.language; }
-            toggleLanguageOther();
-            if (data.category && TAG_CATALOG.includes(data.category) && !selectedTags.includes(data.category) && selectedTags.length < 5) { selectedTags.push(data.category); renderSelectedTags(); }
-            const refUrl = safeImgUrl(data.cover_image);
-            if (refUrl) { apiCoverRefUrl = refUrl; document.getElementById('apiCoverRefImg').src = refUrl; document.getElementById('apiCoverRefBox').classList.remove('hidden'); }
-            st.className = 'text-xs rounded-lg px-3 py-2 border bg-sage-light border-sage-border text-sage-dark';
-            st.textContent = `พบข้อมูล (${data.source}${data.cache_hit ? ' • Cache Hit' : ''}) — กรุณาถ่ายรูปหน้าปกจริงเพิ่มด้วยครับ`;
-          } else { st.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-50 text-amber-800'; st.textContent = 'ไม่พบข้อมูลใน API'; }
-          updateCompleteness();
-        } else if (data.found) {
-          if (data.title) document.getElementById('wishTitle').value = data.title;
-          if (data.author) document.getElementById('wishAuthor').value = data.author;
-          if (data.publisher) document.getElementById('wishPublisher').value = data.publisher;
-          wishApiCover = safeImgUrl(data.cover_image);
-          if (wishApiCover && !wishCoverDataUrl) setWishCoverPreview(wishApiCover);
-          showToast(`พบ "${data.title}"`, 'success');
-        }
-      } catch { showToast('เรียก Render API ไม่สำเร็จ', 'error'); }
-      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
-    }
-
-    async function uploadBlobToStorage(blob, folder) {
-      if (!state.live || !state.supabase) return await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(blob); });
-      const path = `${state.user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-      const { error } = await state.supabase.storage.from('book-images').upload(path, blob, { upsert: false, contentType: 'image/jpeg' });
-      if (error) throw error;
-      return state.supabase.storage.from('book-images').getPublicUrl(path).data.publicUrl;
-    }
-
-    async function submitAddBook(e) {
-      e.preventDefault();
-      const title = document.getElementById('addTitle').value.trim();
-      const langCode = document.getElementById('addLanguage').value;
-      const langOther = document.getElementById('addLanguageOther').value.trim();
-      const condPct = Number(document.getElementById('addConditionSlider').value);
-      const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
-      const rawPrice = document.getElementById('addPrice').value.trim();
-      if (!title) return showToast('กรุณากรอกชื่อหนังสือ', 'warn');
-      if (!selectedTags.length) return showToast('กรุณาเลือก Tag หมวดหมู่', 'warn');
-      if (langCode === 'other' && !langOther) return showToast('กรุณาระบุภาษาเพิ่มเติม', 'warn');
-      if (!selectedAddZones.length) return showToast('กรุณาเลือกโซนนัดรับอย่างน้อย 1 โซน', 'warn');
-      if (!capturedCoverBlob) return showToast('กรุณาถ่ายรูปหน้าปกจริง', 'warn');
-      if (conditionCaptures.length < 4 || conditionCaptures.length > 5) return showToast('กรุณาถ่ายรูปสภาพหนังสือจริง 4–5 รูป', 'warn');
-      if ((listingType === 'both' || listingType === 'sell') && (!rawPrice || Number(rawPrice) <= 0)) return showToast('กรุณาระบุราคาขาย', 'warn');
-
-      const btn = document.getElementById('submitBookBtn'); const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-      try {
-        const coverUrl = await uploadBlobToStorage(capturedCoverBlob, 'covers');
-        const condUrls = []; for (const item of conditionCaptures) condUrls.push(await uploadBlobToStorage(item.blob, 'conditions'));
-        const pageVal = Number(document.getElementById('addPageCount').value);
-        const record = {
-          owner_id: state.user.id, owner_email: state.user.email, isbn: normIsbn(document.getElementById('addIsbn').value),
-          title, author: document.getElementById('addAuthor').value.trim() || 'ไม่ระบุผู้แต่ง',
-          cover_image: coverUrl, api_cover_image: apiCoverRefUrl, condition_images: condUrls,
-          description: document.getElementById('addDescription').value.trim(), tags: [...selectedTags], category: selectedTags[0],
-          language: langCode, language_other: langCode === 'other' ? langOther : '',
-          condition_percent: condPct, condition_grade: toDbConditionGrade(condPct),
-          cover_type: document.getElementById('addCoverType').value, page_count: pageVal > 0 ? Math.round(pageVal) : null,
-          publisher: document.getElementById('addPublisher').value.trim(),
-          completeness_score: Number(document.getElementById('completenessScoreText').textContent.replace('%', '')) || 0,
-          listing_type: listingType, price: listingType === 'swap' ? null : Math.round(Number(rawPrice)),
-          zone_location: selectedAddZones[0], zones: [...selectedAddZones], status: 'Available', view_count: 0
-        };
-        if (state.live && state.supabase) {
-          const { data, error } = await state.supabase.from('books').insert(record).select('*').single();
-          if (error) throw error; state.books.unshift(data);
-        } else { state.books.unshift({ id: `b-${Date.now()}`, ...record }); saveDemoDb(); }
-        resetAddBookForm(false);
-        showToast('ลงประกาศเรียบร้อย!', 'success'); switchTab('home');
-      } catch (err) { showToast(`บันทึกไม่สำเร็จ: ${err.message || err}`, 'error', 4500); }
-      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
-    }
-
-    // Wishlist + Reset All
-    function clearWishCoverState() {
-      wishCoverBlob = null; wishCoverDataUrl = ''; wishApiCover = '';
-      document.getElementById('wishCoverPreview').src = '';
-      document.getElementById('wishCoverPreview').classList.add('hidden');
-      document.getElementById('wishCoverEmpty').classList.remove('hidden');
-    }
-    function resetWishlistForm(notify = false) {
-      document.getElementById('wishlistForm').reset();
-      document.getElementById('wishIsbn').value = '';
-      clearWishCoverState();
-      wishZones = [];
-      document.getElementById('wishAnyCondition').checked = true;
-      toggleWishConditionSlider();
-      renderSelectedZones('wish');
-      refreshIcons();
-      if (notify) showToast('ล้างข้อมูลหน้าอยากได้ทั้งหมดแล้ว', 'info', 1800);
-    }
-    function openAddWishlistModal() { resetWishlistForm(false); openModal('wishlistModal'); }
-    function setWishCoverPreview(url) { const img = document.getElementById('wishCoverPreview'); img.src = url; img.classList.remove('hidden'); document.getElementById('wishCoverEmpty').classList.add('hidden'); }
-    async function onWishCoverPicked(e) { const file = e.target.files?.[0]; if (!file) return; const r = await compressFileToJpeg(file); wishCoverBlob = r.blob; wishCoverDataUrl = r.dataUrl; setWishCoverPreview(r.dataUrl); }
-    function toggleWishConditionSlider() { document.getElementById('wishSliderWrap').classList.toggle('hidden', document.getElementById('wishAnyCondition').checked); onWishSliderChange(); }
-    function onWishSliderChange() { const p = Number(document.getElementById('wishCondSlider').value); document.getElementById('wishCondPctText').textContent = `${p}%`; document.getElementById('wishCondGradeText').textContent = gradeCondition(p); }
-
-    async function submitAddWishlist(e) {
-      e.preventDefault();
-      const title = document.getElementById('wishTitle').value.trim();
-      let coverUrl = wishApiCover;
-      if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
-      if (!coverUrl) return showToast('กรุณาระบุรูปปก หรือค้นหา ISBN เพื่อดึงรูปจาก API', 'warn');
-      const anyCond = document.getElementById('wishAnyCondition').checked;
-      const rec = {
-        user_id: state.user.id,
-        isbn_target: normIsbn(document.getElementById('wishIsbn').value),
-        title_target: title,
-        author: document.getElementById('wishAuthor').value.trim(),
-        publisher: document.getElementById('wishPublisher').value.trim(),
-        cover_image: coverUrl,
-        min_condition_percent: anyCond ? null : Number(document.getElementById('wishCondSlider').value),
-        preferred_zones: [...wishZones],
-        notes: document.getElementById('wishNotes').value.trim()
-      };
-      const btn = document.getElementById('submitWishBtn'); const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-      try {
-        if (state.live && state.supabase) {
-          let payload = { ...rec };
-          let { data, error } = await state.supabase.from('wishlist').insert(payload).select('*').single();
-          if (error && /schema cache|column/i.test(error.message || '')) {
-            for (const k of ['author', 'publisher', 'cover_image', 'min_condition_percent', 'preferred_zones', 'notes']) {
-              if (new RegExp(`['"]?${k}['"]?`, 'i').test(error.message || '')) delete payload[k];
-            }
-            const retry = await state.supabase.from('wishlist').insert(payload).select('*').single();
-            data = retry.data; error = retry.error;
-          }
-          if (error) {
-            if (/permission denied/i.test(error.message || '')) {
-              throw new Error('ติดสิทธิ์ RLS ของตาราง wishlist (permission denied) — กรุณารัน SQL แก้ RLS หรือเข้าสู่ระบบในเมนูตั้งค่า');
-            }
-            throw error;
-          }
-          state.wishlist.unshift(data);
-        } else { state.wishlist.unshift({ id: `w-${Date.now()}`, ...rec }); saveDemoDb(); }
-        resetWishlistForm(false);
-        closeModal('wishlistModal'); renderAll(); showToast('เพิ่มเข้า Wishlist แล้ว', 'success');
-      } catch (err) { showToast(err.message || 'บันทึกไม่สำเร็จ', 'error', 4500); }
-      finally { btn.disabled = false; btn.innerHTML = orig; refreshIcons(); }
-    }
-    async function deleteWishlist(id) { if (state.live && state.supabase) await state.supabase.from('wishlist').delete().eq('id', id); state.wishlist = state.wishlist.filter(w => w.id !== id); saveDemoDb(); renderAll(); }
-    function renderWishlist() {
-      const myWish = state.wishlist.filter(w => w.user_id === state.user?.id);
-      const others = state.books.filter(b => b.status === 'Available' && b.owner_id !== state.user?.id);
-      let totalMatches = 0;
-      document.getElementById('wishTotalCount').textContent = String(myWish.length);
-      document.getElementById('wishlistContainer').innerHTML = myWish.length ? myWish.map(item => {
-        const matches = normIsbn(item.isbn_target) ? others.filter(b => normIsbn(b.isbn) === normIsbn(item.isbn_target) && (item.min_condition_percent == null || Number(b.condition_percent || 95) >= Number(item.min_condition_percent))) : [];
-        totalMatches += matches.length;
-        const zones = Array.isArray(item.preferred_zones) ? item.preferred_zones : [];
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3 flex gap-3"><div class="w-14 h-20 rounded-xl overflow-hidden shrink-0 bg-cream">${renderCoverHtml(item, 'h-20')}</div><div class="flex-1 min-w-0 space-y-1"><div class="flex justify-between gap-2"><h3 class="text-sm font-bold text-ink truncate">${escapeHtml(item.title_target)}</h3><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-[11px] text-ink-muted">${escapeHtml(item.author || '-')} • ${escapeHtml(item.publisher || '-')}</p><p class="text-[10px] text-sage-dark font-semibold">สภาพ: ${item.min_condition_percent != null ? `≥ ${item.min_condition_percent}%` : 'รับทุกสภาพ'}</p>${zones.length ? `<div class="flex flex-wrap gap-1">${zones.map(z => `<span class="px-1.5 py-0.5 rounded-full text-[9px] bg-terra-light text-terra-dark">${escapeHtml(z)}</span>`).join('')}</div>` : ''}${matches.length ? matches.map(b => `<button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="w-full bg-sage-light rounded-lg px-2 py-1 text-left text-[11px] font-bold text-sage-dark flex justify-between"><span>จับคู่เจอ: ${escapeHtml(b.title)}</span><span>ดู</span></button>`).join('') : ''}</div></div>`;
-      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีรายการอยากได้</div>`;
-      document.getElementById('wishMatchCount').textContent = `จับคู่เจอ ${totalMatches} เล่ม`; refreshIcons();
-    }
-
-    // Requests
-    function renderRequests() {
-      const myEmail = String(state.user?.email || '').toLowerCase();
-      const incoming = state.swapRequests.filter(r => String(r.target_owner_email || '').toLowerCase() === myEmail);
-      const outgoing = state.swapRequests.filter(r => String(r.requester_email || '').toLowerCase() === myEmail);
-      const activeIn = state.reqSubTab === 'incoming';
-      document.getElementById('tabIncomingBtn').className = `py-2 rounded-xl text-xs font-semibold ${activeIn ? 'bg-terra text-white' : 'text-ink-muted'}`;
-      document.getElementById('tabOutgoingBtn').className = `py-2 rounded-xl text-xs font-semibold ${!activeIn ? 'bg-terra text-white' : 'text-ink-muted'}`;
-      document.getElementById('incomingBadge').textContent = String(incoming.length); document.getElementById('outgoingBadge').textContent = String(outgoing.length);
-      const list = activeIn ? incoming : outgoing;
-      document.getElementById('requestsContainer').innerHTML = list.length ? list.map(req => {
-        const target = state.books.find(b => b.id === req.target_book_id) || { title: 'ไม่พบหนังสือ', status: '-' };
-        const thread = state.chatThreads.find(t => t.book_id === req.target_book_id && (t.buyer_id === state.user?.id || t.seller_id === state.user?.id));
-        const intent = req.intent || req.request_type || req.reqeust_type || 'swap';
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-3"><div class="flex justify-between text-xs font-bold"><span>${intent === 'buy' ? `ขอซื้อ ฿${Number(req.offer_price || 0).toLocaleString()}` : 'ขอแลก'}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(req.deal_status || 'Pending')}</span></div><p class="text-xs font-semibold text-ink">${escapeHtml(target.title)}</p><div class="flex gap-2">${thread ? `<button type="button" onclick="openChatThread('${escapeHtml(thread.id)}')" class="flex-1 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">เปิดแชท</button>` : ''}${activeIn && (req.deal_status || 'Pending') === 'Pending' ? `<button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Accepted')" class="flex-1 py-2 rounded-xl bg-sage text-white text-xs font-bold">ยอมรับ</button><button type="button" onclick="decideSwapRequest('${escapeHtml(req.id)}','Rejected')" class="px-3 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-bold">ปฏิเสธ</button>` : ''}</div></div>`;
-      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีคำขอ</div>`;
-      refreshIcons();
-    }
-    async function decideSwapRequest(requestId, decision) {
-      const req = state.swapRequests.find(r => r.id === requestId); if (!req) return;
-      if (state.live) { const res = await apiFetch(`/api/swap-requests/${encodeURIComponent(requestId)}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actor_id: state.user.id, decision }) }); if (!res.ok) return showToast('อัปเดตไม่สำเร็จ', 'error'); await loadLiveData(); }
-      else { req.deal_status = decision; if (decision === 'Accepted') { const ids = [req.target_book_id, req.offered_book_id].filter(Boolean); state.books.forEach(b => { if (ids.includes(b.id)) b.status = 'Reserved'; }); } saveDemoDb(); }
-      renderAll(); showToast(decision === 'Accepted' ? 'ยอมรับแล้ว' : 'ปฏิเสธแล้ว', 'success');
-    }
-
-    // Profile
-    function renderProfile() {
-      const u = state.user || {};
-      const myBooks = state.books.filter(b => b.owner_id === u.id || (u.email && String(b.owner_email || '').toLowerCase() === String(u.email).toLowerCase()));
-      document.getElementById('profileCard').innerHTML = `
-        <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="onAvatarPicked(event)" />
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="document.getElementById('avatarFileInput').click()" class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-sage-border bg-sage-light shrink-0">
-            ${u.avatar_url ? `<img src="${escapeHtml(safeImgUrl(u.avatar_url))}" class="w-full h-full object-cover" />` : `<span class="text-xl font-bold text-sage-dark">${escapeHtml((u.display_name || 'U').slice(0, 1))}</span>`}
-            <span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] py-0.5">เปลี่ยน</span>
-          </button>
-          <div class="flex-1 min-w-0"><h2 class="text-base font-bold text-ink truncate">${escapeHtml(u.display_name || '-')}</h2><p class="text-xs text-ink-soft truncate">${escapeHtml(u.email || '-')}</p><p class="text-[11px] text-ink-muted mt-0.5">${escapeHtml(u.zone_location || '-')} • LINE: ${escapeHtml(u.contact_line || '-')}</p></div>
-          <button type="button" onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold">แก้ไข</button>
-        </div>`;
-      document.getElementById('myBooksCount').textContent = `${myBooks.length} เล่ม`;
-      document.getElementById('myBooksContainer').innerHTML = myBooks.length ? myBooks.map(b => `
-        <div class="bg-white rounded-2xl border border-cream-line p-3 space-y-2">
-          <div class="flex items-center gap-3" onclick="openBookDetail('${escapeHtml(b.id)}')">
-            <div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b, 'h-16')}</div>
-            <div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><p class="text-[10px] text-ink-muted">${escapeHtml(b.status)} • 👁 ${Number(b.view_count || 0)} ครั้ง</p></div>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-cream-line/70">
-            <button type="button" onclick="openBookDetail('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-cream text-[11px] font-semibold">รายละเอียด</button>
-            <button type="button" onclick="openEditBookModal('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-sage-light text-sage-dark text-[11px] font-semibold">แก้ไข</button>
-            <button type="button" onclick="cancelBookListing('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">ยกเลิกประกาศ</button>
-          </div>
-        </div>`).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-6 text-center text-xs text-ink-muted">ยังไม่มีหนังสือที่ลงประกาศ</div>`;
-      refreshIcons();
-    }
-
-    async function onAvatarPicked(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      const r = await compressFileToJpeg(file, 512, 0.85);
-      const url = await uploadBlobToStorage(r.blob, 'avatars');
-      state.user.avatar_url = url;
-      if (state.live && state.supabase) await state.supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, display_name: state.user.display_name, zone_location: state.user.zone_location, contact_line: state.user.contact_line, avatar_url: url, updated_at: new Date().toISOString() });
-      saveDemoDb(); renderProfile(); showToast('อัปเดตรูป Avatar แล้ว', 'success');
-    }
-    function openEditBookModal(id) {
-      const b = state.books.find(x => x.id === id); if (!b) return;
-      document.getElementById('editBookId').value = b.id; document.getElementById('editBookTitle').value = b.title;
-      document.getElementById('editBookListingType').value = b.listing_type || 'swap'; document.getElementById('editBookPrice').value = b.price ?? '';
-      document.getElementById('editBookZone').value = ZONE_OPTIONS.includes(b.zone_location) ? b.zone_location : ZONE_OPTIONS[1];
-      document.getElementById('editBookDesc').value = b.description || ''; openModal('editBookModal');
-    }
-    async function submitEditBook(e) {
-      e.preventDefault();
-      const id = document.getElementById('editBookId').value; const b = state.books.find(x => x.id === id); if (!b) return;
-      const upd = { title: document.getElementById('editBookTitle').value.trim(), listing_type: document.getElementById('editBookListingType').value, price: Number(document.getElementById('editBookPrice').value) || null, zone_location: document.getElementById('editBookZone').value, description: document.getElementById('editBookDesc').value.trim() };
-      if (state.live && state.supabase) await state.supabase.from('books').update(upd).eq('id', id);
-      Object.assign(b, upd); saveDemoDb(); closeModal('editBookModal'); renderAll(); showToast('แก้ไขประกาศแล้ว', 'success');
-    }
-    async function cancelBookListing(id) {
-      const b = state.books.find(x => x.id === id); if (!b) return;
-      if (state.live && state.supabase) await state.supabase.from('books').update({ status: 'Cancelled' }).eq('id', id);
-      b.status = 'Cancelled'; saveDemoDb(); renderAll(); showToast('ยกเลิกประกาศแล้ว', 'info');
-    }
-    function openEditProfileModal() { document.getElementById('editDisplayName').value = state.user?.display_name || ''; document.getElementById('editZone').value = ZONE_OPTIONS.includes(state.user?.zone_location) ? state.user.zone_location : ZONE_OPTIONS[1]; document.getElementById('editLine').value = state.user?.contact_line || ''; openModal('editProfileModal'); }
-    async function submitEditProfile(e) { e.preventDefault(); const upd = { display_name: document.getElementById('editDisplayName').value.trim(), zone_location: document.getElementById('editZone').value, contact_line: document.getElementById('editLine').value.trim() }; if (state.live && state.supabase) await state.supabase.from('profiles').upsert({ id: state.user.id, email: state.user.email, avatar_url: state.user.avatar_url || '', ...upd, updated_at: new Date().toISOString() }); state.user = { ...state.user, ...upd }; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกโปรไฟล์แล้ว', 'success'); }
-
-        // Chat (Dual-Path Realtime: Broadcast + Postgres Changes)
-    const seenChatMessageIds = new Set();
-    let activeThreadBroadcastChannel = null;
-
     function rememberChatMessage(msg) {
       if (!msg) return false;
       if (msg.id && seenChatMessageIds.has(msg.id)) return false;
       if (msg.id) seenChatMessageIds.add(msg.id);
-      if (!state.chatMessages.some(m => m.id === msg.id)) {
-        state.chatMessages.push(msg);
-      }
+      if (!state.chatMessages.some(m => m.id === msg.id)) state.chatMessages.push(msg);
       return true;
     }
-
-    function formatChatTime(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    }
-
+    function formatChatTime(iso) { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
     function bindKeyboardViewportGuard() {
       const modal = document.getElementById('chatModal');
       const syncOffset = () => {
-        if (!modal || modal.classList.contains('hidden')) {
-          document.documentElement.style.setProperty('--kb-offset', '0px');
-          return;
-        }
+        if (!modal || modal.classList.contains('hidden')) { document.documentElement.style.setProperty('--kb-offset', '0px'); return; }
         const vv = window.visualViewport;
         const offset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
         document.documentElement.style.setProperty('--kb-offset', `${offset}px`);
-        const body = document.getElementById('chatBody');
-        if (body) body.scrollTop = body.scrollHeight;
+        const body = document.getElementById('chatBody'); if (body) body.scrollTop = body.scrollHeight;
       };
       window.visualViewport?.addEventListener('resize', syncOffset);
       window.visualViewport?.addEventListener('scroll', syncOffset);
@@ -1595,301 +875,431 @@ async function fetchSwapRequestsFromLive() {
       document.getElementById('chatInput')?.addEventListener('blur', () => setTimeout(syncOffset, 120));
       window.__syncChatKeyboard = syncOffset;
     }
-
     function ensureThreadBroadcast(threadId) {
       if (!threadId || !state.live || !state.supabase) return null;
       const topic = `pka-thread-${threadId}`;
-      if (activeThreadBroadcastChannel?.topic === `realtime:${topic}`) {
-        return activeThreadBroadcastChannel;
-      }
-      if (activeThreadBroadcastChannel) {
-        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
-        activeThreadBroadcastChannel = null;
-      }
-
-      const ch = state.supabase.channel(topic, {
-        config: { broadcast: { self: false } }
-      });
-
-      ch.on('broadcast', { event: 'new_message' }, ({ payload }) => {
-        const msg = payload?.message;
-        if (!msg || msg.thread_id !== activeChatThreadId) return;
-        rememberChatMessage(msg);
-        const th = state.chatThreads.find(t => t.id === msg.thread_id);
-        if (th) {
-          th.last_message = msg.body;
-          th.updated_at = msg.created_at || new Date().toISOString();
-        }
+      if (activeThreadBroadcastChannel?.topic === `realtime:${topic}`) return activeThreadBroadcastChannel;
+      if (activeThreadBroadcastChannel) { try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {} activeThreadBroadcastChannel = null; }
+      const ch = state.supabase.channel(topic, { config: { broadcast: { self: false } } });
+      ch.on('broadcast', { event: 'new_message' }, async ({ payload }) => {
+        const msg = payload?.message; if (!msg || msg.thread_id !== activeChatThreadId) return;
+        const isNew = rememberChatMessage(msg);
+        const th = state.chatThreads.find(t => t.id === msg.thread_id); if (th) { th.last_message = msg.body; th.updated_at = msg.created_at || new Date().toISOString(); }
         updateChatBadge();
-        if (!document.getElementById('chatModal').classList.contains('hidden')) {
-          markThreadMessagesRead(msg.thread_id, false);
-          renderChatModal();
-        }
+        if (isNew) await notifyIncomingChatMessage(msg);
+        if (!document.getElementById('chatModal')?.classList.contains('hidden')) { await markThreadMessagesRead(msg.thread_id, false); renderChatModal(); }
       });
-
       ch.on('broadcast', { event: 'messages_read' }, ({ payload }) => {
         const { threadId: tid, readAt, readerId } = payload || {};
         if (!tid || tid !== activeChatThreadId || readerId === state.user?.id) return;
-        state.chatMessages.forEach(m => {
-          if (m.thread_id === tid && m.sender_id === state.user?.id && !m.read_at) {
-            m.read_at = readAt || new Date().toISOString();
-          }
-        });
-        if (!document.getElementById('chatModal').classList.contains('hidden')) {
-          renderChatModal();
-        }
+        state.chatMessages.forEach(m => { if (m.thread_id === tid && m.sender_id === state.user?.id && !m.read_at) m.read_at = readAt || new Date().toISOString(); });
+        if (!document.getElementById('chatModal')?.classList.contains('hidden')) renderChatModal();
       });
-
-      ch.subscribe();
-      activeThreadBroadcastChannel = ch;
-      return ch;
+      ch.subscribe(); activeThreadBroadcastChannel = ch; return ch;
     }
-
     async function markThreadMessagesRead(threadId, broadcastReceipt = true) {
       if (!threadId || !state.user?.id) return;
       const nowIso = new Date().toISOString();
-      const unreadIds = state.chatMessages
-        .filter(m => m.thread_id === threadId && m.sender_id !== state.user.id && !m.read_at)
-        .map(m => m.id);
+      const unreadIds = state.chatMessages.filter(m => m.thread_id === threadId && m.sender_id !== state.user.id && !m.read_at).map(m => m.id);
       if (!unreadIds.length) return;
-
-      state.chatMessages.forEach(m => {
-        if (unreadIds.includes(m.id)) m.read_at = nowIso;
-      });
-
+      state.chatMessages.forEach(m => { if (unreadIds.includes(m.id)) m.read_at = nowIso; });
       if (state.live && state.supabase) {
-        const { error } = await state.supabase
-          .from('chat_messages')
-          .update({ read_at: nowIso })
-          .in('id', unreadIds);
-        if (error) console.warn('markThreadMessagesRead error:', error.message);
-
-        if (broadcastReceipt) {
-          ensureThreadBroadcast(threadId)?.send({
-            type: 'broadcast',
-            event: 'messages_read',
-            payload: { threadId, readAt: nowIso, readerId: state.user.id }
-          });
-        }
-      } else {
-        saveDemoDb();
-      }
+        await state.supabase.from('chat_messages').update({ read_at: nowIso }).in('id', unreadIds);
+        if (broadcastReceipt) ensureThreadBroadcast(threadId)?.send({ type: 'broadcast', event: 'messages_read', payload: { threadId, readAt: nowIso, readerId: state.user.id } });
+      } else saveDemoDb();
     }
-
     function subscribeChatRealtime() {
-      if (chatChannel) {
-        try { state.supabase.removeChannel(chatChannel); } catch {}
-        chatChannel = null;
-      }
+      if (chatChannel) { try { state.supabase.removeChannel(chatChannel); } catch {} chatChannel = null; }
       if (!state.live || !state.supabase) return;
-
       chatChannel = state.supabase.channel('pka-chat-rt')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (payload) => {
-          const msg = payload.new;
-          rememberChatMessage(msg);
-          const th = state.chatThreads.find(t => t.id === msg.thread_id);
-          if (th) {
-            th.last_message = msg.body;
-            th.updated_at = msg.created_at || new Date().toISOString();
-          }
+          const msg = payload.new; if (!msg) return;
+          const isNew = rememberChatMessage(msg);
+          const th = state.chatThreads.find(t => t.id === msg.thread_id); if (th) { th.last_message = msg.body; th.updated_at = msg.created_at || new Date().toISOString(); }
           updateChatBadge();
-          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
+          if (isNew) await notifyIncomingChatMessage(msg);
+          const isOpen = !document.getElementById('chatModal')?.classList.contains('hidden');
           if (isOpen && activeChatThreadId === msg.thread_id) {
-            if (msg.sender_id !== state.user?.id) {
-              await markThreadMessagesRead(msg.thread_id);
-            }
+            if (msg.sender_id !== state.user?.id) await markThreadMessagesRead(msg.thread_id, false);
             renderChatModal();
           }
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, (payload) => {
-          const updated = payload.new;
+          const updated = payload.new; if (!updated?.id) return;
           const idx = state.chatMessages.findIndex(m => m.id === updated.id);
-          if (idx >= 0) {
-            state.chatMessages[idx] = { ...state.chatMessages[idx], ...updated };
-          }
-          const isOpen = !document.getElementById('chatModal').classList.contains('hidden');
-          if (isOpen && activeChatThreadId === updated.thread_id) {
-            renderChatModal();
-          }
+          if (idx >= 0) state.chatMessages[idx] = { ...state.chatMessages[idx], ...updated };
+          if (!document.getElementById('chatModal')?.classList.contains('hidden') && activeChatThreadId === updated.thread_id) renderChatModal();
         })
-        .subscribe((status) => {
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            showToast('การเชื่อมต่อแชท Real-Time ขัดข้อง กดรีเฟรชเพื่อซิงก์', 'warn', 2500);
+        .subscribe();
+      if (activeChatThreadId) ensureThreadBroadcast(activeChatThreadId);
+    }
+    function subscribeBooksCatalogRealtime() {
+      if (booksRealtimeChannel) { try { state.supabase.removeChannel(booksRealtimeChannel); } catch {} booksRealtimeChannel = null; }
+      if (!state.live || !state.supabase) return;
+      booksRealtimeChannel = state.supabase.channel('pka-books-rt')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'books' }, (payload) => {
+          const row = payload.new || payload.old; if (!row?.id) return;
+          if (payload.eventType === 'DELETE') state.books = state.books.filter(b => b.id !== row.id);
+          else {
+            const idx = state.books.findIndex(b => b.id === row.id);
+            if (idx >= 0) state.books[idx] = { ...state.books[idx], ...payload.new };
+            else state.books.unshift(payload.new);
           }
-        });
-
-      if (activeChatThreadId) {
-        ensureThreadBroadcast(activeChatThreadId);
+          renderHome();
+          if (!document.getElementById('chatModal')?.classList.contains('hidden') && activeChatThreadId) renderChatTradeToolbar();
+        })
+        .subscribe();
+    }
+    async function openBookInquiryChat(bookId, initialIntent = 'inquiry') {
+      unlockChatAudio();
+      const book = state.books.find(b => b.id === bookId), uid = state.user?.id;
+      if (!book || !uid) return;
+      const ownerId = book.owner_id || book.seller_id || book.user_id;
+      if (ownerId === uid) return showToast('นี่คือหนังสือของคุณเอง', 'info', 2500);
+      let thread = state.chatThreads.find(t => t.book_id === bookId && t.buyer_id === uid && t.seller_id === ownerId);
+      if (!thread) {
+        const rec = { book_id: bookId, buyer_id: uid, seller_id: ownerId, intent: initialIntent, status: 'open', offered_price: null, offered_book_ids: [], last_message: 'เริ่มสอบถามข้อมูลหนังสือ', updated_at: new Date().toISOString() };
+        if (state.live && state.supabase) {
+          const { data, error } = await state.supabase.from('chat_threads').insert(rec).select('*').single();
+          if (error) return showToast(`เปิดห้องแชทไม่สำเร็จ: ${error.message}`, 'error', 4000);
+          thread = data;
+        } else thread = { id: `th-${Date.now()}`, ...rec };
+        state.chatThreads.unshift(thread); saveDemoDb();
+      }
+      tradeOfferMode = (initialIntent === 'buy' || initialIntent === 'swap') ? initialIntent : null;
+      await openChatThread(thread.id);
+    }
+    async function applyBookAndTradeStatus(bookId, nextBookStatus, requestId = null, nextReqStatus = null, intent = null) {
+      const book = state.books.find(b => b.id === bookId); if (book) book.status = nextBookStatus;
+      if (requestId) {
+        const req = (state.swapRequests || []).find(r => r.id === requestId);
+        if (req && nextReqStatus) req.status = nextReqStatus;
+        if (nextBookStatus === 'reserved' && req) {
+          (state.swapRequests || []).forEach(r => { if (r.book_id === bookId && r.id !== requestId && r.status === 'pending') r.status = 'rejected'; });
+          if (req.intent === 'swap' && Array.isArray(req.offered_book_ids)) {
+            for (const oid of req.offered_book_ids) { const ob = state.books.find(b => b.id === oid); if (ob) ob.status = 'reserved'; if (state.live && state.supabase) await state.supabase.from('books').update({ status: 'reserved' }).eq('id', oid); }
+          }
+        }
+        if (nextBookStatus === 'completed' && req && req.intent === 'swap' && Array.isArray(req.offered_book_ids)) {
+          for (const oid of req.offered_book_ids) { const ob = state.books.find(b => b.id === oid); if (ob) ob.status = 'completed'; if (state.live && state.supabase) await state.supabase.from('books').update({ status: 'completed' }).eq('id', oid); }
+        }
+      }
+      if (state.live && state.supabase) {
+        await state.supabase.from('books').update({ status: nextBookStatus }).eq('id', bookId);
+        if (requestId && nextReqStatus) {
+          await state.supabase.from('swap_requests').update({ status: nextReqStatus, updated_at: new Date().toISOString() }).eq('id', requestId);
+          if (nextBookStatus === 'reserved') await state.supabase.from('swap_requests').update({ status: 'rejected', updated_at: new Date().toISOString() }).eq('book_id', bookId).eq('status', 'pending').neq('id', requestId);
+        }
+      }
+      const th = state.chatThreads.find(t => t.book_id === bookId);
+      if (th) { th.status = nextBookStatus === 'completed' ? 'completed' : (nextBookStatus === 'reserved' ? 'reserved' : 'offered'); if (intent) th.intent = intent; }
+      saveDemoDb(); renderHome(); renderChatModal();
+    }
+    async function submitTradeOfferInChat(mode) {
+      const thread = state.chatThreads.find(t => t.id === activeChatThreadId); if (!thread || !state.user?.id) return;
+      const book = state.books.find(b => b.id === thread.book_id);
+      const ownerId = book?.owner_id || thread.seller_id;
+      let offerPrice = null; const offeredBookIds = Array.from(selectedSwapBookIds);
+      if (mode === 'buy') {
+        const raw = prompt('ระบุราคาที่ต้องการเสนอซื้อ (บาท):', book?.price || ''); if (raw === null) return;
+        offerPrice = Number(raw); if (!Number.isFinite(offerPrice) || offerPrice <= 0) return showToast('กรุณาระบุราคาให้ถูกต้อง', 'error', 3000);
+      } else if (mode === 'swap' && !offeredBookIds.length) return showToast('กรุณาเลือกหนังสืออย่างน้อย 1 เล่มจากคลังเพื่อเสนอแลก', 'warn', 3500);
+      let reqRec = { book_id: thread.book_id, requester_id: state.user.id, owner_id: ownerId, intent: mode, offer_price: offerPrice, offered_book_ids: offeredBookIds, status: 'pending', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      if (state.live && state.supabase) {
+        const { data, error } = await state.supabase.from('swap_requests').insert(reqRec).select('*').single();
+        if (error) return showToast(`ส่งข้อเสนอไม่สำเร็จ: ${error.message}`, 'error', 4000);
+        reqRec = data;
+      } else reqRec.id = `sr-${Date.now()}`;
+      state.swapRequests.push(reqRec);
+      if (book && normalizeBookStatus(book.status) === 'available') await applyBookAndTradeStatus(book.id, 'has_offers', null, null, mode);
+      const titles = offeredBookIds.map(id => state.books.find(b => b.id === id)?.title || id).join(', ');
+      await sendStructuredChatMessage(mode === 'buy' ? `[ข้อเสนอซื้อ] เสนอราคา ฿${offerPrice.toLocaleString('th-TH')}` : `[ข้อเสนอแลก] เสนอหนังสือ: ${titles}`, { meta: { kind: 'trade_offer', request_id: reqRec.id, intent: mode } });
+      if (mode === 'swap' && offeredBookIds.length && confirm('ต้องการเปิดห้องแชทจับคู่ใหม่สำหรับหนังสือที่คุณนำมาเสนอแลกด้วยหรือไม่?')) await openBookInquiryChat(offeredBookIds[0], 'swap');
+      tradeOfferMode = null; selectedSwapBookIds.clear(); renderChatModal();
+    }
+    async function acceptOrCompleteTrade(requestId, action) {
+      const req = (state.swapRequests || []).find(r => r.id === requestId); if (!req) return;
+      if (action === 'accept') {
+        await applyBookAndTradeStatus(req.book_id, 'reserved', req.id, 'accepted', req.intent);
+        await sendStructuredChatMessage(req.intent === 'buy' ? 'ตกลงราคาแล้ว — รอชำระเงิน/ส่งมอบ' : 'ตกลงแลกเปลี่ยนแล้ว — รอนัดรับ/จัดส่ง');
+      } else {
+        await applyBookAndTradeStatus(req.book_id, 'completed', req.id, 'completed', req.intent);
+        await sendStructuredChatMessage(req.intent === 'buy' ? 'ยืนยันรับหนังสือและชำระเงินเรียบร้อย' : 'ยืนยันการแลกเปลี่ยนเสร็จสมบูรณ์');
       }
     }
-
-    function openChatListModal() {
-      activeChatThreadId = null;
-      document.documentElement.style.setProperty('--kb-offset', '0px');
-      if (activeThreadBroadcastChannel) {
-        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
-        activeThreadBroadcastChannel = null;
+    function getVideoDurationSec(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.onloadedmetadata = () => { const d = Number(vid.duration || 0); URL.revokeObjectURL(url); resolve(d); };
+        vid.onerror = () => { URL.revokeObjectURL(url); reject(new Error('อ่านความยาววิดีโอไม่ได้')); };
+        vid.src = url;
+      });
+    }
+    async function handleChatMediaPicked(file) {
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/'), isImage = file.type.startsWith('image/');
+      if (!isImage && !isVideo) return showToast('รองรับเฉพาะรูปภาพหรือวิดีโอสั้น', 'error', 3000);
+      let durationSec = null;
+      if (isVideo) {
+        durationSec = await getVideoDurationSec(file);
+        if (durationSec > MAX_CHAT_VIDEO_SEC + 0.25) return showToast(`วิดีโอยาว ${durationSec.toFixed(1)} วิ — จำกัดไม่เกิน ${MAX_CHAT_VIDEO_SEC} วินาที`, 'error', 4500);
       }
-      openModal('chatModal');
+      pendingChatMedia = { file, mediaType: isVideo ? 'video' : 'image', durationSec, previewUrl: URL.createObjectURL(file) };
       renderChatModal();
     }
-
-    async function openChatThread(threadId) {
-      activeChatThreadId = threadId;
-      openModal('chatModal');
-      window.__syncChatKeyboard?.();
-      ensureThreadBroadcast(threadId);
-      await markThreadMessagesRead(threadId);
-      renderChatModal();
-    }
-
-    function closeChatModal() {
-      activeChatThreadId = null;
-      document.documentElement.style.setProperty('--kb-offset', '0px');
-      if (activeThreadBroadcastChannel) {
-        try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {}
-        activeThreadBroadcastChannel = null;
+    async function uploadPendingChatMedia(threadId) {
+      if (!pendingChatMedia) return null;
+      const { file, mediaType, durationSec } = pendingChatMedia;
+      if (state.live && state.supabase) {
+        const ext = (file.name.split('.').pop() || (mediaType === 'video' ? 'mp4' : 'jpg')).toLowerCase();
+        const path = `${threadId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error } = await state.supabase.storage.from(CHAT_MEDIA_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+        if (error) { showToast(`อัปโหลดสื่อไม่สำเร็จ: ${error.message}`, 'error', 4000); return null; }
+        return { media_url: state.supabase.storage.from(CHAT_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl, media_type: mediaType, media_duration_sec: durationSec };
       }
-      closeModal('chatModal');
+      return { media_url: pendingChatMedia.previewUrl, media_type: mediaType, media_duration_sec: durationSec };
     }
-
+    async function sendStructuredChatMessage(text, extra = {}) {
+      if (!activeChatThreadId || !state.user?.id) return;
+      const nowIso = new Date().toISOString();
+      const mediaPayload = pendingChatMedia ? await uploadPendingChatMedia(activeChatThreadId) : null;
+      if (pendingChatMedia && !mediaPayload) return;
+      const rec = {
+        thread_id: activeChatThreadId, sender_id: state.user.id, sender_email: state.user.email,
+        body: text || (mediaPayload?.media_type === 'video' ? 'วิดีโอสภาพหนังสือ' : 'รูปภาพสภาพหนังสือ'),
+        message_type: mediaPayload ? mediaPayload.media_type : (extra.meta?.kind || 'text'),
+        media_url: mediaPayload?.media_url || null, media_type: mediaPayload?.media_type || null,
+        media_duration_sec: mediaPayload?.media_duration_sec || null, meta: extra.meta || {}, read_at: null, created_at: nowIso
+      };
+      let savedMsg = null;
+      if (state.live && state.supabase) {
+        const { data, error } = await state.supabase.from('chat_messages').insert(rec).select('*').single();
+        if (error) return showToast(`ส่งข้อความไม่สำเร็จ: ${error.message}`, 'error', 4500);
+        savedMsg = data;
+        await state.supabase.from('chat_threads').update({ last_message: rec.body, updated_at: nowIso }).eq('id', activeChatThreadId);
+        ensureThreadBroadcast(activeChatThreadId)?.send({ type: 'broadcast', event: 'new_message', payload: { message: savedMsg } });
+      } else savedMsg = { id: `cm-${Date.now()}`, ...rec };
+      rememberChatMessage(savedMsg); pendingChatMedia = null;
+      const th = state.chatThreads.find(t => t.id === activeChatThreadId); if (th) { th.last_message = rec.body; th.updated_at = nowIso; }
+      saveDemoDb(); renderChatModal();
+    }
+    function ensureChatTradeUiMount() {
+      const form = document.getElementById('chatSendForm'); if (!form) return;
+      if (!document.getElementById('chatTradeBar')) {
+        const bar = document.createElement('div'); bar.id = 'chatTradeBar'; bar.className = 'px-3 py-2 bg-cream border-t border-cream-line space-y-2 text-xs';
+        form.parentNode.insertBefore(bar, form);
+      }
+      if (!document.getElementById('chatMediaInput')) {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.id = 'chatMediaInput'; inp.accept = 'image/*,video/mp4,video/webm,video/quicktime'; inp.className = 'hidden';
+        inp.onchange = (e) => handleChatMediaPicked(e.target.files?.[0]); form.appendChild(inp);
+        const attachBtn = document.createElement('button'); attachBtn.type = 'button'; attachBtn.textContent = 'สื่อ <=10s';
+        attachBtn.className = 'px-2.5 py-2 rounded-xl border border-cream-line bg-white text-[11px] shrink-0'; attachBtn.onclick = () => inp.click();
+        form.insertBefore(attachBtn, form.firstChild);
+      }
+    }
+    function renderChatTradeToolbar() {
+      ensureChatTradeUiMount();
+      const bar = document.getElementById('chatTradeBar'); if (!bar || !activeChatThreadId) return;
+      const thread = state.chatThreads.find(t => t.id === activeChatThreadId);
+      const book = state.books.find(b => b.id === thread?.book_id);
+      const uid = state.user?.id, isOwner = (book?.owner_id || thread?.seller_id) === uid;
+      const stNorm = normalizeBookStatus(book?.status), stMeta = BOOK_STATUS_META[stNorm] || BOOK_STATUS_META.available;
+      const latestReq = [...(state.swapRequests || [])].filter(r => r.book_id === thread?.book_id).sort((a,b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      const myInventory = state.books.filter(b => (b.owner_id || b.seller_id) === uid && b.id !== book?.id && normalizeBookStatus(b.status) !== 'completed');
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stMeta.badge}">${stMeta.label}</span>
+          <div class="flex items-center gap-1.5">
+            ${!isOwner && stNorm !== 'completed' ? `<button type="button" onclick="submitTradeOfferInChat('buy')" class="px-2.5 py-1 rounded-lg bg-sage text-white text-[11px]">เสนอราคา</button><button type="button" onclick="tradeOfferMode=tradeOfferMode==='swap'?null:'swap';renderChatTradeToolbar();" class="px-2.5 py-1 rounded-lg bg-terra text-white text-[11px]">เสนอแลกเล่ม</button>` : ''}
+            ${isOwner && latestReq && latestReq.status === 'pending' ? `<button type="button" onclick="acceptOrCompleteTrade('${latestReq.id}','accept')" class="px-2.5 py-1 rounded-lg bg-sage text-white text-[11px]">ตกลงข้อเสนอ</button>` : ''}
+            ${stNorm === 'reserved' && latestReq ? `<button type="button" onclick="acceptOrCompleteTrade('${latestReq.id}','complete')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px]">ยืนยันเสร็จสิ้น</button>` : ''}
+          </div>
+        </div>
+        ${tradeOfferMode === 'swap' ? `<div class="bg-white rounded-xl border border-cream-line p-2 space-y-1.5"><div class="text-[11px] font-bold">เลือกหนังสือในคลังของคุณ (อัปเดตสด):</div><div class="max-h-28 overflow-y-auto space-y-1">${myInventory.length ? myInventory.map(ob => `<label class="flex items-center gap-2 text-[11px]"><input type="checkbox" ${selectedSwapBookIds.has(ob.id)?'checked':''} onchange="selectedSwapBookIds[this.checked?'add':'delete']('${ob.id}')"><span class="truncate">${escapeHtml(ob.title)}</span></label>`).join('') : '<div class="text-[11px] text-ink-muted">ยังไม่มีเล่มอื่นในคลัง — เพิ่มเล่มใหม่แล้วระบบจะอัปเดตทันที</div>'}</div><button type="button" onclick="submitTradeOfferInChat('swap')" class="w-full py-1.5 rounded-lg bg-terra text-white text-[11px] font-bold">ส่งข้อเสนอแลก + เสนอเปิดแชทจับคู่</button></div>` : ''}
+        ${pendingChatMedia ? `<div class="flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5 border border-cream-line"><span class="truncate text-[11px]">พร้อมส่ง ${pendingChatMedia.mediaType === 'video' ? `วิดีโอ (${pendingChatMedia.durationSec?.toFixed(1)}s)` : 'รูปภาพ'}</span><button type="button" onclick="pendingChatMedia=null;renderChatModal();" class="text-terra text-[11px] font-bold">ยกเลิก</button></div>` : ''}
+      `;
+    }
+    function openChatListModal() { activeChatThreadId = null; document.documentElement.style.setProperty('--kb-offset','0px'); if (activeThreadBroadcastChannel) { try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {} activeThreadBroadcastChannel = null; } openModal('chatModal'); renderChatModal(); }
+    async function openChatThread(threadId) { activeChatThreadId = threadId; openModal('chatModal'); window.__syncChatKeyboard?.(); ensureThreadBroadcast(threadId); await markThreadMessagesRead(threadId); renderChatModal(); }
+    function closeChatModal() { activeChatThreadId = null; document.documentElement.style.setProperty('--kb-offset','0px'); if (activeThreadBroadcastChannel) { try { state.supabase.removeChannel(activeThreadBroadcastChannel); } catch {} activeThreadBroadcastChannel = null; } closeModal('chatModal'); }
     function renderChatModal() {
-      const uid = state.user?.id;
-      const body = document.getElementById('chatBody'), form = document.getElementById('chatSendForm'), back = document.getElementById('chatBackBtn');
+      const uid = state.user?.id, body = document.getElementById('chatBody'), form = document.getElementById('chatSendForm'), back = document.getElementById('chatBackBtn');
       if (!activeChatThreadId) {
-        document.documentElement.style.setProperty('--kb-offset', '0px');
-        back.classList.add('hidden'); form.classList.add('hidden');
+        document.documentElement.style.setProperty('--kb-offset','0px'); back.classList.add('hidden'); form.classList.add('hidden');
         document.getElementById('chatModalTitle').textContent = 'แชทภายในแอป';
         const threads = state.chatThreads.filter(t => t.buyer_id === uid || t.seller_id === uid);
         body.innerHTML = threads.length ? threads.map(t => {
           const book = state.books.find(b => b.id === t.book_id);
           const unread = state.chatMessages.filter(m => m.thread_id === t.id && m.sender_id !== uid && !m.read_at).length;
-          return `<button type="button" onclick="openChatThread('${escapeHtml(t.id)}')" class="w-full bg-white rounded-2xl border border-cream-line p-3 text-left space-y-1">
-            <div class="flex justify-between items-center text-xs font-bold">
-              <span>${escapeHtml(book?.title || 'หนังสือ')}</span>
-              <div class="flex items-center gap-1.5">
-                ${unread ? `<span class="px-1.5 py-0.5 rounded-full bg-terra text-white text-[9px]">${unread}</span>` : ''}
-                <span class="text-[10px] text-terra">${t.intent === 'buy' ? 'ขอซื้อ' : 'ขอแลก'}</span>
-              </div>
-            </div>
-            <div class="flex justify-between gap-2 text-[11px] text-ink-muted">
-              <span class="truncate">${escapeHtml(t.last_message || 'เริ่มสนทนา')}</span>
-              <span class="text-[10px] text-ink-soft shrink-0">${escapeHtml(formatChatTime(t.updated_at))}</span>
-            </div>
-          </button>`;
-        }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-ink-muted">ยังไม่มีห้องแชท — แชทจะเปิดเมื่อมีการขอแลกหรือขอซื้อ</div>`;
+          return `<button type="button" onclick="openChatThread('${escapeHtml(t.id)}')" class="w-full bg-white rounded-2xl border border-cream-line p-3 text-left space-y-1"><div class="flex justify-between items-center text-xs font-bold"><span>${escapeHtml(book?.title || 'หนังสือ')}</span><div class="flex items-center gap-1.5">${unread?`<span class="px-1.5 py-0.5 rounded-full bg-terra text-white text-[9px]">${unread}</span>`:''}<span class="text-[10px] text-terra">${t.intent==='buy'?'ขอซื้อ':(t.intent==='swap'?'ขอแลก':'สอบถาม')}</span></div></div><div class="flex justify-between gap-2 text-[11px] text-ink-muted"><span class="truncate">${escapeHtml(t.last_message||'เริ่มสนทนา')}</span><span class="text-[10px] text-ink-soft shrink-0">${escapeHtml(formatChatTime(t.updated_at))}</span></div></button>`;
+        }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs text-ink-muted">ยังไม่มีห้องแชท — เปิดแชทจากหน้าหนังสือเพื่อสอบถามหรือเจรจา</div>`;
         return;
       }
-      const thread = state.chatThreads.find(t => t.id === activeChatThreadId);
-      const book = state.books.find(b => b.id === thread?.book_id);
-      back.classList.remove('hidden'); form.classList.remove('hidden');
-      document.getElementById('chatModalTitle').textContent = book?.title || 'ห้องแชท';
+      const thread = state.chatThreads.find(t => t.id === activeChatThreadId), book = state.books.find(b => b.id === thread?.book_id);
+      back.classList.remove('hidden'); form.classList.remove('hidden'); document.getElementById('chatModalTitle').textContent = book?.title || 'ห้องแชท';
       const msgs = state.chatMessages.filter(m => m.thread_id === activeChatThreadId);
       body.innerHTML = msgs.map(m => {
-        const mine = m.sender_id === uid;
-        const statusText = mine ? (m.read_at ? 'อ่านแล้ว' : 'ส่งแล้ว') : '';
-        return `<div class="flex flex-col ${mine ? 'items-end' : 'items-start'} gap-0.5">
-          <div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-sage text-white' : 'bg-white border border-cream-line text-ink'}">${escapeHtml(m.body)}</div>
-          <div class="flex items-center gap-1.5 px-1 text-[10px] text-ink-soft">
-            <span>${escapeHtml(formatChatTime(m.created_at))}</span>
-            ${statusText ? `<span class="${m.read_at ? 'text-sage-dark font-semibold' : ''}">${statusText}</span>` : ''}
-          </div>
-        </div>`;
+        const mine = m.sender_id === uid, statusText = mine ? (m.read_at ? 'อ่านแล้ว' : 'ส่งแล้ว') : '';
+        let mediaHtml = '';
+        if (m.media_url && isSafeMediaUrl(m.media_url)) {
+          const safeUrl = escapeHtml(m.media_url);
+          mediaHtml = m.media_type === 'video'
+            ? `<video src="${safeUrl}" controls playsinline preload="metadata" onloadedmetadata="const b=document.getElementById('chatBody');if(b)b.scrollTop=b.scrollHeight;" class="mb-1.5 max-h-56 w-full rounded-xl bg-black object-contain"></video>`
+            : `<img src="${safeUrl}" alt="สภาพหนังสือ" loading="lazy" onload="const b=document.getElementById('chatBody');if(b)b.scrollTop=b.scrollHeight;" class="mb-1.5 max-h-56 w-full rounded-xl object-cover">`;
+        }
+        return `<div class="flex flex-col ${mine?'items-end':'items-start'} gap-0.5"><div class="max-w-[80%] rounded-2xl px-3 py-2 text-xs ${mine?'bg-sage text-white':'bg-white border border-cream-line text-ink'}">${mediaHtml}<div>${escapeHtml(m.body||'')}</div></div><div class="flex items-center gap-1.5 px-1 text-[10px] text-ink-soft"><span>${escapeHtml(formatChatTime(m.created_at))}</span>${statusText?`<span class="${m.read_at?'text-sage-dark font-semibold':''}">${statusText}</span>`:''}</div></div>`;
       }).join('');
-      body.scrollTop = body.scrollHeight;
-      window.__syncChatKeyboard?.();
+      body.scrollTop = body.scrollHeight; window.__syncChatKeyboard?.(); renderChatTradeToolbar();
     }
-
     async function sendChatMessage(e) {
       e.preventDefault();
-      const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt || !activeChatThreadId) return;
+      const inp = document.getElementById('chatInput'), txt = (inp?.value || '').trim();
+      if (!activeChatThreadId || (!txt && !pendingChatMedia)) return;
+      await sendStructuredChatMessage(txt); if (inp) inp.value = '';
+    }
 
-      const nowIso = new Date().toISOString();
+    // Form / Wishlist / Profile / Scanner helpers
+    function getZoneBucket(t) { return t === 'wish' ? wishZones : selectedAddZones; }
+    function addSelectedZone(t='add') { addQuickZone(document.getElementById(t==='wish'?'wishZoneDropdown':'addZoneDropdown').value, t); }
+    function addQuickZone(z,t='add') { const b=getZoneBucket(t); if(!z||b.includes(z)) return; b.push(z); renderSelectedZones(t); if(t==='add') updateCompleteness(); }
+    function removeZone(i,t='add') { getZoneBucket(t).splice(i,1); renderSelectedZones(t); if(t==='add') updateCompleteness(); }
+    function renderSelectedZones(t='add') { const isW=t==='wish', b=isW?wishZones:selectedAddZones, badge=document.getElementById(isW?'wishZoneCountBadge':'addZoneCountBadge'), wrap=document.getElementById(isW?'wishZonesWrap':'selectedAddZonesWrap'); if(badge) badge.textContent=`${b.length} โซน`; if(wrap) wrap.innerHTML=b.map((z,i)=>`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">📍 ${escapeHtml(z)}<button type="button" onclick="removeZone(${i},'${t}')" class="font-bold">×</button></span>`).join(''); }
+    function toggleLanguageOther() { const o=document.getElementById('addLanguage').value==='other', inp=document.getElementById('addLanguageOther'); inp.classList.toggle('hidden',!o); if(!o) inp.value=''; updateCompleteness(); }
+    function onConditionSliderChange() { const p=Number(document.getElementById('addConditionSlider').value); document.getElementById('conditionPctLabel').textContent=`${p}%`; document.getElementById('conditionGradeText').textContent=`เกรด: ${gradeCondition(p)}`; updateCompleteness(); }
+    function addSelectedTag() { const t=document.getElementById('tagDropdown').value; if(!t||selectedTags.includes(t)||selectedTags.length>=5) return; selectedTags.push(t); renderSelectedTags(); updateCompleteness(); }
+    function removeSelectedTag(i) { selectedTags.splice(i,1); renderSelectedTags(); updateCompleteness(); }
+    function renderSelectedTags() { document.getElementById('tagCountBadge').textContent=`${selectedTags.length}/5 Tag`; document.getElementById('selectedTagsWrap').innerHTML=selectedTags.map((t,i)=>`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-sage-light text-sage-dark">#${escapeHtml(t)}<button type="button" onclick="removeSelectedTag(${i})" class="font-bold">×</button></span>`).join(''); }
+    function triggerNativeCamera(mode) { const i=document.getElementById(mode==='cover'?'nativeCoverCameraInput':'nativeConditionCameraInput'); i.value=''; i.click(); }
+    async function compressFileToJpeg(file, maxSide=1280, quality=0.85) {
+      return await new Promise((resolve, reject) => {
+        const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const s=Math.min(1,maxSide/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s)); c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>b?resolve({blob:b,dataUrl:c.toDataURL('image/jpeg',quality)}):reject(new Error('แปลงรูปไม่สำเร็จ')),'image/jpeg',quality); }; img.src=r.result; }; r.readAsDataURL(file);
+      });
+    }
+    async function onNativeCoverPicked(e) { const f=e.target.files?.[0]; if(!f) return; const r=await compressFileToJpeg(f); capturedCoverBlob=r.blob; capturedCoverDataUrl=r.dataUrl; document.getElementById('retakeCoverBtn').classList.remove('hidden'); document.getElementById('coverCapturedBadge').textContent='ถ่ายแล้ว'; document.getElementById('capturedCoverBox').innerHTML=`<img src="${r.dataUrl}" class="w-full h-full object-cover" />`; updateCompleteness(); }
+    async function onNativeConditionPicked(e) { const f=e.target.files?.[0]; if(!f||conditionCaptures.length>=5) return; conditionCaptures.push(await compressFileToJpeg(f)); renderConditionCaptures(); }
+    function clearCoverCapture() { capturedCoverBlob=null; capturedCoverDataUrl=''; document.getElementById('retakeCoverBtn').classList.add('hidden'); document.getElementById('coverCapturedBadge').textContent='รอถ่ายสด'; document.getElementById('capturedCoverBox').innerHTML=`<i data-lucide="camera" class="w-6 h-6 text-ink-soft"></i><span class="text-[9px] mt-1 text-ink-soft">ยังไม่ถ่าย</span>`; refreshIcons(); updateCompleteness(); }
+    function renderConditionCaptures() { const n=conditionCaptures.length, b=document.getElementById('conditionPhotosCount'); b.textContent=`${n}/5 รูป`; document.getElementById('conditionCamBtn').classList.toggle('hidden',n>=5); document.getElementById('conditionPhotosPreview').innerHTML=conditionCaptures.map((item,i)=>`<div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line"><img src="${item.dataUrl}" class="w-full h-full object-cover" /><button type="button" onclick="conditionCaptures.splice(${i},1);renderConditionCaptures();" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white text-[10px]">×</button></div>`).join(''); updateCompleteness(); }
+    function resetAddBookForm(notify=false) { document.getElementById('addBookForm').reset(); selectedTags=[]; selectedAddZones=[]; conditionCaptures=[]; clearCoverCapture(); toggleLanguageOther(); togglePriceInput(); renderSelectedTags(); renderSelectedZones('add'); renderConditionCaptures(); updateCompleteness(); if(notify) showToast('ล้างข้อมูลแล้ว','info',1500); }
+    function updateCompleteness() {
+      const ok = [!!document.getElementById('addTitle').value.trim(), selectedTags.length>=1, selectedAddZones.length>=1, !!capturedCoverBlob, conditionCaptures.length>=4].filter(Boolean).length;
+      const pct = Math.round((ok/5)*100);
+      document.getElementById('completenessScoreText').textContent=`${pct}%`; document.getElementById('completenessBar').style.width=`${pct}%`;
+    }
+    function togglePriceInput() { const c=document.querySelector('input[name="listingType"]:checked')?.value||'swap', need=c==='both'||c==='sell'; document.getElementById('priceFieldWrap').classList.toggle('hidden',!need); document.getElementById('addPrice').required=need; updateCompleteness(); }
+    async function uploadBlobToStorage(blob, folder) {
+      if (!state.live || !state.supabase) return await new Promise(res => { const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(blob); });
+      const path = `${state.user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const { error } = await state.supabase.storage.from('book-images').upload(path, blob, { upsert:false, contentType:'image/jpeg' });
+      if (error) throw error;
+      return state.supabase.storage.from('book-images').getPublicUrl(path).data.publicUrl;
+    }
+    async function submitAddBook(e) {
+      e.preventDefault();
+      const title = document.getElementById('addTitle').value.trim();
+      if (!title || !selectedTags.length || !selectedAddZones.length || !capturedCoverBlob || conditionCaptures.length < 4) return showToast('กรุณากรอกข้อมูลและถ่ายรูปให้ครบ', 'warn');
+      const condPct = Number(document.getElementById('addConditionSlider').value);
+      const listingType = document.querySelector('input[name="listingType"]:checked')?.value || 'swap';
+      const coverUrl = await uploadBlobToStorage(capturedCoverBlob, 'covers');
+      const condUrls = []; for (const it of conditionCaptures) condUrls.push(await uploadBlobToStorage(it.blob, 'conditions'));
       const rec = {
-        thread_id: activeChatThreadId,
-        sender_id: state.user.id,
-        sender_email: state.user.email,
-        body: txt,
-        message_type: 'text',
-        read_at: null,
-        created_at: nowIso
+        owner_id: state.user.id, owner_email: state.user.email, isbn: normIsbn(document.getElementById('addIsbn').value),
+        title, author: document.getElementById('addAuthor').value.trim() || 'ไม่ระบุผู้แต่ง', publisher: document.getElementById('addPublisher').value.trim(),
+        cover_image: coverUrl, condition_images: condUrls, description: document.getElementById('addDescription').value.trim(),
+        tags: [...selectedTags], language: document.getElementById('addLanguage').value, condition_percent: condPct,
+        condition_grade: toDbConditionGrade(condPct), cover_type: document.getElementById('addCoverType').value,
+        page_count: Number(document.getElementById('addPageCount').value) || null, listing_type: listingType,
+        price: listingType === 'swap' ? null : (Number(document.getElementById('addPrice').value) || null),
+        zone_location: selectedAddZones[0], zones: [...selectedAddZones], status: 'available', view_count: 0
       };
-
-      let savedMsg = null;
-      if (state.live && state.supabase) {
-        const { data, error } = await state.supabase
-          .from('chat_messages')
-          .insert(rec)
-          .select('*')
-          .single();
-
-        if (error) {
-          showToast(`ส่งข้อความไม่สำเร็จ: ${error.message}`, 'error', 4500);
-          console.error('chat_messages insert error:', error);
-          return;
-        }
-
-        savedMsg = data;
-        rememberChatMessage(savedMsg);
-
-        const { error: thErr } = await state.supabase
-          .from('chat_threads')
-          .update({ last_message: txt, updated_at: nowIso })
-          .eq('id', activeChatThreadId);
-        if (thErr) console.warn('chat_threads update error:', thErr.message);
-
-        ensureThreadBroadcast(activeChatThreadId)?.send({
-          type: 'broadcast',
-          event: 'new_message',
-          payload: { message: savedMsg || { id: `tmp-${Date.now()}`, ...rec } }
-        });
-      } else {
-        savedMsg = { id: `cm-${Date.now()}`, ...rec };
-        rememberChatMessage(savedMsg);
-      }
-
-      inp.value = '';
-      const th = state.chatThreads.find(t => t.id === activeChatThreadId);
-      if (th) { th.last_message = txt; th.updated_at = nowIso; }
-      saveDemoDb();
-      renderChatModal();
+      if (state.live && state.supabase) { const { data, error } = await state.supabase.from('books').insert(rec).select('*').single(); if (error) return showToast(error.message,'error'); state.books.unshift(data); }
+      else { state.books.unshift({ id:`b-${Date.now()}`, ...rec }); saveDemoDb(); }
+      resetAddBookForm(false); showToast('ลงประกาศเรียบร้อย!','success'); switchTab('home');
     }
+    async function lookupIsbnFor(target) {
+      const isbn = normIsbn(document.getElementById(target==='addBook'?'addIsbn':'wishIsbn').value); if (!isbn) return showToast('กรอก ISBN ก่อน','warn');
+      const res = await apiFetch(`/api/book/${encodeURIComponent(isbn)}`); const data = await res.json();
+      if (!data.found) return showToast('ไม่พบข้อมูล ISBN','warn');
+      if (target==='addBook') { document.getElementById('addTitle').value=data.title||''; document.getElementById('addAuthor').value=data.author||''; document.getElementById('addPublisher').value=data.publisher||''; updateCompleteness(); }
+      else { document.getElementById('wishTitle').value=data.title||''; document.getElementById('wishAuthor').value=data.author||''; wishApiCover=safeImgUrl(data.cover_image); if(wishApiCover) setWishCoverPreview(wishApiCover); }
+    }
+    function setWishCoverPreview(u) { const img=document.getElementById('wishCoverPreview'); img.src=u; img.classList.remove('hidden'); document.getElementById('wishCoverEmpty').classList.add('hidden'); }
+    async function onWishCoverPicked(e) { const f=e.target.files?.[0]; if(!f) return; const r=await compressFileToJpeg(f); wishCoverBlob=r.blob; wishCoverDataUrl=r.dataUrl; setWishCoverPreview(r.dataUrl); }
+    function resetWishlistForm() { document.getElementById('wishlistForm').reset(); wishCoverBlob=null; wishCoverDataUrl=''; wishApiCover=''; wishZones=[]; document.getElementById('wishCoverPreview').classList.add('hidden'); document.getElementById('wishCoverEmpty').classList.remove('hidden'); renderSelectedZones('wish'); }
+    function openAddWishlistModal() { resetWishlistForm(); openModal('wishlistModal'); }
+    function toggleWishConditionSlider() { document.getElementById('wishSliderWrap').classList.toggle('hidden', document.getElementById('wishAnyCondition').checked); }
+    function onWishSliderChange() { const p=Number(document.getElementById('wishCondSlider').value); document.getElementById('wishCondPctText').textContent=`${p}%`; document.getElementById('wishCondGradeText').textContent=gradeCondition(p); }
+    async function submitAddWishlist(e) {
+      e.preventDefault();
+      let coverUrl = wishApiCover; if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
+      const rec = { user_id: state.user.id, isbn_target: normIsbn(document.getElementById('wishIsbn').value), title_target: document.getElementById('wishTitle').value.trim(), author: document.getElementById('wishAuthor').value.trim(), publisher: document.getElementById('wishPublisher').value.trim(), cover_image: coverUrl, min_condition_percent: document.getElementById('wishAnyCondition').checked ? null : Number(document.getElementById('wishCondSlider').value), preferred_zones: [...wishZones], notes: document.getElementById('wishNotes').value.trim() };
+      if (state.live && state.supabase) { const { data, error } = await state.supabase.from('wishlist').insert(rec).select('*').single(); if (error) return showToast(error.message,'error'); state.wishlist.unshift(data); }
+      else { state.wishlist.unshift({ id:`w-${Date.now()}`, ...rec }); saveDemoDb(); }
+      closeModal('wishlistModal'); renderWishlist(); showToast('เพิ่มเข้า Wishlist แล้ว','success');
+    }
+    async function deleteWishlist(id) { if (state.live && state.supabase) await state.supabase.from('wishlist').delete().eq('id',id); state.wishlist=state.wishlist.filter(w=>w.id!==id); saveDemoDb(); renderWishlist(); }
+    function renderWishlist() {
+      const myWish = state.wishlist.filter(w => w.user_id === state.user?.id);
+      document.getElementById('wishTotalCount').textContent = String(myWish.length);
+      document.getElementById('wishlistContainer').innerHTML = myWish.length ? myWish.map(item => `<div class="bg-white rounded-2xl border border-cream-line p-3 flex gap-3"><div class="w-14 h-20 rounded-xl overflow-hidden shrink-0">${renderCoverHtml(item,'h-20')}</div><div class="flex-1 min-w-0"><div class="flex justify-between"><h3 class="text-sm font-bold truncate">${escapeHtml(item.title_target)}</h3><button type="button" onclick="deleteWishlist('${escapeHtml(item.id)}')" class="text-ink-soft"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-[11px] text-ink-muted">${escapeHtml(item.author||'-')}</p></div></div>`).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีรายการอยากได้</div>`;
+      refreshIcons();
+    }
+    function renderRequests() {
+      const uid = state.user?.id, activeIn = state.reqSubTab === 'incoming';
+      const incoming = (state.swapRequests || []).filter(r => r.owner_id === uid || r.target_owner_id === uid);
+      const outgoing = (state.swapRequests || []).filter(r => r.requester_id === uid);
+      document.getElementById('tabIncomingBtn').className = `py-2 rounded-xl text-xs font-semibold ${activeIn?'bg-terra text-white':'text-ink-muted'}`;
+      document.getElementById('tabOutgoingBtn').className = `py-2 rounded-xl text-xs font-semibold ${!activeIn?'bg-terra text-white':'text-ink-muted'}`;
+      document.getElementById('incomingBadge').textContent = String(incoming.length); document.getElementById('outgoingBadge').textContent = String(outgoing.length);
+      const list = activeIn ? incoming : outgoing;
+      document.getElementById('requestsContainer').innerHTML = list.length ? list.map(req => {
+        const target = state.books.find(b => b.id === req.book_id || b.id === req.target_book_id) || { title: 'หนังสือ' };
+        const thread = state.chatThreads.find(t => t.book_id === (req.book_id || req.target_book_id) && (t.buyer_id === uid || t.seller_id === uid));
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-2"><div class="flex justify-between text-xs font-bold"><span>${req.intent==='buy'?`ขอซื้อ ฿${Number(req.offer_price||0).toLocaleString()}`:'ขอแลก'}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(req.status||req.deal_status||'pending')}</span></div><p class="text-xs font-semibold">${escapeHtml(target.title)}</p>${thread?`<button type="button" onclick="openChatThread('${escapeHtml(thread.id)}')" class="w-full py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">เปิดห้องแชทเพื่อดำเนินการ</button>`:''}</div>`;
+      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-8 text-center text-xs text-ink-muted">ยังไม่มีคำขอ</div>`;
+    }
+    function renderProfile() {
+      const u = state.user || {};
+      const myBooks = state.books.filter(b => (b.owner_id || b.seller_id) === u.id);
+      document.getElementById('profileCard').innerHTML = `<div class="flex items-center gap-3"><div class="w-14 h-14 rounded-full bg-sage-light text-sage-dark font-bold flex items-center justify-center text-xl">${escapeHtml((u.display_name||'U').slice(0,1))}</div><div class="flex-1 min-w-0"><h2 class="text-base font-bold truncate">${escapeHtml(u.display_name||'-')}</h2><p class="text-xs text-ink-soft truncate">${escapeHtml(u.email||'-')}</p></div><button type="button" onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-cream border border-cream-line text-xs font-semibold">แก้ไข</button></div>`;
+      document.getElementById('myBooksCount').textContent = `${myBooks.length} เล่ม`;
+      document.getElementById('myBooksContainer').innerHTML = myBooks.length ? myBooks.map(b => {
+        const stMeta = BOOK_STATUS_META[normalizeBookStatus(b.status)] || BOOK_STATUS_META.available;
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3 space-y-2"><div class="flex items-center gap-3" onclick="openBookDetail('${escapeHtml(b.id)}')"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b,'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span></div></div><div class="grid grid-cols-2 gap-1.5"><button type="button" onclick="openEditBookModal('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-sage-light text-sage-dark text-[11px] font-semibold">แก้ไข</button><button type="button" onclick="cancelBookListing('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">พัก/ยกเลิก</button></div></div>`;
+      }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-6 text-center text-xs text-ink-muted">ยังไม่มีหนังสือที่ลงประกาศ</div>`;
+      refreshIcons();
+    }
+    function openEditBookModal(id) { const b=state.books.find(x=>x.id===id); if(!b) return; document.getElementById('editBookId').value=b.id; document.getElementById('editBookTitle').value=b.title; document.getElementById('editBookListingType').value=b.listing_type||'swap'; document.getElementById('editBookPrice').value=b.price??''; document.getElementById('editBookZone').value=ZONE_OPTIONS.includes(b.zone_location)?b.zone_location:ZONE_OPTIONS[1]; document.getElementById('editBookDesc').value=b.description||''; openModal('editBookModal'); }
+    async function submitEditBook(e) { e.preventDefault(); const id=document.getElementById('editBookId').value, b=state.books.find(x=>x.id===id); if(!b) return; const upd={ title:document.getElementById('editBookTitle').value.trim(), listing_type:document.getElementById('editBookListingType').value, price:Number(document.getElementById('editBookPrice').value)||null, zone_location:document.getElementById('editBookZone').value, description:document.getElementById('editBookDesc').value.trim() }; if(state.live&&state.supabase) await state.supabase.from('books').update(upd).eq('id',id); Object.assign(b,upd); saveDemoDb(); closeModal('editBookModal'); renderAll(); showToast('แก้ไขแล้ว','success'); }
+    async function cancelBookListing(id) { const b=state.books.find(x=>x.id===id); if(!b) return; if(state.live&&state.supabase) await state.supabase.from('books').update({status:'paused'}).eq('id',id); b.status='paused'; saveDemoDb(); renderAll(); showToast('พักประกาศแล้ว','info'); }
+    function openEditProfileModal() { document.getElementById('editDisplayName').value=state.user?.display_name||''; document.getElementById('editZone').value=ZONE_OPTIONS.includes(state.user?.zone_location)?state.user.zone_location:ZONE_OPTIONS[1]; document.getElementById('editLine').value=state.user?.contact_line||''; openModal('editProfileModal'); }
+    async function submitEditProfile(e) { e.preventDefault(); const upd={ display_name:document.getElementById('editDisplayName').value.trim(), zone_location:document.getElementById('editZone').value, contact_line:document.getElementById('editLine').value.trim() }; if(state.live&&state.supabase) await state.supabase.from('profiles').upsert({id:state.user.id,email:state.user.email,...upd,updated_at:new Date().toISOString()}); state.user={...state.user,...upd}; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกแล้ว','success'); }
 
-    // Settings & Scanner
-    function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value = state.config.supabaseUrl || ''; document.getElementById('cfgSupabaseAnon').value = state.config.supabaseAnonKey || ''; document.getElementById('cfgUserId').value = state.config.manualUserId || ''; document.getElementById('cfgUserEmail').value = state.config.manualUserEmail || ''; openModal('settingsModal'); }
-    async function testRenderHealth() { try { const r = await apiFetch('/health'); showToast(r.ok ? 'Render API ปกติ' : 'ผิดปกติ', r.ok ? 'success' : 'warn'); } catch { showToast('เรียก /health ไม่สำเร็จ', 'error'); } }
-    async function saveAndConnectSupabase() { state.config = { supabaseUrl: cleanSupabaseUrl(document.getElementById('cfgSupabaseUrl').value), supabaseAnonKey: document.getElementById('cfgSupabaseAnon').value.trim(), manualUserId: document.getElementById('cfgUserId').value.trim(), manualUserEmail: document.getElementById('cfgUserEmail').value.trim(), mode: 'live' }; saveConfig(); await initSupabaseFromConfig(false); closeModal('settingsModal'); }
-    function disconnectToDemo() { state.config.mode = 'demo'; saveConfig(); initSupabaseFromConfig(true); closeModal('settingsModal'); }
-    async function authSignIn() { await state.supabase.auth.signInWithPassword({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value }); await initSupabaseFromConfig(true); closeModal('settingsModal'); }
-    async function authSignUp() { await state.supabase.auth.signUp({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value }); showToast('สมัครสมาชิกแล้ว', 'success'); }
+    function openSettingsModal() { document.getElementById('cfgSupabaseUrl').value=state.config.supabaseUrl||''; document.getElementById('cfgSupabaseAnon').value=state.config.supabaseAnonKey||''; document.getElementById('cfgUserId').value=state.config.manualUserId||''; document.getElementById('cfgUserEmail').value=state.config.manualUserEmail||''; openModal('settingsModal'); }
+    async function testRenderHealth() { try { const r=await apiFetch('/health'); showToast(r.ok?'Render API ปกติ':'ผิดปกติ',r.ok?'success':'warn'); } catch { showToast('เรียก /health ไม่สำเร็จ','error'); } }
+    async function saveAndConnectSupabase() { state.config={ supabaseUrl:cleanSupabaseUrl(document.getElementById('cfgSupabaseUrl').value), supabaseAnonKey:document.getElementById('cfgSupabaseAnon').value.trim(), manualUserId:document.getElementById('cfgUserId').value.trim(), manualUserEmail:document.getElementById('cfgUserEmail').value.trim(), mode:'live' }; saveConfig(); await initSupabaseFromConfig(false); closeModal('settingsModal'); }
+    function disconnectToDemo() { state.config.mode='demo'; saveConfig(); initSupabaseFromConfig(true); closeModal('settingsModal'); }
+    async function authSignIn() { await state.supabase.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value}); await initSupabaseFromConfig(true); closeModal('settingsModal'); }
+    async function authSignUp() { await state.supabase.auth.signUp({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value}); showToast('สมัครสมาชิกแล้ว','success'); }
     async function authSignOut() { await state.supabase.auth.signOut(); await initSupabaseFromConfig(true); }
-
-    async function stopScannerSafely() { const inst = state.scannerInstance; state.scannerInstance = null; if (!inst) return; try { if (inst.isScanning) await inst.stop(); } catch {} try { await inst.clear(); } catch {} document.getElementById('scanner-reader').innerHTML = ''; }
+    async function stopScannerSafely() { const inst=state.scannerInstance; state.scannerInstance=null; if(!inst) return; try{if(inst.isScanning)await inst.stop();}catch{} try{await inst.clear();}catch{} document.getElementById('scanner-reader').innerHTML=''; }
     async function openBarcodeScanner(target) {
-      if (!window.Html5Qrcode) return showToast('โหลดกล้องสแกนไม่สำเร็จ', 'error');
-      scannerBusy = false; state.scannerTarget = target; openModal('scannerModal'); await stopScannerSafely();
-      try {
-        const inst = new Html5Qrcode('scanner-reader', false); state.scannerInstance = inst;
-        await inst.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 120 } }, async (txt) => {
-          if (scannerBusy) return; scannerBusy = true; const clean = normIsbn(txt); const tgt = state.scannerTarget; await closeBarcodeScanner();
-          if (tgt === 'addBook') { document.getElementById('addIsbn').value = clean; setTimeout(() => lookupIsbnFor('addBook'), 120); }
-          else if (tgt === 'wishlist') { document.getElementById('wishIsbn').value = clean; setTimeout(() => lookupIsbnFor('wishlist'), 120); }
-          else { document.getElementById('searchInput').value = clean; handleSearchInput(clean); }
-        }, () => {});
-      } catch { await stopScannerSafely(); closeModal('scannerModal'); showToast('เปิดกล้องสแกนไม่สำเร็จ', 'error'); }
+      if(!window.Html5Qrcode) return showToast('โหลดกล้องสแกนไม่สำเร็จ','error');
+      scannerBusy=false; state.scannerTarget=target; openModal('scannerModal'); await stopScannerSafely();
+      try { const inst=new Html5Qrcode('scanner-reader',false); state.scannerInstance=inst; await inst.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:120}},async(txt)=>{ if(scannerBusy)return; scannerBusy=true; const clean=normIsbn(txt),tgt=state.scannerTarget; await closeBarcodeScanner(); if(tgt==='addBook'){document.getElementById('addIsbn').value=clean;setTimeout(()=>lookupIsbnFor('addBook'),120);} else if(tgt==='wishlist'){document.getElementById('wishIsbn').value=clean;setTimeout(()=>lookupIsbnFor('wishlist'),120);} else{document.getElementById('searchInput').value=clean;handleSearchInput(clean);} },()=>{}); }
+      catch { await stopScannerSafely(); closeModal('scannerModal'); showToast('เปิดกล้องสแกนไม่สำเร็จ','error'); }
     }
-    async function closeBarcodeScanner() { closeModal('scannerModal'); await stopScannerSafely(); scannerBusy = false; }
+    async function closeBarcodeScanner() { closeModal('scannerModal'); await stopScannerSafely(); scannerBusy=false; }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-document.addEventListener('DOMContentLoaded', () => {
-  loadConfig();
-  populateStaticSelects();
-  bindKeyboardViewportGuard();
-  initSupabaseFromConfig(true);
-  switchTab('home');
-});
+    document.addEventListener('DOMContentLoaded', () => {
+      loadConfig();
+      populateStaticSelects();
+      bindKeyboardViewportGuard();
+      document.addEventListener('pointerdown', unlockChatAudio, { once: true });
+      initSupabaseFromConfig(true);
+      switchTab('home');
+    });
   </script>
 </body>
 </html>
