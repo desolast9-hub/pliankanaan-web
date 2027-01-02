@@ -189,6 +189,9 @@
                   <label class="text-xs font-semibold text-ink">รูปหน้าปกจริง (ถ่ายสด) <span class="text-red-600">*</span></label>
                   <span id="coverCapturedBadge" class="text-[10px] font-semibold text-ink-soft">รอถ่ายสด</span>
                 </div>
+                <p class="text-[11px] text-sage-dark bg-sage-light/60 border border-sage-border/70 rounded-lg px-2.5 py-1.5 leading-snug">
+                  <b>วิธีถ่ายหน้าปก:</b> วางหนังสือตรงๆ แนวตั้ง แสงสว่างชัดเจน ไม่มีเงามือบัง และเห็นขอบปกครบทั้ง 4 มุม
+                </p>
                 <div class="flex gap-2">
                   <button type="button" onclick="triggerNativeCamera('cover')"
                     class="flex-1 py-2 px-2.5 rounded-xl bg-terra text-white text-xs font-bold flex items-center justify-center gap-1.5">
@@ -266,6 +269,9 @@
                 <label class="text-xs font-semibold text-ink">รูปภาพสภาพหนังสือจริง (ถ่ายสด) <span class="text-red-600">*</span></label>
                 <span id="conditionPhotosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">0/5 รูป</span>
               </div>
+              <p class="text-[11px] text-amber-900 bg-amber-50/80 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                <b>แนะนำให้ถ่าย:</b> ปกหลัง, สันหนังสือ, ขอบกระดาษ/มุมหนังสือ และ<b>จุดที่มีตำหนิ</b> (เช่น รอยพับ คราบเหลือง รอยขีดเขียน) เพื่อให้ผู้ซื้อตัดสินใจได้ง่ายขึ้น
+              </p>
               <div id="conditionPhotosPreview" class="grid grid-cols-5 gap-1.5"></div>
               <button id="conditionCamBtn" type="button" onclick="triggerNativeCamera('condition')"
                 class="w-full py-2.5 rounded-xl border border-dashed border-sage bg-sage-light/70 text-sage-dark text-xs font-bold flex items-center justify-center gap-1.5">
@@ -528,9 +534,10 @@
         </div>
         <button type="button" onclick="closeChatModal()" class="w-9 h-9 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <!-- Easy Flow Guide Note -->
-      <div id="chatFlowGuide" class="hidden bg-sage-light/85 border-b border-sage-border px-3.5 py-2 text-xs text-sage-dark leading-relaxed shrink-0">
-        <span class="font-bold">ขั้นตอนซื้อขาย:</span> 1. สอบถาม/ขอดูรูปเพิ่ม → 2. กด <b>ซื้อราคานี้</b> หรือ <b>ต่อรองราคา</b> → 3. ผู้ขายกด <b>ตกลงขาย</b> → 4. นัดรับ/ส่งของแล้วกด <b>ยืนยันขายแล้ว</b> (หากไม่จบกด <b>ปิดดีลไม่สำเร็จ</b>)
+      <!-- 6-Step Flow Guide Note -->
+      <div id="chatFlowGuide" class="hidden bg-sage-light/90 border-b border-sage-border px-3.5 py-2 text-[11px] text-sage-dark leading-relaxed shrink-0">
+        <span class="font-bold">ขั้นตอนซื้อขาย:</span>
+        1. ผู้ซื้อสอบถาม → 2. กด <b>ซื้อราคานี้/ต่อรองราคา</b> → 3. ผู้ขาย <b>ตกลงขาย</b> → 4. ผู้ขาย <b>ยืนยันรับเงินและส่งมอบ</b> → 5. ผู้ซื้อ <b>ยืนยันรับสินค้า</b> → 6. <b>ให้คะแนนรีวิวกันเอง</b>
       </div>
       <div id="chatBody" class="flex-1 overflow-y-auto p-3.5 space-y-3"></div>
       <form id="chatSendForm" onsubmit="sendChatMessage(event)" class="hidden bg-white border-t border-cream-line p-3 flex items-center gap-2 shrink-0">
@@ -588,10 +595,18 @@
     const BOOK_STATUS_META = {
       available:  { label: 'ว่าง / พร้อมขาย',       badge: 'bg-emerald-700 text-white border border-emerald-800 shadow-sm' },
       has_offers: { label: 'มีคนสนใจ/ต่อรองราคา',  badge: 'bg-amber-600 text-white border border-amber-700 shadow-sm' },
-      reserved:   { label: 'ตกลงขายแล้ว / รอส่งมอบ', badge: 'bg-terra text-white border border-terra-dark shadow-sm' },
+      reserved:   { label: 'ตกลงขาย / รอส่งมอบ',   badge: 'bg-terra text-white border border-terra-dark shadow-sm' },
       sold:       { label: 'ขายแล้ว',              badge: 'bg-slate-700 text-white border border-slate-800 shadow-sm' },
       paused:     { label: 'พักประกาศ',            badge: 'bg-stone-600 text-white border border-stone-700 shadow-sm' },
       cancelled:  { label: 'ยกเลิกประกาศ',          badge: 'bg-red-700 text-white border border-red-800 shadow-sm' }
+    };
+    const ORDER_STATUS_LABELS = {
+      pending: 'รอยืนยัน',
+      accepted: 'ผู้ขายตกลงขายแล้ว',
+      shipped: 'ส่งมอบแล้ว / รอผู้ซื้อยืนยันรับ',
+      completed: 'เสร็จสมบูรณ์ (ขายแล้ว)',
+      rejected: 'ปฏิเสธ',
+      cancelled: 'ปิดดีลไม่สำเร็จ'
     };
     const STORAGE_CFG = 'pka_config_v1';
     const STORAGE_DEMO = 'pka_demo_db_sales_v2';
@@ -599,7 +614,7 @@
     let capturedCoverBlob = null, capturedCoverDataUrl = '', apiCoverRefUrl = '';
     let conditionCaptures = [], selectedTags = [], selectedAddZones = [];
     let wishCoverDataUrl = '', wishCoverBlob = null, wishApiCover = '', wishZones = [];
-    let activeChatThreadId = null, chatChannel = null, activeThreadBroadcastChannel = null, booksRealtimeChannel = null;
+    let activeChatThreadId = null, chatChannel = null, activeThreadBroadcastChannel = null, booksRealtimeChannel = null, ordersRealtimeChannel = null;
     let audioCtx = null, pendingChatMedia = null, scannerBusy = false, selectedRatingScore = 5;
     const seenChatMessageIds = new Set();
 
@@ -661,7 +676,6 @@
       try { return await fetch(`${RENDER_API_BASE}${path}`, { ...options, signal: controller.signal }); }
       finally { clearTimeout(t1); }
     }
-    // Full rectangular cover (object-contain so entire book cover is visible)
     function renderCoverHtml(book, containerClass = 'aspect-[2/3]') {
       const url = safeImgUrl(book?.cover_image);
       const title = escapeHtml(book?.title || book?.title_target || 'Book');
@@ -733,6 +747,7 @@
         if (meProf) state.user = { ...state.user, ...meProf };
         subscribeChatRealtime();
         subscribeBooksCatalogRealtime();
+        subscribeOrdersRealtime();
         updateStatusPill(); renderAll();
         if (!silent) showToast('เชื่อมต่อ Supabase แล้ว', 'success');
       } catch (err) {
@@ -804,7 +819,7 @@
     function renderAll() { renderNavBadges(); updateChatBadge(); renderZoneChips(); renderCategoryChips(); renderHome(); renderWishlist(); renderRequests(); renderProfile(); refreshIcons(); }
     function renderNavBadges() {
       const uid = state.user?.id;
-      const n = (state.orders || []).filter(o => o.seller_id === uid && o.status === 'pending').length;
+      const n = (state.orders || []).filter(o => (o.seller_id === uid && o.status === 'pending') || (o.buyer_id === uid && o.status === 'shipped')).length;
       const dot = document.getElementById('navReqDot'); dot.textContent = String(n); dot.classList.toggle('hidden', n === 0); dot.classList.toggle('flex', n > 0);
     }
     function updateChatBadge() {
@@ -856,13 +871,13 @@
         const isMatch = wishSet.has(normIsbn(book.isbn)) && (book.owner_id || book.seller_id) !== state.user?.id;
         const zones = getBookZones(book);
         const postedDate = formatThaiDate(book.created_at);
+        const extraCount = Array.isArray(book.condition_images) ? book.condition_images.filter(u => safeImgUrl(u)).length : 0;
         return `<article onclick="openBookDetail('${escapeHtml(book.id)}')" class="bg-white rounded-2xl border border-cream-line overflow-hidden shadow-sm active:scale-[0.98] transition cursor-pointer flex flex-col">
-          <!-- Full rectangular cover with no overlapping status text -->
           <div class="relative bg-stone-100 border-b border-cream-line">
             ${renderCoverHtml(book, 'aspect-[2/3]')}
             ${isMatch ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-terra text-white flex items-center justify-center shadow"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
+            ${extraCount > 0 ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-white text-[9px] font-semibold">+${extraCount} รูป</span>` : ''}
           </div>
-          <!-- Dedicated status & price strip below cover (high contrast, never blends with cover) -->
           <div class="px-2.5 pt-2 flex items-center justify-between gap-1 flex-wrap">
             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span>
             ${renderPriceBadge(book)}
@@ -898,6 +913,8 @@
       const stMeta = BOOK_STATUS_META[stNorm] || BOOK_STATUS_META.available;
       const zones = getBookZones(book);
       const tags = Array.isArray(book.tags) ? book.tags : [];
+      const condImages = (Array.isArray(book.condition_images) ? book.condition_images : []).map(u => safeImgUrl(u)).filter(Boolean);
+
       document.getElementById('bookDetailContent').innerHTML = `
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
         <div class="flex justify-between items-start gap-2 mb-3">
@@ -918,6 +935,17 @@
             </div>
           </div>
         </div>
+        ${condImages.length ? `
+          <div class="mt-3 bg-white rounded-2xl border border-cream-line p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-ink flex items-center gap-1.5"><i data-lucide="images" class="w-3.5 h-3.5 text-sage"></i>รูปภาพสภาพหนังสือเพิ่มเติม (${condImages.length} รูป)</h4>
+              <span class="text-[10px] text-ink-soft">แตะที่รูปเพื่อขยาย</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${condImages.map((u, idx) => `<button type="button" onclick="openLightbox('${escapeHtml(u)}')" class="aspect-square rounded-xl overflow-hidden border border-cream-line bg-stone-100 active:scale-95 transition"><img src="${escapeHtml(u)}" alt="สภาพหนังสือ ${idx+1}" loading="lazy" class="w-full h-full object-cover" /></button>`).join('')}
+            </div>
+          </div>
+        ` : `<div class="mt-3 bg-white rounded-2xl border border-cream-line px-3 py-2.5 text-[11px] text-ink-soft text-center">ยังไม่มีรูปภาพสภาพหนังสือเพิ่มเติม</div>`}
         ${book.description ? `<p class="mt-3 text-xs text-ink-muted bg-white rounded-xl p-3 border border-cream-line">${escapeHtml(book.description)}</p>` : ''}
         ${zones.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${zones.map(z=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">${escapeHtml(z)}</span>`).join('')}</div>` : ''}
         ${tags.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${tags.map(t=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-sage-light text-sage-dark">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
@@ -931,7 +959,7 @@
       openModal('bookDetailModal');
     }
 
-    // Chat + Sales Orders (Buy / Negotiate / Reserve / Sold / Cancel Deal) — Chat Only
+    // Chat + Real-Time Sales Orders (6-Step Flow)
     function unlockChatAudio() {
       try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {}
     }
@@ -996,6 +1024,24 @@
         state.chatMessages.forEach(m => { if (m.thread_id === tid && m.sender_id === state.user?.id && !m.read_at) m.read_at = readAt || new Date().toISOString(); });
         if (!document.getElementById('chatModal')?.classList.contains('hidden')) renderChatModal();
       });
+      // Instant real-time sync of sale status / order updates between buyer and seller
+      ch.on('broadcast', { event: 'order_status_changed' }, ({ payload }) => {
+        if (!payload) return;
+        const { bookId, nextBookStatus, order } = payload;
+        if (bookId && nextBookStatus) {
+          const bk = state.books.find(b => b.id === bookId);
+          if (bk) bk.status = nextBookStatus;
+        }
+        if (order?.id) {
+          const idx = (state.orders || []).findIndex(o => o.id === order.id);
+          if (idx >= 0) state.orders[idx] = { ...state.orders[idx], ...order };
+          else state.orders.push(order);
+        }
+        renderAll();
+        if (!document.getElementById('chatModal')?.classList.contains('hidden') && activeChatThreadId === threadId) {
+          renderChatTradeToolbar();
+        }
+      });
       ch.subscribe(); activeThreadBroadcastChannel = ch; return ch;
     }
     async function markThreadMessagesRead(threadId, broadcastReceipt = true) {
@@ -1040,7 +1086,24 @@
             if (idx >= 0) state.books[idx] = { ...state.books[idx], ...payload.new };
             else state.books.unshift(payload.new);
           }
-          renderHome();
+          renderHome(); renderProfile();
+          if (!document.getElementById('chatModal')?.classList.contains('hidden') && activeChatThreadId) renderChatTradeToolbar();
+        })
+        .subscribe();
+    }
+    function subscribeOrdersRealtime() {
+      if (ordersRealtimeChannel) { try { state.supabase.removeChannel(ordersRealtimeChannel); } catch {} ordersRealtimeChannel = null; }
+      if (!state.live || !state.supabase) return;
+      ordersRealtimeChannel = state.supabase.channel('pka-orders-rt')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+          const row = payload.new || payload.old; if (!row?.id) return;
+          if (payload.eventType === 'DELETE') state.orders = state.orders.filter(o => o.id !== row.id);
+          else {
+            const idx = state.orders.findIndex(o => o.id === row.id);
+            if (idx >= 0) state.orders[idx] = { ...state.orders[idx], ...payload.new };
+            else state.orders.push(payload.new);
+          }
+          renderNavBadges(); renderRequests();
           if (!document.getElementById('chatModal')?.classList.contains('hidden') && activeChatThreadId) renderChatTradeToolbar();
         })
         .subscribe();
@@ -1070,11 +1133,14 @@
 
     async function applyBookAndOrderStatus(bookId, nextBookStatus, orderId = null, nextOrderStatus = null, agreedPrice = null) {
       const book = state.books.find(b => b.id === bookId); if (book) book.status = nextBookStatus;
+      let updatedOrder = null;
       if (orderId) {
         const ord = (state.orders || []).find(o => o.id === orderId);
         if (ord) {
           if (nextOrderStatus) ord.status = nextOrderStatus;
           if (agreedPrice !== null) ord.agreed_price = agreedPrice;
+          ord.updated_at = new Date().toISOString();
+          updatedOrder = { ...ord };
         }
         if (nextBookStatus === 'reserved') {
           (state.orders || []).forEach(o => { if (o.book_id === bookId && o.id !== orderId && o.status === 'pending') o.status = 'rejected'; });
@@ -1089,6 +1155,12 @@
           if (nextBookStatus === 'reserved') {
             await state.supabase.from('orders').update({ status: 'rejected', updated_at: new Date().toISOString() }).eq('book_id', bookId).eq('status', 'pending').neq('id', orderId);
           }
+        }
+        if (activeChatThreadId) {
+          ensureThreadBroadcast(activeChatThreadId)?.send({
+            type: 'broadcast', event: 'order_status_changed',
+            payload: { bookId, nextBookStatus, order: updatedOrder }
+          });
         }
       }
       const th = state.chatThreads.find(t => t.book_id === bookId);
@@ -1116,20 +1188,25 @@
         ordRec = data;
       } else ordRec = { id: `ord-${Date.now()}`, ...ordRec, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
       state.orders.push(ordRec);
-      if (book && normalizeBookStatus(book.status) === 'available') await applyBookAndOrderStatus(book.id, 'has_offers');
+      const nextBookSt = (book && normalizeBookStatus(book.status) === 'available') ? 'has_offers' : normalizeBookStatus(book?.status);
+      await applyBookAndOrderStatus(book.id, nextBookSt, ordRec.id, 'pending');
       const label = useListingPrice ? `[คำสั่งซื้อ] ซื้อที่ราคา ฿${offerPrice.toLocaleString('th-TH')}` : `[ต่อรองราคา] เสนอราคา ฿${offerPrice.toLocaleString('th-TH')}`;
       await sendStructuredChatMessage(label, { meta: { kind: 'order_offer', order_id: ordRec.id, offered_price: offerPrice } });
       renderChatModal();
     }
 
+    // 6-Step order actions: accept -> ship (seller confirms payment & handoff) -> confirm_receive (buyer confirms receipt)
     async function acceptOrCompleteOrder(orderId, action) {
       const ord = (state.orders || []).find(o => o.id === orderId); if (!ord) return;
       if (action === 'accept') {
         await applyBookAndOrderStatus(ord.book_id, 'reserved', ord.id, 'accepted', ord.offered_price);
-        await sendStructuredChatMessage(`ตกลงขายที่ราคา ฿${Number(ord.offered_price).toLocaleString('th-TH')} — รอชำระเงิน/ส่งมอบ`);
-      } else {
+        await sendStructuredChatMessage(`[ขั้นตอนที่ 3] ผู้ขายตกลงขายที่ราคา ฿${Number(ord.offered_price).toLocaleString('th-TH')} — รอชำระเงินและส่งมอบ`);
+      } else if (action === 'ship') {
+        await applyBookAndOrderStatus(ord.book_id, 'reserved', ord.id, 'shipped', ord.agreed_price || ord.offered_price);
+        await sendStructuredChatMessage('[ขั้นตอนที่ 4] ผู้ขายยืนยันรับเงินและส่งมอบหนังสือแล้ว — รอผู้ซื้อกดยืนยันรับสินค้า');
+      } else if (action === 'confirm_receive') {
         await applyBookAndOrderStatus(ord.book_id, 'sold', ord.id, 'completed', ord.agreed_price || ord.offered_price);
-        await sendStructuredChatMessage('ยืนยันรับเงินและส่งมอบหนังสือเรียบร้อย (ขายแล้ว)');
+        await sendStructuredChatMessage('[ขั้นตอนที่ 5] ผู้ซื้อยืนยันได้รับหนังสือเรียบร้อย (ขายแล้ว) — สามารถให้คะแนนรีวิวกันได้แล้วครับ');
       }
     }
 
@@ -1143,7 +1220,7 @@
       if (!thread) return;
       closeModal('cancelDealModal');
       const bookId = thread.book_id;
-      const activeOrders = (state.orders || []).filter(o => o.book_id === bookId && (o.status === 'pending' || o.status === 'accepted'));
+      const activeOrders = (state.orders || []).filter(o => o.book_id === bookId && ['pending','accepted','shipped'].includes(o.status));
       const targetOrder = activeOrders.find(o => o.buyer_id === thread.buyer_id) || activeOrders[0];
       if (targetOrder) {
         const remainingOther = (state.orders || []).some(o => o.book_id === bookId && o.id !== targetOrder.id && o.status === 'pending');
@@ -1153,7 +1230,6 @@
       showToast('บันทึกผลการปิดดีลไม่สำเร็จแล้ว', 'info');
     }
 
-    // Fixed Chat Media (Image / Video <= 10s)
     function getVideoDurationSec(file) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file), vid = document.createElement('video');
@@ -1204,7 +1280,6 @@
           const path = `${threadId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
           const { error } = await state.supabase.storage.from(CHAT_MEDIA_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
           if (error) {
-            // Fallback for images if storage bucket/policy isn't configured yet
             if (mediaType === 'image') {
               showToast('Storage ยังไม่พร้อม ใช้รูปแบบ DataURL แทน', 'warn', 2500);
               return { media_url: previewUrl, media_type: mediaType, media_duration_sec: durationSec };
@@ -1271,22 +1346,37 @@
       const book = state.books.find(b => b.id === thread?.book_id);
       const uid = state.user?.id, isSeller = (book?.owner_id || thread?.seller_id) === uid;
       const stNorm = normalizeBookStatus(book?.status), stMeta = BOOK_STATUS_META[stNorm] || BOOK_STATUS_META.available;
-      const latestOrder = [...(state.orders || [])].filter(o => o.book_id === thread?.book_id).sort((a,b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      const latestOrder = [...(state.orders || [])].filter(o => o.book_id === thread?.book_id && (o.buyer_id === thread?.buyer_id || o.seller_id === thread?.seller_id)).sort((a,b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      const targetRole = isSeller ? 'buyer' : 'seller';
+      const alreadyRated = latestOrder ? (state.ratings || []).some(r => r.order_id === latestOrder.id && r.rater_id === uid) : false;
+
       bar.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${stMeta.badge}">${stMeta.label}</span>
             ${book?.price ? `<span class="text-sm font-bold text-amber-800">฿${Number(book.price).toLocaleString('th-TH')}</span>` : ''}
           </div>
-          ${stNorm !== 'sold' ? `<button type="button" onclick="openCancelDealModal()" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">ปิดดีลไม่สำเร็จ</button>` : ''}
+          ${stNorm !== 'sold' ? `<button type="button" onclick="openCancelDealModal()" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold shrink-0">ปิดดีลไม่สำเร็จ</button>` : ''}
         </div>
+        ${latestOrder ? `<div class="text-xs text-ink-muted">สถานะคำสั่งซื้อ: <strong class="text-ink">${escapeHtml(ORDER_STATUS_LABELS[latestOrder.status] || latestOrder.status)}</strong></div>` : ''}
         <div class="flex flex-wrap gap-2">
           ${!isSeller && stNorm !== 'sold' && stNorm !== 'reserved' ? `
             <button type="button" onclick="submitOrderInChat(true)" class="flex-1 py-2 px-3 rounded-xl bg-sage text-white text-sm font-bold">ซื้อราคานี้</button>
             <button type="button" onclick="submitOrderInChat(false)" class="flex-1 py-2 px-3 rounded-xl bg-terra text-white text-sm font-bold">ต่อรองราคา</button>
           ` : ''}
-          ${isSeller && latestOrder && latestOrder.status === 'pending' ? `<button type="button" onclick="acceptOrCompleteOrder('${latestOrder.id}','accept')" class="flex-1 py-2 px-3 rounded-xl bg-sage text-white text-sm font-bold">ตกลงขาย ฿${Number(latestOrder.offered_price).toLocaleString('th-TH')}</button>` : ''}
-          ${isSeller && stNorm === 'reserved' && latestOrder ? `<button type="button" onclick="acceptOrCompleteOrder('${latestOrder.id}','complete')" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 text-white text-sm font-bold">ยืนยันส่งมอบ / ขายแล้ว</button>` : ''}
+          ${isSeller && latestOrder && latestOrder.status === 'pending' ? `
+            <button type="button" onclick="acceptOrCompleteOrder('${latestOrder.id}','accept')" class="flex-1 py-2 px-3 rounded-xl bg-sage text-white text-sm font-bold">3. ตกลงขาย ฿${Number(latestOrder.offered_price).toLocaleString('th-TH')}</button>
+          ` : ''}
+          ${isSeller && latestOrder && latestOrder.status === 'accepted' ? `
+            <button type="button" onclick="acceptOrCompleteOrder('${latestOrder.id}','ship')" class="flex-1 py-2 px-3 rounded-xl bg-terra text-white text-sm font-bold">4. ยืนยันรับเงินและส่งมอบ</button>
+          ` : ''}
+          ${!isSeller && latestOrder && latestOrder.status === 'shipped' ? `
+            <button type="button" onclick="acceptOrCompleteOrder('${latestOrder.id}','confirm_receive')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 text-white text-sm font-bold">5. ยืนยันได้รับสินค้าแล้ว</button>
+          ` : ''}
+          ${latestOrder && latestOrder.status === 'completed' && !alreadyRated ? `
+            <button type="button" onclick="openRateOrderModal('${latestOrder.id}','${targetRole}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-sm font-bold">6. ให้คะแนน${targetRole==='seller'?'ผู้ขาย':'ผู้ซื้อ'}</button>
+          ` : ''}
+          ${alreadyRated ? `<div class="w-full text-center text-xs font-semibold text-sage-dark bg-sage-light/70 rounded-xl py-1.5">คุณให้คะแนนรีวิวรายการนี้เรียบร้อยแล้ว ✓</div>` : ''}
         </div>
         ${pendingChatMedia ? `<div class="flex items-center justify-between bg-cream rounded-xl px-3 py-2 border border-cream-line text-xs"><span class="truncate font-medium">พร้อมส่ง${pendingChatMedia.mediaType === 'video' ? `วิดีโอ (${pendingChatMedia.durationSec?.toFixed(1)} วิ)` : 'รูปภาพ'}</span><button type="button" onclick="pendingChatMedia=null;renderChatModal();" class="text-red-600 text-xs font-bold shrink-0">ยกเลิก</button></div>` : ''}
       `;
@@ -1535,6 +1625,7 @@
       }
       closeModal('rateOrderModal');
       renderAll();
+      if (!document.getElementById('chatModal')?.classList.contains('hidden')) renderChatTradeToolbar();
       showToast('ขอบคุณสำหรับคะแนน!', 'success');
     }
 
@@ -1547,7 +1638,6 @@
       document.getElementById('incomingBadge').textContent = String(incoming.length);
       document.getElementById('outgoingBadge').textContent = String(outgoing.length);
       const list = activeIn ? incoming : outgoing;
-      const statusLabels = { pending: 'รอยืนยัน', accepted: 'ตกลงขายแล้ว', completed: 'เสร็จสมบูรณ์ (ขายแล้ว)', rejected: 'ปฏิเสธ', cancelled: 'ปิดดีลไม่สำเร็จ' };
       document.getElementById('requestsContainer').innerHTML = list.length ? list.map(ord => {
         const target = state.books.find(b => b.id === ord.book_id) || { title: 'หนังสือ' };
         const thread = state.chatThreads.find(t => t.book_id === ord.book_id && (t.buyer_id === uid || t.seller_id === uid));
@@ -1555,7 +1645,7 @@
         const targetRole = activeIn ? 'buyer' : 'seller';
         const alreadyRated = (state.ratings || []).some(r => r.order_id === ord.id && r.rater_id === uid);
         return `<div class="bg-white rounded-2xl border border-cream-line p-3.5 space-y-2">
-          <div class="flex justify-between text-xs font-bold"><span class="text-amber-800">฿${price.toLocaleString('th-TH')}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(statusLabels[ord.status] || ord.status)}</span></div>
+          <div class="flex justify-between text-xs font-bold"><span class="text-amber-800">฿${price.toLocaleString('th-TH')}</span><span class="px-2 py-0.5 rounded-full bg-cream text-[10px]">${escapeHtml(ORDER_STATUS_LABELS[ord.status] || ord.status)}</span></div>
           <p class="text-xs font-semibold">${escapeHtml(target.title)}</p>
           <div class="flex gap-2">
             ${thread?`<button type="button" onclick="openChatThread('${escapeHtml(thread.id)}')" class="flex-1 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-bold">เปิดห้องแชท</button>`:''}
@@ -1598,9 +1688,13 @@
         const stNorm = normalizeBookStatus(b.status);
         const stMeta = BOOK_STATUS_META[stNorm] || BOOK_STATUS_META.available;
         const isSold = stNorm === 'sold';
+        const extraCount = Array.isArray(b.condition_images) ? b.condition_images.filter(u => safeImgUrl(u)).length : 0;
         return `<div class="bg-white rounded-2xl border border-cream-line p-3 space-y-2.5">
           <div class="flex items-center gap-3 cursor-pointer" onclick="openBookDetail('${escapeHtml(b.id)}')">
-            <div class="w-14 rounded-lg overflow-hidden shrink-0 border border-cream-line">${renderCoverHtml(b,'aspect-[2/3]')}</div>
+            <div class="relative w-14 rounded-lg overflow-hidden shrink-0 border border-cream-line">
+              ${renderCoverHtml(b,'aspect-[2/3]')}
+              ${extraCount > 0 ? `<span class="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/65 text-white text-[8px] font-semibold">+${extraCount}</span>` : ''}
+            </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p>
               <p class="text-[10px] text-ink-soft mt-0.5">ลงประกาศ ${escapeHtml(formatThaiDate(b.created_at))}</p>
