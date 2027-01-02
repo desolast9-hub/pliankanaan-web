@@ -159,6 +159,9 @@
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i><span>สแกน</span>
               </button>
             </div>
+            <p class="text-[11px] text-sage-dark bg-sage-light/60 border border-sage-border/70 rounded-lg px-2.5 py-1.5 leading-snug">
+              ถึงแม้ ISBN จะไม่จำเป็นต้องกรอก แต่ใช้ในการ Auto-Matching ช่วยเพิ่มโอกาสการขายได้มากขึ้นเมื่อลงประกาศ
+            </p>
             <button id="lookupAddBtn" type="button" onclick="lookupIsbnFor('addBook')"
               class="w-full py-2.5 rounded-xl bg-sage text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-sage-dark">
               <i data-lucide="sparkles" class="w-4 h-4"></i><span>ค้นหาข้อมูลจาก ISBN</span>
@@ -170,13 +173,20 @@
           <input id="nativeConditionCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="onNativeConditionPicked(event)" />
 
           <div class="space-y-3 pt-2 border-t border-cream-line">
+            <div id="apiCoverRefBox" class="hidden bg-cream rounded-xl border border-cream-line p-2.5 flex items-center gap-3">
+              <img id="apiCoverRefImg" src="" alt="ปกอ้างอิงจาก ISBN" class="w-12 h-16 rounded-lg object-cover border border-cream-line shrink-0 bg-white cursor-pointer" onclick="openLightbox(this.src)" />
+              <div class="min-w-0 flex-1">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-light text-sage-dark">รูปปกอ้างอิงจาก ISBN</span>
+                <p class="text-[11px] text-ink-muted mt-1 leading-snug">ภาพนี้ใช้ดูเป็น Reference เท่านั้น ระบบยังบังคับให้ถ่ายรูปสดของหน้าปกจริง</p>
+              </div>
+            </div>
             <div class="flex gap-3 items-start">
               <div id="capturedCoverBox" class="w-20 h-28 rounded-xl overflow-hidden border border-cream-line bg-cream shrink-0 flex flex-col items-center justify-center text-ink-soft">
                 <i data-lucide="camera" class="w-6 h-6"></i><span class="text-[9px] mt-1">ยังไม่ถ่าย</span>
               </div>
               <div class="flex-1 space-y-2 min-w-0">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-ink">รูปหน้าปก <span class="text-red-600">*</span></label>
+                  <label class="text-xs font-semibold text-ink">รูปหน้าปกจริง (ถ่ายสด) <span class="text-red-600">*</span></label>
                   <span id="coverCapturedBadge" class="text-[10px] font-semibold text-ink-soft">รอถ่ายสด</span>
                 </div>
                 <div class="flex gap-2">
@@ -275,6 +285,12 @@
                 <select id="addZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
                 <button type="button" onclick="addSelectedZone('add')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
               </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-[10px] text-ink-soft self-center">แนะนำ:</span>
+                <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพมหานคร','add')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ทุกโซนในกรุงเทพมหานคร</button>
+                <button type="button" onclick="addQuickZone('ส่งพัสดุ','add')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ส่งพัสดุ</button>
+                <button type="button" onclick="addQuickZone('ออนไลน์แมสเซนเจอร์','add')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ออนไลน์แมสเซนเจอร์</button>
+              </div>
               <div id="selectedAddZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
             </div>
             <button type="submit" id="submitBookBtn" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold shadow-sm hover:bg-terra-dark flex items-center justify-center gap-2">
@@ -370,6 +386,9 @@
           <input id="wishIsbn" type="text" inputmode="numeric" placeholder="เช่น 9780451524935" class="flex-1 px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" />
           <button type="button" onclick="openBarcodeScanner('wishlist')" class="px-3 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center gap-1"><i data-lucide="scan-barcode" class="w-4 h-4"></i><span>สแกน</span></button>
         </div>
+        <p class="text-[11px] text-sage-dark bg-sage-light/60 border border-sage-border/70 rounded-lg px-2.5 py-1.5 leading-snug">
+          ถึงแม้ ISBN จะไม่จำเป็นต้องกรอก แต่ใช้ในการ Auto-Matching ช่วยจับคู่หนังสือและเพิ่มโอกาสการซื้อขายได้มากขึ้น
+        </p>
         <button id="lookupWishBtn" type="button" onclick="lookupIsbnFor('wishlist')" class="w-full py-2 rounded-xl bg-sage-light border border-sage-border text-sage-dark text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>ดึงข้อมูลจาก ISBN</span></button>
       </div>
       <form id="wishlistForm" onsubmit="submitAddWishlist(event)" class="space-y-3">
@@ -377,8 +396,15 @@
           <img id="wishCoverPreview" src="" alt="ปก" class="hidden w-16 h-24 rounded-xl object-cover border border-cream-line shrink-0 bg-white" />
           <div id="wishCoverEmpty" class="w-16 h-24 rounded-xl bg-white border border-cream-line flex items-center justify-center text-ink-soft shrink-0"><i data-lucide="book" class="w-6 h-6"></i></div>
           <div class="flex-1 space-y-1.5">
-            <label class="text-xs font-semibold text-ink">รูปภาพหน้าปก <span class="text-red-600">*</span></label>
-            <button type="button" onclick="document.getElementById('wishCoverFileInput').click()" class="w-full py-2 px-2.5 rounded-xl bg-sage text-white text-xs font-bold">ถ่ายรูปหรืออัปโหลดปก</button>
+            <div class="flex items-center justify-between gap-1">
+              <label class="text-xs font-semibold text-ink">รูปภาพหน้าปก <span class="text-[10px] font-normal text-ink-soft">(ไม่บังคับ)</span></label>
+              <span id="wishCoverSourceBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-sage-light text-sage-dark">อ้างอิงจาก ISBN</span>
+            </div>
+            <p class="text-[10px] text-ink-muted leading-snug">หากพบข้อมูลจาก ISBN จะใช้รูปอ้างอิงเป็นปกหลักให้ และคุณสามารถยกเลิกหรืออัปโหลดรูปจากมือถือได้</p>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="document.getElementById('wishCoverFileInput').click()" class="flex-1 py-2 px-2 rounded-xl bg-sage text-white text-[11px] font-bold">อัปโหลดจากมือถือ</button>
+              <button id="clearWishCoverBtn" type="button" onclick="clearWishCover()" class="hidden px-2.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 text-[11px] font-semibold">ยกเลิกรูป</button>
+            </div>
           </div>
         </div>
         <div><label class="block text-xs font-semibold text-ink mb-1">ชื่อหนังสือ <span class="text-red-600">*</span></label><input id="wishTitle" type="text" required class="w-full px-3 py-2.5 text-sm bg-cream border border-cream-line rounded-xl" /></div>
@@ -403,6 +429,12 @@
             <select id="wishZoneDropdown" class="flex-1 px-2.5 py-2.5 text-xs bg-cream border border-cream-line rounded-xl"></select>
             <button type="button" onclick="addSelectedZone('wish')" class="px-3 rounded-xl bg-sage text-white text-xs font-bold">เพิ่มโซน</button>
           </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[10px] text-ink-soft self-center">แนะนำ:</span>
+            <button type="button" onclick="addQuickZone('ทุกโซนในกรุงเทพมหานคร','wish')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ทุกโซนในกรุงเทพมหานคร</button>
+            <button type="button" onclick="addQuickZone('ส่งพัสดุ','wish')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ส่งพัสดุ</button>
+            <button type="button" onclick="addQuickZone('ออนไลน์แมสเซนเจอร์','wish')" class="px-2 py-0.5 rounded-full text-[10px] bg-white border border-sage-border text-sage-dark">+ ออนไลน์แมสเซนเจอร์</button>
+          </div>
           <div id="wishZonesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
         </div>
         <button type="submit" id="submitWishBtn" class="w-full py-3 rounded-xl bg-terra text-white text-sm font-bold hover:bg-terra-dark">บันทึกลงรายการอยากได้</button>
@@ -411,17 +443,26 @@
   </div>
 
   <div id="editBookModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-end justify-center" onclick="if(event.target===this) closeModal('editBookModal')">
-    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-ink">แก้ไขประกาศขายหนังสือ</h3><button type="button" onclick="closeModal('editBookModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl p-4 pb-8 space-y-3 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-ink">แก้ไขประกาศขายหนังสือ</h3>
+          <p class="text-[11px] text-ink-muted">อนุญาตให้แก้ไขเฉพาะราคาและรายละเอียดเท่านั้น</p>
+        </div>
+        <button type="button" onclick="closeModal('editBookModal')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="editBookReadonlyInfo" class="bg-cream rounded-2xl border border-cream-line p-3 space-y-1.5 text-xs text-ink-muted"></div>
       <form onsubmit="submitEditBook(event)" class="space-y-3">
         <input id="editBookId" type="hidden" />
-        <div><label class="block text-xs font-semibold mb-1">ชื่อหนังสือ</label><input id="editBookTitle" type="text" required class="w-full px-3 py-2 text-sm bg-cream border border-cream-line rounded-xl" /></div>
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="block text-xs font-semibold mb-1">ราคาขาย (บาท)</label><input id="editBookPrice" type="number" min="1" required class="w-full px-3 py-2 text-xs font-bold bg-amber-50 border border-amber-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-semibold mb-1">โซนหลัก</label><select id="editBookZone" class="w-full px-2.5 py-2 text-xs bg-cream border border-cream-line rounded-xl"></select></div>
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">ราคาขาย (บาท) <span class="text-red-600">*</span></label>
+          <input id="editBookPrice" type="number" min="1" required class="w-full px-3 py-2.5 text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl" />
         </div>
-        <div><label class="block text-xs font-semibold mb-1">รายละเอียดเพิ่มเติม</label><textarea id="editBookDesc" rows="3" class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl"></textarea></div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-sage text-white text-sm font-bold">บันทึกการแก้ไข</button>
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">รายละเอียดเพิ่มเติม</label>
+          <textarea id="editBookDesc" rows="4" placeholder="อัปเดตรายละเอียดหรือตำหนิเพิ่มเติม..." class="w-full px-3 py-2 text-xs bg-cream border border-cream-line rounded-xl resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-sage text-white text-sm font-bold">บันทึกราคาและรายละเอียด</button>
       </form>
     </div>
   </div>
@@ -443,7 +484,7 @@
       <div class="bg-white border-b border-cream-line px-4 py-3 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <button id="chatBackBtn" type="button" onclick="openChatListModal()" class="hidden w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <div class="min-w-0"><h3 id="chatModalTitle" class="text-sm font-bold text-ink truncate">แชทซื้อขาย</h3><p id="chatModalSub" class="text-[10px] text-ink-soft truncate">ต่อรองราคา นัดรับ และยืนยันการซื้อขายในห้องแชท</p></div>
+          <div class="min-w-0"><h3 id="chatModalTitle" class="text-sm font-bold text-ink truncate">แชทซื้อขาย</h3><p id="chatModalSub" class="text-[10px] text-ink-soft truncate">ต่อรองราคา นัดรับ และยืนยันการซื้อขายในห้องแชทเท่านั้น</p></div>
         </div>
         <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -499,7 +540,7 @@
     const MAX_CHAT_VIDEO_SEC = 10;
     const TAG_CATALOG = ['นิยายแปล','นิยายไทย','วรรณกรรมคลาสสิก','แฟนตาซี','ไซไฟ/ดิสโทเปีย','สืบสวนสอบสวน','ระทึกขวัญ','โรแมนติก','เรื่องสั้น','มังงะ/การ์ตูน','ธุรกิจ/การบริหาร','การตลาด','การลงทุน/การเงินส่วนบุคคล','เศรษฐศาสตร์','จิตวิทยา','ปรัชญา','พัฒนาตนเอง','สื่อสาร/การทำงาน','ประวัติศาสตร์','ชีวประวัติ/บันทึกความทรงจำ','การเมือง/สังคม','วิทยาศาสตร์','เทคโนโลยี/โปรแกรมมิ่ง','ภาษา/การศึกษา','ศิลปะ/ออกแบบ','สุขภาพ/อาหาร','ท่องเที่ยว','หนังสือเด็ก/เยาวชน','ทั่วไป'];
     const BKK_50_DISTRICTS = ['คลองสาน','คลองสามวา','คลองเตย','คันนายาว','จตุจักร','จอมทอง','ดอนเมือง','ดินแดง','ดุสิต','ตลิ่งชัน','ทวีวัฒนา','ทุ่งครุ','ธนบุรี','บางกอกน้อย','บางกอกใหญ่','บางกะปิ','บางขุนเทียน','บางเขน','บางคอแหลม','บางแค','บางซื่อ','บางนา','บางบอน','บางพลัด','บางรัก','บึงกุ่ม','ปทุมวัน','ประเวศ','ป้อมปราบศัตรูพ่าย','พญาไท','พระโขนง','พระนคร','มีนบุรี','ยานนาวา','ราชเทวี','ราษฎร์บูรณะ','ลาดกระบัง','ลาดพร้าว','วังทองหลาง','วัฒนา','สวนหลวง','สะพานสูง','สัมพันธวงศ์','สาทร','สายไหม','หนองจอก','หนองแขม','หลักสี่','ห้วยขวาง'].map(d => `เขต${d}`);
-    const ZONE_OPTIONS = ['ทุกโซนในกรุงเทพ', ...BKK_50_DISTRICTS, 'ส่งพัสดุ', 'ออนไลน์ / Messenger (เช่น LINE MAN)'];
+    const ZONE_OPTIONS = ['ทุกโซนในกรุงเทพมหานคร', ...BKK_50_DISTRICTS, 'ส่งพัสดุ', 'ออนไลน์แมสเซนเจอร์'];
     const BOOK_STATUS_META = {
       available:  { label: 'ว่าง / พร้อมขาย',       badge: 'bg-sage/15 text-sage-dark' },
       has_offers: { label: 'มีคนสนใจ/ต่อรองราคา',  badge: 'bg-amber-100 text-amber-800' },
@@ -510,7 +551,7 @@
     const STORAGE_CFG = 'pka_config_v1';
     const STORAGE_DEMO = 'pka_demo_db_sales_v1';
 
-    let capturedCoverBlob = null, capturedCoverDataUrl = '';
+    let capturedCoverBlob = null, capturedCoverDataUrl = '', apiCoverRefUrl = '';
     let conditionCaptures = [], selectedTags = [], selectedAddZones = [];
     let wishCoverDataUrl = '', wishCoverBlob = null, wishApiCover = '', wishZones = [];
     let activeChatThreadId = null, chatChannel = null, activeThreadBroadcastChannel = null, booksRealtimeChannel = null;
@@ -564,8 +605,8 @@
     }
     function renderCoverHtml(book, heightClass = 'h-44') {
       const url = safeImgUrl(book?.cover_image);
-      const title = escapeHtml(book?.title || 'Book');
-      const initials = escapeHtml((book?.title || 'PK').trim().slice(0, 2).toUpperCase());
+      const title = escapeHtml(book?.title || book?.title_target || 'Book');
+      const initials = escapeHtml((book?.title || book?.title_target || 'PK').trim().slice(0, 2).toUpperCase());
       const fallback = `<div class="w-full h-full bg-gradient-to-br from-sage/85 to-sage-dark text-white flex flex-col items-center justify-center p-3 text-center"><span class="text-2xl font-bold">${initials}</span></div>`;
       if (!url) return `<div class="${heightClass} w-full overflow-hidden bg-cream-line">${fallback}</div>`;
       return `<div class="${heightClass} w-full overflow-hidden bg-cream-line relative"><img src="${escapeHtml(url)}" alt="${title}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div style="display:none;" class="w-full h-full bg-gradient-to-br from-sage/85 to-sage-dark text-white flex-col items-center justify-center p-3 text-center"><span class="text-2xl font-bold">${initials}</span></div></div>`;
@@ -582,8 +623,8 @@
         user: me,
         profiles: [me, { id: 'u-nida', email: 'nida@pliankanaan.local', display_name: 'นิดา', zone_location: 'เขตลาดพร้าว', contact_line: '@nida_books', avatar_url: '' }],
         books: [
-          { id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935', title: '1984', author: 'George Orwell', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg', condition_images: [], tags: ['นิยายแปล','ไซไฟ/ดิสโทเปีย'], language: 'en', condition_percent: 95, listing_type: 'sell', price: 220, zone_location: 'เขตลาดพร้าว', zones: ['เขตลาดพร้าว'], status: 'available', view_count: 14 },
-          { id: 'b-2', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319', title: 'Fahrenheit 451', author: 'Ray Bradbury', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg', condition_images: [], tags: ['นิยายแปล'], language: 'en', condition_percent: 95, listing_type: 'sell', price: 250, zone_location: 'เขตบางเขน', zones: ['เขตบางเขน'], status: 'available', view_count: 9 }
+          { id: 'b-1', owner_id: 'u-nida', owner_email: 'nida@pliankanaan.local', isbn: '9780451524935', title: '1984', author: 'George Orwell', publisher: 'Signet Classics', cover_image: 'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg', condition_images: [], tags: ['นิยายแปล','ไซไฟ/ดิสโทเปีย'], language: 'en', condition_percent: 95, listing_type: 'sell', price: 220, zone_location: 'เขตลาดพร้าว', zones: ['เขตลาดพร้าว'], status: 'available', view_count: 14 },
+          { id: 'b-2', owner_id: 'u-demo-me', owner_email: 'reader@pliankanaan.local', isbn: '9781451673319', title: 'Fahrenheit 451', author: 'Ray Bradbury', publisher: 'Simon & Schuster', cover_image: 'https://covers.openlibrary.org/b/isbn/9781451673319-M.jpg', condition_images: [], tags: ['นิยายแปล'], language: 'en', condition_percent: 95, listing_type: 'sell', price: 250, zone_location: 'เขตบางเขน', zones: ['เขตบางเขน'], status: 'available', view_count: 9 }
         ],
         wishlist: [], orders: [], chatThreads: [], chatMessages: []
       };
@@ -665,11 +706,10 @@
       }
     }
     function populateStaticSelects() {
-      const zoneHtml = ZONE_OPTIONS.filter(z => z !== 'ทุกโซนในกรุงเทพ').map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      const zoneHtml = ZONE_OPTIONS.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
       document.getElementById('addZoneDropdown').innerHTML = zoneHtml;
       document.getElementById('wishZoneDropdown').innerHTML = zoneHtml;
       document.getElementById('editZone').innerHTML = zoneHtml;
-      document.getElementById('editBookZone').innerHTML = zoneHtml;
       document.getElementById('tagDropdown').innerHTML = TAG_CATALOG.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       onConditionSliderChange(); renderSelectedTags(); renderSelectedZones('add'); renderSelectedZones('wish'); renderConditionCaptures(); updateCompleteness();
     }
@@ -725,7 +765,7 @@
         const tags = Array.isArray(b.tags) ? b.tags : [];
         const zones = getBookZones(b);
         if (state.selectedCategory !== 'ทั้งหมด' && !tags.includes(state.selectedCategory)) return false;
-        if (state.selectedZone !== 'ทั้งหมด' && !zones.includes(state.selectedZone) && !zones.includes('ทุกโซนในกรุงเทพ')) return false;
+        if (state.selectedZone !== 'ทั้งหมด' && !zones.includes(state.selectedZone) && !zones.includes('ทุกโซนในกรุงเทพมหานคร')) return false;
         if (q) {
           const hit = String(b.title || '').toLowerCase().includes(q) || String(b.author || '').toLowerCase().includes(q) || tags.some(t => String(t).toLowerCase().includes(q)) || (qIsbn && normIsbn(b.isbn).toLowerCase().includes(qIsbn));
           if (!hit) return false;
@@ -748,7 +788,7 @@
           <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
             <div><h3 class="text-xs font-bold text-ink line-clamp-2">${escapeHtml(book.title)}</h3><p class="text-[11px] text-ink-muted truncate mt-0.5">${escapeHtml(book.author || 'ไม่ระบุผู้แต่ง')}</p></div>
             <div class="flex items-center justify-between text-[10px] text-ink-soft pt-1 border-t border-cream-line/70">
-              <span class="truncate">${escapeHtml(zones[0] || 'ไม่ระบุ')}</span><span>👁 ${Number(book.view_count || 0)}</span>
+              <span class="truncate">${escapeHtml(zones[0] || 'ไม่ระบุ')}</span><span>ดู ${Number(book.view_count || 0)}</span>
             </div>
           </div>
         </article>`;
@@ -785,7 +825,7 @@
           </div>
         </div>
         ${book.description ? `<p class="mt-3 text-xs text-ink-muted bg-white rounded-xl p-3 border border-cream-line">${escapeHtml(book.description)}</p>` : ''}
-        ${zones.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${zones.map(z=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">📍 ${escapeHtml(z)}</span>`).join('')}</div>` : ''}
+        ${zones.length ? `<div class="mt-3 flex flex-wrap gap-1.5">${zones.map(z=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">${escapeHtml(z)}</span>`).join('')}</div>` : ''}
         ${tags.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${tags.map(t=>`<span class="px-2.5 py-1 rounded-full text-[11px] bg-sage-light text-sage-dark">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
         <div class="mt-4 space-y-2">
           ${isMine
@@ -797,7 +837,7 @@
       openModal('bookDetailModal');
     }
 
-    // Chat + Sales Orders (Buy / Negotiate / Reserve / Sold)
+    // Chat + Sales Orders (Buy / Negotiate / Reserve / Sold) — Chat Only
     function unlockChatAudio() {
       try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {}
     }
@@ -1140,7 +1180,7 @@
     function addSelectedZone(t='add') { addQuickZone(document.getElementById(t==='wish'?'wishZoneDropdown':'addZoneDropdown').value, t); }
     function addQuickZone(z,t='add') { const b=getZoneBucket(t); if(!z||b.includes(z)) return; b.push(z); renderSelectedZones(t); if(t==='add') updateCompleteness(); }
     function removeZone(i,t='add') { getZoneBucket(t).splice(i,1); renderSelectedZones(t); if(t==='add') updateCompleteness(); }
-    function renderSelectedZones(t='add') { const isW=t==='wish', b=isW?wishZones:selectedAddZones, badge=document.getElementById(isW?'wishZoneCountBadge':'addZoneCountBadge'), wrap=document.getElementById(isW?'wishZonesWrap':'selectedAddZonesWrap'); if(badge) badge.textContent=`${b.length} โซน`; if(wrap) wrap.innerHTML=b.map((z,i)=>`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">📍 ${escapeHtml(z)}<button type="button" onclick="removeZone(${i},'${t}')" class="font-bold">×</button></span>`).join(''); }
+    function renderSelectedZones(t='add') { const isW=t==='wish', b=isW?wishZones:selectedAddZones, badge=document.getElementById(isW?'wishZoneCountBadge':'addZoneCountBadge'), wrap=document.getElementById(isW?'wishZonesWrap':'selectedAddZonesWrap'); if(badge) badge.textContent=`${b.length} โซน`; if(wrap) wrap.innerHTML=b.map((z,i)=>`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-terra-light text-terra-dark">${escapeHtml(z)}<button type="button" onclick="removeZone(${i},'${t}')" class="font-bold">×</button></span>`).join(''); }
     function toggleLanguageOther() { const o=document.getElementById('addLanguage').value==='other', inp=document.getElementById('addLanguageOther'); inp.classList.toggle('hidden',!o); if(!o) inp.value=''; updateCompleteness(); }
     function onConditionSliderChange() { const p=Number(document.getElementById('addConditionSlider').value); document.getElementById('conditionPctLabel').textContent=`${p}%`; document.getElementById('conditionGradeText').textContent=`เกรด: ${gradeCondition(p)}`; updateCompleteness(); }
     function addSelectedTag() { const t=document.getElementById('tagDropdown').value; if(!t||selectedTags.includes(t)||selectedTags.length>=5) return; selectedTags.push(t); renderSelectedTags(); updateCompleteness(); }
@@ -1156,7 +1196,14 @@
     async function onNativeConditionPicked(e) { const f=e.target.files?.[0]; if(!f||conditionCaptures.length>=5) return; conditionCaptures.push(await compressFileToJpeg(f)); renderConditionCaptures(); }
     function clearCoverCapture() { capturedCoverBlob=null; capturedCoverDataUrl=''; document.getElementById('retakeCoverBtn').classList.add('hidden'); document.getElementById('coverCapturedBadge').textContent='รอถ่ายสด'; document.getElementById('capturedCoverBox').innerHTML=`<i data-lucide="camera" class="w-6 h-6 text-ink-soft"></i><span class="text-[9px] mt-1 text-ink-soft">ยังไม่ถ่าย</span>`; refreshIcons(); updateCompleteness(); }
     function renderConditionCaptures() { const n=conditionCaptures.length, b=document.getElementById('conditionPhotosCount'); b.textContent=`${n}/5 รูป`; document.getElementById('conditionCamBtn').classList.toggle('hidden',n>=5); document.getElementById('conditionPhotosPreview').innerHTML=conditionCaptures.map((item,i)=>`<div class="relative aspect-square rounded-xl overflow-hidden border border-cream-line"><img src="${item.dataUrl}" class="w-full h-full object-cover" /><button type="button" onclick="conditionCaptures.splice(${i},1);renderConditionCaptures();" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/65 text-white text-[10px]">×</button></div>`).join(''); updateCompleteness(); }
-    function resetAddBookForm(notify=false) { document.getElementById('addBookForm').reset(); selectedTags=[]; selectedAddZones=[]; conditionCaptures=[]; clearCoverCapture(); toggleLanguageOther(); renderSelectedTags(); renderSelectedZones('add'); renderConditionCaptures(); updateCompleteness(); if(notify) showToast('ล้างข้อมูลแล้ว','info',1500); }
+    function resetAddBookForm(notify=false) {
+      document.getElementById('addBookForm').reset();
+      apiCoverRefUrl = '';
+      document.getElementById('apiCoverRefBox')?.classList.add('hidden');
+      selectedTags=[]; selectedAddZones=[]; conditionCaptures=[];
+      clearCoverCapture(); toggleLanguageOther(); renderSelectedTags(); renderSelectedZones('add'); renderConditionCaptures(); updateCompleteness();
+      if(notify) showToast('ล้างข้อมูลแล้ว','info',1500);
+    }
     function updateCompleteness() {
       const ok = [
         !!document.getElementById('addTitle').value.trim(),
@@ -1181,7 +1228,7 @@
       const title = document.getElementById('addTitle').value.trim();
       const price = Number(document.getElementById('addPrice').value);
       if (!title || !price || price <= 0 || !selectedTags.length || !selectedAddZones.length || !capturedCoverBlob || conditionCaptures.length < 4) {
-        return showToast('กรุณากรอกข้อมูล ราคา และถ่ายรูปให้ครบ', 'warn');
+        return showToast('กรุณากรอกข้อมูล ราคา และถ่ายรูปสดให้ครบ (ปก 1 + สภาพอย่างน้อย 4 รูป)', 'warn');
       }
       const condPct = Number(document.getElementById('addConditionSlider').value);
       const coverUrl = await uploadBlobToStorage(capturedCoverBlob, 'covers');
@@ -1199,23 +1246,89 @@
       else { state.books.unshift({ id:`b-${Date.now()}`, ...rec }); saveDemoDb(); }
       resetAddBookForm(false); showToast('ลงขายหนังสือเรียบร้อย!','success'); switchTab('home');
     }
+
     async function lookupIsbnFor(target) {
-      const isbn = normIsbn(document.getElementById(target==='addBook'?'addIsbn':'wishIsbn').value); if (!isbn) return showToast('กรอก ISBN ก่อน','warn');
-      const res = await apiFetch(`/api/book/${encodeURIComponent(isbn)}`); const data = await res.json();
-      if (!data.found) return showToast('ไม่พบข้อมูล ISBN','warn');
-      if (target==='addBook') { document.getElementById('addTitle').value=data.title||''; document.getElementById('addAuthor').value=data.author||''; document.getElementById('addPublisher').value=data.publisher||''; updateCompleteness(); }
-      else { document.getElementById('wishTitle').value=data.title||''; document.getElementById('wishAuthor').value=data.author||''; wishApiCover=safeImgUrl(data.cover_image); if(wishApiCover) setWishCoverPreview(wishApiCover); }
+      const isbn = normIsbn(document.getElementById(target === 'addBook' ? 'addIsbn' : 'wishIsbn').value);
+      if (!isbn) return showToast('กรอก ISBN ก่อน', 'warn');
+      try {
+        const res = await apiFetch(`/api/book/${encodeURIComponent(isbn)}`);
+        const data = await res.json();
+        if (!data.found) return showToast('ไม่พบข้อมูล ISBN', 'warn');
+        const refCover = safeImgUrl(data.cover_image);
+
+        if (target === 'addBook') {
+          document.getElementById('addTitle').value = data.title || '';
+          document.getElementById('addAuthor').value = data.author || '';
+          document.getElementById('addPublisher').value = data.publisher || '';
+          apiCoverRefUrl = refCover;
+          const refBox = document.getElementById('apiCoverRefBox');
+          const refImg = document.getElementById('apiCoverRefImg');
+          if (refCover) { refImg.src = refCover; refBox.classList.remove('hidden'); }
+          else { refBox.classList.add('hidden'); refImg.src = ''; }
+          updateCompleteness();
+          showToast('ดึงข้อมูลแล้ว (รูปปกใช้ดูอ้างอิงเท่านั้น ยังต้องถ่ายรูปสด)', 'info', 3500);
+        } else {
+          document.getElementById('wishTitle').value = data.title || '';
+          document.getElementById('wishAuthor').value = data.author || '';
+          document.getElementById('wishPublisher').value = data.publisher || '';
+          wishApiCover = refCover;
+          wishCoverBlob = null;
+          wishCoverDataUrl = '';
+          if (refCover) setWishCoverPreview(refCover, 'api');
+          showToast('ดึงข้อมูลและรูปปกอ้างอิงเรียบร้อย', 'success');
+        }
+      } catch {
+        showToast('เชื่อมต่อ API ค้นหา ISBN ไม่สำเร็จ', 'error');
+      }
     }
-    function setWishCoverPreview(u) { const img=document.getElementById('wishCoverPreview'); img.src=u; img.classList.remove('hidden'); document.getElementById('wishCoverEmpty').classList.add('hidden'); }
-    async function onWishCoverPicked(e) { const f=e.target.files?.[0]; if(!f) return; const r=await compressFileToJpeg(f); wishCoverBlob=r.blob; wishCoverDataUrl=r.dataUrl; setWishCoverPreview(r.dataUrl); }
-    function resetWishlistForm() { document.getElementById('wishlistForm').reset(); wishCoverBlob=null; wishCoverDataUrl=''; wishApiCover=''; wishZones=[]; document.getElementById('wishCoverPreview').classList.add('hidden'); document.getElementById('wishCoverEmpty').classList.remove('hidden'); renderSelectedZones('wish'); }
-    function openAddWishlistModal() { resetWishlistForm(); openModal('wishlistModal'); }
+
+    function setWishCoverPreview(u, source = 'upload') {
+      const img = document.getElementById('wishCoverPreview');
+      const empty = document.getElementById('wishCoverEmpty');
+      const clearBtn = document.getElementById('clearWishCoverBtn');
+      const badge = document.getElementById('wishCoverSourceBadge');
+      img.src = u; img.classList.remove('hidden');
+      empty.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      badge.textContent = source === 'api' ? 'อ้างอิงจาก ISBN' : 'รูปจากมือถือ';
+    }
+    function clearWishCover() {
+      wishCoverBlob = null; wishCoverDataUrl = ''; wishApiCover = '';
+      document.getElementById('wishCoverFileInput').value = '';
+      document.getElementById('wishCoverPreview').src = '';
+      document.getElementById('wishCoverPreview').classList.add('hidden');
+      document.getElementById('wishCoverEmpty').classList.remove('hidden');
+      document.getElementById('clearWishCoverBtn').classList.add('hidden');
+      document.getElementById('wishCoverSourceBadge').classList.add('hidden');
+    }
+    async function onWishCoverPicked(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = await compressFileToJpeg(f);
+      wishCoverBlob = r.blob; wishCoverDataUrl = r.dataUrl; wishApiCover = '';
+      setWishCoverPreview(r.dataUrl, 'upload');
+    }
+    function resetWishlistForm(notify = false) {
+      document.getElementById('wishlistForm').reset();
+      wishZones = [];
+      clearWishCover();
+      renderSelectedZones('wish');
+      if (notify) showToast('ล้างข้อมูลหน้าอยากได้แล้ว', 'info', 1500);
+    }
+    function openAddWishlistModal() { resetWishlistForm(false); openModal('wishlistModal'); }
     function toggleWishConditionSlider() { document.getElementById('wishSliderWrap').classList.toggle('hidden', document.getElementById('wishAnyCondition').checked); }
     function onWishSliderChange() { const p=Number(document.getElementById('wishCondSlider').value); document.getElementById('wishCondPctText').textContent=`${p}%`; document.getElementById('wishCondGradeText').textContent=gradeCondition(p); }
     async function submitAddWishlist(e) {
       e.preventDefault();
-      let coverUrl = wishApiCover; if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
-      const rec = { user_id: state.user.id, isbn_target: normIsbn(document.getElementById('wishIsbn').value), title_target: document.getElementById('wishTitle').value.trim(), author: document.getElementById('wishAuthor').value.trim(), publisher: document.getElementById('wishPublisher').value.trim(), cover_image: coverUrl, min_condition_percent: document.getElementById('wishAnyCondition').checked ? null : Number(document.getElementById('wishCondSlider').value), preferred_zones: [...wishZones], notes: document.getElementById('wishNotes').value.trim() };
+      let coverUrl = wishApiCover || null;
+      if (wishCoverBlob) coverUrl = await uploadBlobToStorage(wishCoverBlob, 'wishlist');
+      const rec = {
+        user_id: state.user.id, isbn_target: normIsbn(document.getElementById('wishIsbn').value),
+        title_target: document.getElementById('wishTitle').value.trim(), author: document.getElementById('wishAuthor').value.trim(),
+        publisher: document.getElementById('wishPublisher').value.trim(), cover_image: coverUrl,
+        min_condition_percent: document.getElementById('wishAnyCondition').checked ? null : Number(document.getElementById('wishCondSlider').value),
+        preferred_zones: [...wishZones], notes: document.getElementById('wishNotes').value.trim()
+      };
       if (state.live && state.supabase) { const { data, error } = await state.supabase.from('wishlist').insert(rec).select('*').single(); if (error) return showToast(error.message,'error'); state.wishlist.unshift(data); }
       else { state.wishlist.unshift({ id:`w-${Date.now()}`, ...rec }); saveDemoDb(); }
       closeModal('wishlistModal'); renderWishlist(); showToast('เพิ่มเข้า Wishlist แล้ว','success');
@@ -1251,12 +1364,50 @@
       document.getElementById('myBooksCount').textContent = `${myBooks.length} เล่ม`;
       document.getElementById('myBooksContainer').innerHTML = myBooks.length ? myBooks.map(b => {
         const stMeta = BOOK_STATUS_META[normalizeBookStatus(b.status)] || BOOK_STATUS_META.available;
-        return `<div class="bg-white rounded-2xl border border-cream-line p-3 space-y-2"><div class="flex items-center gap-3" onclick="openBookDetail('${escapeHtml(b.id)}')"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b,'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><div class="flex items-center gap-1.5 mt-1">${renderPriceBadge(b)}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span></div></div></div><div class="grid grid-cols-2 gap-1.5"><button type="button" onclick="openEditBookModal('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-sage-light text-sage-dark text-[11px] font-semibold">แก้ไข</button><button type="button" onclick="cancelBookListing('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">พัก/ยกเลิก</button></div></div>`;
+        return `<div class="bg-white rounded-2xl border border-cream-line p-3 space-y-2"><div class="flex items-center gap-3" onclick="openBookDetail('${escapeHtml(b.id)}')"><div class="w-12 rounded-lg overflow-hidden shrink-0">${renderCoverHtml(b,'h-16')}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p><div class="flex items-center gap-1.5 mt-1">${renderPriceBadge(b)}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stMeta.badge}">${escapeHtml(stMeta.label)}</span></div></div></div><div class="grid grid-cols-2 gap-1.5"><button type="button" onclick="openEditBookModal('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-sage-light text-sage-dark text-[11px] font-semibold">แก้ไขราคา/รายละเอียด</button><button type="button" onclick="cancelBookListing('${escapeHtml(b.id)}')" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">พัก/ยกเลิก</button></div></div>`;
       }).join('') : `<div class="bg-white rounded-2xl border border-cream-line p-6 text-center text-xs text-ink-muted">ยังไม่มีหนังสือที่ลงขาย</div>`;
       refreshIcons();
     }
-    function openEditBookModal(id) { const b=state.books.find(x=>x.id===id); if(!b) return; document.getElementById('editBookId').value=b.id; document.getElementById('editBookTitle').value=b.title; document.getElementById('editBookPrice').value=b.price??''; document.getElementById('editBookZone').value=ZONE_OPTIONS.includes(b.zone_location)?b.zone_location:ZONE_OPTIONS[1]; document.getElementById('editBookDesc').value=b.description||''; openModal('editBookModal'); }
-    async function submitEditBook(e) { e.preventDefault(); const id=document.getElementById('editBookId').value, b=state.books.find(x=>x.id===id); if(!b) return; const upd={ title:document.getElementById('editBookTitle').value.trim(), listing_type:'sell', price:Number(document.getElementById('editBookPrice').value)||0, zone_location:document.getElementById('editBookZone').value, description:document.getElementById('editBookDesc').value.trim() }; if(state.live&&state.supabase) await state.supabase.from('books').update(upd).eq('id',id); Object.assign(b,upd); saveDemoDb(); closeModal('editBookModal'); renderAll(); showToast('แก้ไขแล้ว','success'); }
+    function openEditBookModal(id) {
+      const b = state.books.find(x => x.id === id); if (!b) return;
+      document.getElementById('editBookId').value = b.id;
+      document.getElementById('editBookPrice').value = b.price ?? '';
+      document.getElementById('editBookDesc').value = b.description || '';
+      const zones = getBookZones(b);
+      const tags = Array.isArray(b.tags) ? b.tags : [];
+      document.getElementById('editBookReadonlyInfo').innerHTML = `
+        <div class="flex gap-3 pb-2 border-b border-cream-line/80">
+          <div class="w-14 shrink-0 rounded-lg overflow-hidden border border-cream-line">${renderCoverHtml(b, 'h-20')}</div>
+          <div class="min-w-0 space-y-0.5">
+            <div class="text-sm font-bold text-ink truncate">${escapeHtml(b.title)}</div>
+            <div>ผู้แต่ง: <strong class="text-ink">${escapeHtml(b.author || '-')}</strong></div>
+            <div>สำนักพิมพ์: <strong class="text-ink">${escapeHtml(b.publisher || '-')}</strong></div>
+            <div>ISBN: <strong class="text-ink">${escapeHtml(b.isbn || '-')}</strong></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1 pt-1">
+          <div>ภาษา: <strong class="text-ink">${escapeHtml(getLangLabel(b))}</strong></div>
+          <div>สภาพ: <strong class="text-ink">${escapeHtml(formatConditionText(b))}</strong></div>
+        </div>
+        <div>โซน: <strong class="text-ink">${escapeHtml(zones.join(', ') || '-')}</strong></div>
+        <div>Tag: <strong class="text-ink">${escapeHtml(tags.join(', ') || '-')}</strong></div>
+      `;
+      openModal('editBookModal');
+    }
+    async function submitEditBook(e) {
+      e.preventDefault();
+      const id = document.getElementById('editBookId').value;
+      const b = state.books.find(x => x.id === id); if (!b) return;
+      const price = Number(document.getElementById('editBookPrice').value);
+      if (!Number.isFinite(price) || price <= 0) return showToast('กรุณาระบุราคาให้ถูกต้อง', 'warn');
+      const upd = { price, description: document.getElementById('editBookDesc').value.trim() };
+      if (state.live && state.supabase) {
+        const { error } = await state.supabase.from('books').update(upd).eq('id', id);
+        if (error) return showToast(`บันทึกไม่สำเร็จ: ${error.message}`, 'error');
+      }
+      Object.assign(b, upd); saveDemoDb(); closeModal('editBookModal'); renderAll();
+      showToast('อัปเดตราคาและรายละเอียดเรียบร้อย', 'success');
+    }
     async function cancelBookListing(id) { const b=state.books.find(x=>x.id===id); if(!b) return; if(state.live&&state.supabase) await state.supabase.from('books').update({status:'paused'}).eq('id',id); b.status='paused'; saveDemoDb(); renderAll(); showToast('พักประกาศแล้ว','info'); }
     function openEditProfileModal() { document.getElementById('editDisplayName').value=state.user?.display_name||''; document.getElementById('editZone').value=ZONE_OPTIONS.includes(state.user?.zone_location)?state.user.zone_location:ZONE_OPTIONS[1]; document.getElementById('editLine').value=state.user?.contact_line||''; openModal('editProfileModal'); }
     async function submitEditProfile(e) { e.preventDefault(); const upd={ display_name:document.getElementById('editDisplayName').value.trim(), zone_location:document.getElementById('editZone').value, contact_line:document.getElementById('editLine').value.trim() }; if(state.live&&state.supabase) await state.supabase.from('profiles').upsert({id:state.user.id,email:state.user.email,...upd,updated_at:new Date().toISOString()}); state.user={...state.user,...upd}; saveDemoDb(); closeModal('editProfileModal'); renderAll(); showToast('บันทึกแล้ว','success'); }
