@@ -998,13 +998,14 @@
     async function submitTradeOfferInChat(mode) {
       const thread = state.chatThreads.find(t => t.id === activeChatThreadId); if (!thread || !state.user?.id) return;
       const book = state.books.find(b => b.id === thread.book_id);
-      const ownerId = book?.owner_id || thread.seller_id;
+      const ownerId = book?.owner_id || book?.seller_id || book?.user_id || thread.seller_id;
+      if (!ownerId) return showToast('ไม่พบเจ้าของหนังสือสำหรับส่งข้อเสนอ', 'error', 3500);
       let offerPrice = null; const offeredBookIds = Array.from(selectedSwapBookIds);
       if (mode === 'buy') {
         const raw = prompt('ระบุราคาที่ต้องการเสนอซื้อ (บาท):', book?.price || ''); if (raw === null) return;
         offerPrice = Number(raw); if (!Number.isFinite(offerPrice) || offerPrice <= 0) return showToast('กรุณาระบุราคาให้ถูกต้อง', 'error', 3000);
       } else if (mode === 'swap' && !offeredBookIds.length) return showToast('กรุณาเลือกหนังสืออย่างน้อย 1 เล่มจากคลังเพื่อเสนอแลก', 'warn', 3500);
-      let reqRec = { book_id: thread.book_id, requester_id: state.user.id, owner_id: ownerId, intent: mode, offer_price: offerPrice, offered_book_ids: offeredBookIds, status: 'pending', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      let reqRec = { book_id: thread.book_id, target_book_id: thread.book_id, requester_id: state.user.id, owner_id: ownerId, target_owner_id: ownerId, intent: mode, offer_price: offerPrice, offered_book_ids: offeredBookIds, status: 'pending', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
       if (state.live && state.supabase) {
         const { data, error } = await state.supabase.from('swap_requests').insert(reqRec).select('*').single();
         if (error) return showToast(`ส่งข้อเสนอไม่สำเร็จ: ${error.message}`, 'error', 4000);
